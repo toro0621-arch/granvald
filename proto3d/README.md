@@ -9,4 +9,5 @@
   - `e2.py 3816 1908 16 e2.png` / `... 1 e2_ids.exr ids` / `... 16 e2_top.png ext`（第1話のマップ）、`village2.py`（家など）
   - `pack.py fr`・`wpack.py`・`e2pack.py`（ページ用にまとめる）、`cutchar.py`・`cutstill.py`（カットイン）
 - カメラは見下ろし22度の平行投影、1マス6.2。ids は木や家の後ろに機体を隠すためのデータ
-- まだないもの：ゴルム改・ハウンド・整備車両のモデル、マップの上での戦闘
+- 機体は5種類（cal・zekt・hound・golm・truck）。`walk.py <名前> 560 12 wf3` → `newpack.py` で第1話のマップ用にまとめる（先に `e2pack.py`）
+- まだないもの：ハウンド・ゴルム改・整備車両の攻撃の動き、マップの上での戦闘

@@ -38,7 +38,7 @@ def decal_mat():
     nt.links.new(t.outputs[0],b.inputs['Base Color']); nt.links.new(t.outputs[1],b.inputs['Alpha']); b.inputs['Roughness'].default_value=.4; MATS['eagle']=m; return m
 # ---------- 部品 ----------
 class Mech:
-    def __init__(s,name): s.name=name; s.hs=.95 if name=='cal' else 1; s.b={}; s.parts=[]
+    def __init__(s,name): s.name=name; s.shw=1.72; s.shz=2.0; s.shy=0.; s.sc=1.0; s.hs=.95 if name=='cal' else 1; s.b={}; s.parts=[]
     def bone(s,k):
         if k not in s.b:
             e=D.objects.new(s.name+'_'+k,None); C.scene.collection.objects.link(e); s.b[k]=e
@@ -96,12 +96,12 @@ class Mech:
         for lp in ob.data.loops: uv.data[lp.index].uv=[(0,0),(1,0),(1,1),(0,1)][lp.vertex_index]
     # ---------- 姿勢 ----------
     def pose(s,p,yaw=0,off=(0,0,0)):
-        base=M.Translation(V(off))@M.Rotation(math.radians(yaw),4,'Z')
+        base=M.Translation(V(off))@M.Rotation(math.radians(yaw),4,'Z')@M.Scale(s.sc,4)
         def R(e): return (M.Rotation(math.radians(e[2]),4,'Z')@M.Rotation(math.radians(-e[1]),4,'Y')@M.Rotation(math.radians(e[0]),4,'X'))
         # 回転は (前へ倒す, 右へ倒す, 左へひねる)
         hip=M.Translation(P(*p['hip']))@R(p['hr'])
         tor=hip@M.Translation((0,0,.45))@R(p['tr']); head=tor@M.Translation((0,-.08,2.62))@R(p['hd'])@M.Diagonal((.94,.94,.94,1))
-        head=M.Translation((0,0,.1 if s.name=='cal' else .24))@head; head=head@M.Diagonal((s.hs,s.hs,s.hs,1)); out={'hip':hip,'tor':tor,'head':head}
+        head=M.Translation((0,0,{'cal':.1,'golm':.52}.get(s.name,.24)))@head; head=head@M.Diagonal((s.hs,s.hs,s.hs,1)); out={'hip':hip,'tor':tor,'head':head}
         def frame(a,b,back,at):
             z=(a-b).normalized(); y=(back-z*back.dot(z)).normalized(); x=y.cross(z); m=M((x,y,z)).transposed().to_4x4(); m.translation=at; return m
         def ik(a,t,l1,l2,pole):
@@ -115,7 +115,7 @@ class Mech:
             th=frame(a,k,-fwd,a); out['th'+sd]=th@M.Diagonal((.96,.96,1.14,1)); out['sh'+sd]=frame(k,t,-fwd,k)@M.Diagonal((.96,.96,1.18,1)); out['ft'+sd]=foot
             q=hip.to_quaternion().slerp(th.to_quaternion(),.62).to_matrix().to_4x4(); q.translation=hip@P(.72*sg,.0,.25); out['sk'+sd]=q
             # 腕
-            a=tor@P(1.72*sg,0,2.0); h=tor@P(p['h'+sd][0]*sg,p['h'+sd][1],p['h'+sd][2]); pl=tor.to_3x3()@P(p['e'+sd][0]*sg,p['e'+sd][1],p['e'+sd][2])
+            a=tor@P(s.shw*sg,-s.shy,s.shz); h=tor@P(p['h'+sd][0]*sg,p['h'+sd][1],p['h'+sd][2]); pl=tor.to_3x3()@P(p['e'+sd][0]*sg,p['e'+sd][1],p['e'+sd][2])
             e,h=ik(a,h,1.55,1.6,pl); out['ua'+sd]=frame(a,e,pl,a); out['fa'+sd]=frame(e,h,pl,e)
             q=tor.to_quaternion().slerp(out['ua'+sd].to_quaternion(),.3).to_matrix().to_4x4(); q.translation=a; out['sp'+sd]=q@M.Diagonal((.86,.86,.9,1))
             d=(tor.to_3x3()@P(p['w'+sd][0]*sg,p['w'+sd][1],p['w'+sd][2])).normalized(); up=tor.to_3x3()@P(p['u'+sd][0]*sg,p['u'+sd][1],p['u'+sd][2])
@@ -125,7 +125,8 @@ class Mech:
         m=M((x,y,z)).transposed().to_4x4(); m.translation=out['faL']@V((0,0,-.85))+n*.62; out['shield']=m
         for k,e in s.b.items():
             if k in out: e.matrix_world=base@out[k]
-            elif k in ('sword','rifle','axe'): e.matrix_world=base@out['hnR']
+            elif k in ('sword','rifle','axe','hammer'): e.matrix_world=base@out['hnR']
+            elif k=='drill': e.matrix_world=base@out['faR']@M.Rotation(p.get('spin',0.),4,'Z')
             elif k=='stowG': e.matrix_world=base@out['tor']
             elif k=='stowW': e.matrix_world=base@out['hip']
         w=p['wp']
@@ -335,3 +336,192 @@ def catcher():
 IDLE_C=dict(hip=(0,0,5.35),hr=(0,0,0),tr=(3,0,-12),hd=(0,0,10),fR=(1.15,-.35,0,22,0),fL=(1*-1.15,.55,0,18,0),
   hR=(2.25,.55,-.3),eR=(.6,-1,0),wR=(.8,.5,-.5),uR=(0,.6,.8), hL=(1.9,.75,.35),eL=(.7,-1,0),wL=(0,1,0),uL=(0,0,1), sn=(-.45,1,0),su=(0,0,1),wp='sword',wind=(0,.35,0),ph=0.)
 IDLE_Z=dict(IDLE_C,wp='rifle',hR=(1.9,.9,-.1),wR=(-.1,1,-.35),uR=(0,.35,1),sn=(-.75,.9,0),hd=(-9,0,12),hL=(2.05,.6,.3))
+
+# ================= 盗賊団の機体 =================
+def worn(name,col,chip=(.03,.027,.025),amt=.60,rough=.55,metal=.2,edge=.5):
+    """使い込まれた塗装：ふちの剥げ・黒い欠け・泥の筋"""
+    m=mat(name,col,rough,metal,edge=edge,grime=.45)
+    if m.get('worn'): return m
+    m['worn']=1; nt=m.node_tree; N=nt.nodes; L=nt.links; b=N['Principled BSDF']; src=b.inputs['Base Color'].links[0].from_socket; tc=N.new('ShaderNodeTexCoord'); z=N.new('ShaderNodeTexNoise'); z.inputs['Scale'].default_value=4.6; z.inputs['Detail'].default_value=5; z.inputs['Roughness'].default_value=.62; L.new(tc.outputs['Object'],z.inputs['Vector'])
+    r=N.new('ShaderNodeMapRange'); r.inputs[1].default_value=amt; r.inputs[2].default_value=amt+.025; L.new(z.outputs[0],r.inputs[0]); mx=N.new('ShaderNodeMix'); mx.data_type='RGBA'; L.new(r.outputs[0],mx.inputs[0]); L.new(src,mx.inputs[6]); mx.inputs[7].default_value=(*chip,1); L.new(mx.outputs[2],b.inputs['Base Color']); return m
+def bx(s,k,m,c,sz,rot=(0,0,0),ch=.12,**kw):
+    return s.loft(k,m,[(-sz[2]/2,sz[0],sz[1]),(sz[2]/2,sz[0],sz[1])],ch=ch,loc=c,rot=rot,**kw)
+def bar(s,k,m,pts,r=.045,line=.022):
+    for p,q in zip(pts,pts[1:]):
+        p,q=V(p),V(q); d=q-p; e=d.to_track_quat('Z','Y').to_euler(); s.lathe(k,m,[(-r*.3,r),(d.length+r*.3,r)],8,loc=tuple(p),rot=[math.degrees(x) for x in e],bevel=0,line=line)
+def chain(s,k,m,pts,sz=.17):
+    P_=[V(p) for p in pts]; seg=[]; 
+    for a,b in zip(P_,P_[1:]):
+        n=max(1,round((b-a).length/(sz*1.25)))
+        for i in range(n): seg.append((a.lerp(b,(i+.5)/n),(b-a).normalized()))
+    for i,(c,d) in enumerate(seg):
+        q=d.to_track_quat('Z','Y'); ring=[]
+        for t in range(10): a=t/10*6.283; v=V((math.cos(a)*sz*.52,0,math.sin(a)*sz*.95)); v=Q((0,0,1),math.pi/2*(i%2))@v; ring.append(c+q@v)
+        vs=[];fs=[]
+        for t in range(10):
+            p=ring[t]; o=(p-c).normalized(); n_=(ring[(t+1)%10]-ring[t-1]).normalized().cross(o).normalized(); w=sz*.17; vs+=[p+o*w,p+n_*w,p-o*w,p-n_*w]
+        for t in range(10):
+            for u in range(4): fs.append((t*4+u,t*4+(u+1)%4,((t+1)%10)*4+(u+1)%4,((t+1)%10)*4+u))
+        s.add(k,vs,fs,m,bevel=0,line=.02)
+def spike(s,k,m,c,d,L_,r): e=V(d).to_track_quat('Z','Y').to_euler(); s.lathe(k,m,[(-.1,r),(0,r),(L_*.55,r*.52),(L_,.02)],10,loc=c,rot=[math.degrees(x) for x in e],bevel=0,line=.04)
+def build_hound():
+    s=Mech('hound'); s.sc=.92; s.shw=1.86; s.shz=2.30; s.shy=.62
+    Y=worn('h_yel',(.60,.335,.035)); Y2=worn('h_yel2',(.50,.27,.03),amt=.57); B=worn('h_dark',(.055,.055,.062),(.14,.08,.04),.63); J=mat('joint',(.028,.03,.036),.5,.6); ST=worn('h_steel',(.115,.115,.125),(.16,.075,.03),.60,.35,.7); R=worn('h_red',(.42,.035,.022)); GL=mat('h_lamp',(1,.52,.085),emit=1.5); OR=mat('h_beac',(1,.22,.02),emit=2.2); PT=mat('h_paint',(.55,.018,.015),.6,0,edge=.1); BR=mat('h_brass',(.40,.22,.06),.35,.7); OG=worn('h_org',(.62,.15,.02)); SE=mat('h_seat',(.085,.075,.065),.8,0)
+    # 腰
+    s.loft('hip',J,[(-.5,.85,.8),(.5,1.1,.95)]); bx(s,'hip',B,(0,0,.32),(1.5,1.15,.34)); bx(s,'hip',Y,(0,-.62,-.22),(.86,.62,.78),(8,0,0)); bx(s,'hip',J,(0,-.95,-.22),(.46,.08,.40),(8,0,0),line=.02); bx(s,'hip',Y2,(0,.6,-.05),(.8,.4,.6))
+    for sg in(-1,1): bx(s,'hip',Y2,(sg*.74,-.1,.12),(.34,.8,.62),(0,sg*8,0))
+    # 胴＝むき出しの操縦席
+    s.loft('tor',J,[(-.1,.85,.8),(.75,1.15,1.0)]); s.cyl('tor',B,.62,.28,'z',16,loc=(0,0,.42))
+    bx(s,'tor',B,(0,.55,1.95),(2.0,1.1,2.2)); bx(s,'tor',B,(0,-.35,.85),(1.9,1.7,.22)); bx(s,'tor',Y2,(0,-.05,3.02),(2.15,2.2,.2)); bx(s,'tor',J,(0,.02,1.9),(1.75,.12,1.9),line=0)
+    bx(s,'tor',SE,(0,-.35,1.30),(.62,.62,.18),line=.02); bx(s,'tor',SE,(0,-.08,1.78),(.60,.16,.9),(-8,0,0),line=.02); bx(s,'tor',SE,(0,-.06,2.36),(.34,.14,.26),line=.02)
+    for sg in(-1,1): bx(s,'tor',ST,(sg*.42,-.55,1.48),(.1,.5,.08),line=.015); bar(s,'tor',R,[(sg*.42,-.75,1.5),(sg*.42,-.80,1.78)],.035,.01)
+    s.poly('tor',Y,[(-.95,.62),(.95,.62),(1.12,1.0),(1.02,1.24),(-1.02,1.24),(-1.12,1.0)],.36,taper=.86,loc=(0,-1.02,0)); s.rivets('tor',J,[(x,-1.40,.93) for x in(-.7,-.35,.35,.7)],.045); bx(s,'tor',R,(.0,-1.385,.93),(.30,.05,.22),line=.01)
+    hexa=[(-1.02,.82),(-1.34,1.45),(-1.22,2.62),(-.72,3.06),(.86,3.06),(1.22,2.35),(1.16,1.25),(.62,.74)]
+    for sg in(-1,1):
+        s.poly('tor',Y,[(y*sg,z) for y,z in hexa],.40,taper=.90,loc=(sg*.98,0,0),rot=(0,0,90*sg)); 
+        for y,z in((-.95,1.1),(-1.1,1.9),(-1.0,2.6),(-.5,2.88),(.3,2.9),(.85,2.5),(.95,1.5),(.35,.95)): s.cyl('tor',J,.05,.05,'x',8,loc=(sg*1.385,y*.9,z*.94+.1),bevel=0,line=0)
+        # 赤い落書き（星と輪）
+        pt=[V((math.cos(a)*.74,math.sin(a)*.80)) for a in(1.75,4.30,.42,2.80,5.35)]; X=sg*1.40
+        for a,b in zip(pt,pt[1:]+pt[:1]): bar(s,'tor',PT,[(X,a.x*.95-.28,a.y+1.86),(X,b.x*.95-.28,b.y+1.86)],.062,0)
+        bar(s,'tor',ST,[(sg*.90,-1.06,.95),(sg*1.0,-1.50,1.35),(sg*1.0,-1.55,2.5),(sg*.92,-1.05,3.08)],.06)
+    for x in(-.42,.0,.42): bar(s,'tor',ST,[(x,-1.28,1.2),(x,-1.60,1.42),(x,-1.64,2.45),(x*.96,-1.10,3.10)],.045)
+    for z,y,w in((1.62,-1.60,1.0),(2.16,-1.62,1.0),(2.62,-1.50,1.0)): bar(s,'tor',ST,[(-w,y+.05,z),(-w*.6,y,z),(w*.6,y,z),(w,y+.05,z)],.045)
+    # 屋根：作業灯2つ、回転灯、発電機
+    bar(s,'tor',ST,[(-.85,-.62,3.22),(.85,-.62,3.22)],.07)
+    for x in(-.50,.50): bx(s,'tor',B,(x,-.62,3.52),(.62,.44,.52)); bx(s,'tor',GL,(x,-.86,3.52),(.46,.06,.37),line=.03,bevel=.02); bx(s,'tor',Y2,(x,-.72,3.83),(.70,.62,.07))
+    bx(s,'tor',B,(-.55,.45,3.36),(.75,.9,.52)); bx(s,'tor',Y2,(.58,.52,3.30),(.68,.8,.40)); s.cyl('tor',ST,.15,.5,'z',10,loc=(-.72,.72,3.82)); s.cyl('tor',J,.09,.36,'z',10,loc=(0.02,.3,3.3)); s.cyl('tor',B,.17,.12,'z',12,loc=(.02,.3,3.50)); s.lathe('tor',OR,[(0,.14),(.18,.14),(.27,.05)],12,loc=(.02,.3,3.56),bevel=0,line=.03)
+    # 背中：燃料タンクと継ぎはぎの板
+    bx(s,'tor',Y2,(0,1.2,1.95),(1.5,.30,1.7)); bx(s,'tor',R,(.42,1.38,2.3),(.55,.08,.7),(0,8,0)); bx(s,'tor',ST,(-.40,1.38,1.55),(.62,.08,.6),(0,-6,0)); 
+    for x in(-.85,.85): s.cyl('tor',ST if x<0 else R,.27,1.4,'z',14,loc=(x,1.32,1.8)); s.cyl('tor',J,.12,.25,'z',10,loc=(x,1.32,2.62))
+    for sd,sg in(('R',-1),('L',1)):
+        big=sd=='R'
+        # 肩
+        s.loft('sp'+sd,Y,[(-.72,1.05,1.30,sg*.05,0),(-.35,1.35,1.62,sg*.12,0),(.35,1.32,1.55,sg*.05,0),(.70,.85,1.05,-sg*.08,0)] if big else [(-.55,.9,1.15),(-.2,1.12,1.32),(.35,1.05,1.25),(.60,.7,.85)],ch=.26,loc=(sg*.22,0,.02))
+        if big: s.cyl('spR',J,.40,.10,'y',18,loc=(-.30,-.80,.06)); s.cyl('spR',ST,.27,.14,'y',18,loc=(-.30,-.82,.06)); s.cyl('spR',J,.15,.18,'y',14,loc=(-.30,-.83,.06),line=0); bx(s,'spR',R,(-.30,-.35,.62),(.5,.5,.08),(0,-14,0),line=.02)
+        s.cyl('ua'+sd,J,.42,.9,'x',14); s.loft('ua'+sd,B,[(-.25,.66,.70),(-1.35,.60,.64)]); s.cyl('fa'+sd,J,.40,.95,'x',14)
+        # 脚：黄色い箱を継いだ細い脚
+        s.loft('th'+sd,J,[(0,.55,.55),(-2.3,.48,.5)],line=.03); s.loft('th'+sd,Y,[(.12,.92,1.0),(-.55,1.0,1.08),(-1.15,.86,.94)],ch=.18); s.loft('th'+sd,Y2,[(-1.30,.80,.86),(-1.95,.72,.80)],ch=.18); bx(s,'th'+sd,J,(sg*.50,0,-.5),(.10,.46,.40),line=.015)
+        s.cyl('sh'+sd,B,.44,1.0,'x',16); s.cyl('sh'+sd,ST,.24,1.12,'x',12); s.loft('sh'+sd,Y,[(.42,.62,.42),(.10,.92,.62),(-.42,.80,.52)],ch=.2,loc=(0,-.46,0)); s.loft('sh'+sd,J,[(0,.5,.55),(-2.0,.45,.5)],line=.03)
+        s.loft('sh'+sd,Y,[(-.55,.80,.62),(-1.15,.90,.74),(-1.70,.74,.60)],ch=.18,loc=(0,-.22,0)); s.loft('sh'+sd,B,[(-.45,.66,.50),(-1.5,.74,.62),(-1.85,.6,.5)],ch=.2,loc=(0,.36,0)); bar(s,'sh'+sd,ST,[(sg*.42,.05,-.3),(sg*.46,-.02,-1.75)],.06)
+        s.cyl('ft'+sd,J,.28,.95,'x',12,loc=(0,.12,-.05)); s.loft('ft'+sd,B,[(-.68,1.05,1.25,0,.12),(-.25,.92,1.05,0,.10),(.05,.62,.70,0,.08)],ch=.2); s.loft('ft'+sd,Y,[(-.68,.74,1.05,0,-.85),(-.42,.74,1.02,0,-.83),(-.10,.56,.62,0,-.62)],ch=.16); s.loft('ft'+sd,Y2,[(-.68,.5,.55,0,.92),(-.2,.42,.40,0,.80)],ch=.18)
+    # 右腕：ドリル
+    s.loft('faR',Y,[(-.10,1.0,1.05),(-.45,1.22,1.28),(-1.15,1.25,1.30),(-1.45,.98,1.02)],ch=.22); bx(s,'faR',J,(-.05,-.66,-.72),(.55,.10,.62),line=.02); bx(s,'faR',Y2,(-.62,0,-.45),(.30,.8,.9)); s.cyl('faR',R,.12,.10,'y',12,loc=(.38,-.66,-.95),line=.015); s.cyl('faR',ST,.60,.20,'z',18,loc=(0,0,-1.56)); s.cyl('faR',B,.52,.22,'z',18,loc=(0,0,-1.74))
+    vs=[];fs=[];nz=66;na=28; Lz=2.95
+    for i in range(nz+1):
+        f=i/nz; rb=.56*(1-f)**.80+.012
+        for j in range(na): a=j/na*6.283; u=(j/na+f*6.2)%1; sw=max(0,1-u/.34) if u<.34 else 0; r_=rb*(.74+.42*sw); vs.append((math.cos(a)*r_,math.sin(a)*r_,-1.82-f*Lz))
+    for i in range(nz):
+        for j in range(na): fs.append((i*na+j,i*na+(j+1)%na,(i+1)*na+(j+1)%na,(i+1)*na+j))
+    fs+=[tuple(range(na)),tuple(range(nz*na,nz*na+na))]; s.add('drill',vs,fs,ST,bevel=0,line=.035)
+    # 左腕：溶接機銃
+    s.loft('faL',B,[(-.05,.72,.80),(-.35,.92,1.05),(-1.35,.95,1.10),(-1.75,.80,.90)],ch=.16); bx(s,'faL',ST,(0,-.30,-1.85),(.44,.40,1.25)); bx(s,'faL',B,(0,-.30,-2.62),(.58,.54,.42)); bx(s,'faL',OR,(0,-.30,-2.85),(.20,.20,.06),line=.02); bx(s,'faL',OG,(.40,-.42,-.55),(.22,.40,.52)); bx(s,'faL',R,(.50,.10,-1.0),(.10,.55,.42)); bx(s,'faL',Y,(.51,.10,-1.36),(.10,.55,.20)); s.cyl('faL',R,.19,.9,'z',12,loc=(-.52,.18,-.95)); bar(s,'faL',J,[(-.52,.18,-1.42),(-.40,.0,-1.9),(-.15,-.1,-2.3)],.06); bar(s,'faL',BR,[(.12,.12,-1.75),(.18,.42,-2.95)],.075); s.cyl('faL',J,.11,.22,'z',10,loc=(.185,.44,-3.0),rot=(14,0,0))
+    s.tip={'drill':(0,0,-4.3)}; s.noz=[(-.85,1.4,1.0),(.85,1.4,1.0)]; return s
+def build_golm():
+    s=Mech('golm'); s.sc=1.10; s.shw=2.12; s.shz=2.05
+    R=worn('g_red',(.25,.016,.014),(.045,.03,.028),.60); R2=worn('g_red2',(.19,.013,.012),amt=.58); G=worn('g_gray',(.105,.122,.108),(.05,.045,.04),.62); G2=worn('g_gray2',(.070,.080,.074),(.12,.07,.04),.63); J=mat('joint',(.028,.03,.036),.5,.6); IR=worn('g_iron',(.115,.115,.130),(.05,.045,.045),.62,.42,.6); SP=worn('g_spike',(.26,.245,.25),(.12,.07,.05),.64,.35,.6); E=mat('g_eye',(1,.035,.02),emit=3); CH=mat('g_chain',(.20,.19,.185),.4,.75)
+    # 腰
+    s.loft('hip',J,[(-.6,1.1,1.0),(.5,1.6,1.3)]); bx(s,'hip',G2,(0,0,.28),(2.05,1.5,.42)); s.poly('hip',G,[(-.30,.40),(.30,.40),(.34,-.70),(0,-1.15),(-.34,-.70)],.28,taper=.85,loc=(0,-.78,0))
+    for sg in(-1,1):
+        s.poly('hip',R,[(sg*.10,.42),(sg*1.02,.42),(sg*1.12,-.30),(sg*.62,-1.12),(sg*.20,-.62)],.26,taper=.88,loc=(sg*.02,-.80,0),rot=(-6,0,sg*8)); s.rivets('hip',J,[(sg*.45,-1.10,.15),(sg*.85,-1.04,.15)],.05)
+        bx(s,'hip',R2,(sg*1.18,.05,-.10),(.26,1.05,1.0),(0,-sg*12,0)); bx(s,'hip',R,(sg*.52,.86,-.15),(.95,.24,1.15),(-8,0,0))
+    chain(s,'hip',CH,[(-1.12,-.70,.52),(-.55,-1.18,.36),(.1,-1.24,.30),(.70,-1.12,.40),(1.15,-.60,.55)],.20); chain(s,'hip',CH,[(1.15,-.6,.55),(1.2,.6,.5),(0,1.05,.42),(-1.2,.6,.5),(-1.12,-.7,.52)],.20); chain(s,'hip',CH,[(.05,-1.10,-1.05),(.08,-1.05,-2.55)],.19); chain(s,'hip',CH,[(-.62,-1.18,.32),(-1.05,-1.05,-.35),(-1.45,-.75,-.85)],.18)
+    # 胴
+    s.loft('tor',J,[(-.1,1.35,1.1),(.8,1.7,1.3)]); s.loft('tor',G2,[(.10,1.75,1.45),(.70,2.2,1.7)],ch=.2)
+    s.loft('tor',G,[(.65,2.3,1.75),(1.15,3.0,2.15),(2.25,3.15,2.15),(2.75,2.3,1.6)],ch=.13); s.loft('tor',G,[(.35,1.15,.35),(.60,1.35,.55),(1.75,1.45,.62),(2.25,1.15,.35)],ch=.2,loc=(0,-1.12,0),rot=(-4,0,0)); bx(s,'tor',G2,(0,-1.42,1.95),(.95,.10,.22),line=.02); bx(s,'tor',R2,(0,-1.30,.42),(.85,.22,.34)); s.rivets('tor',J,[(x,-1.47,z) for x in(-.52,.52) for z in(.85,1.55)],.05)
+    for sg in(-1,1):
+        s.poly('tor',R,[(sg*.78,1.05),(sg*1.42,1.20),(sg*1.50,2.35),(sg*1.15,2.85),(sg*.66,2.45)],.24,taper=.86,loc=(0,-1.02,0),rot=(-3,0,sg*10)); bx(s,'tor',R2,(sg*.92,-1.0,.62),(.72,.45,.52),(0,sg*18,0)); bx(s,'tor',G2,(sg*1.35,-.95,1.0),(.6,.5,.85),(0,-sg*14,0))
+    bx(s,'tor',G2,(0,1.25,1.75),(2.3,.95,1.9)); bx(s,'tor',G,(.95,1.0,3.0),(.95,.9,1.0),(0,10,0)); bx(s,'tor',R2,(-.45,1.75,1.9),(1.0,.12,1.0),(0,6,0)); bx(s,'tor',IR,(.62,1.75,1.45),(.7,.12,.7),(0,-8,0))
+    for x in(-.75,.75): s.cyl('tor',IR,.24,1.1,'z',12,loc=(x,1.72,2.9),rot=(-10,0,0)); s.cyl('tor',J,.17,.1,'z',12,loc=(x,1.83,3.46),rot=(-10,0,0),line=0); s.lathe('tor',IR,[(-.45,.33),(-.1,.24),(.1,.24)],12,loc=(x,1.5,.62),rot=(18,0,0))
+    s.loft('tor',J,[(2.55,1.0,.95),(2.95,.85,.85)])
+    # 頭（頭部デザイン資料）：箱型の赤い頭。とがった眉、つり上がった赤い目、赤いほお当て、鉄の口、額に溶接した一本の衝角
+    X=lambda pts,g:[(x*g,y,z) for x,y,z in pts]; HN=worn('g_horn',(.30,.022,.020),(.20,.10,.08),.66)
+    s.loft('head',J,[(-.55,.8,.8,0,.1),(.45,1.0,1.1,0,.02)],line=.02); s.loft('head',R,[(.38,1.24,1.15,0,.10),(.98,1.22,1.15,0,.10),(1.18,.92,.90,0,.16)],ch=.08)
+    for g in(-1,1):
+        br=[(0,-.96,.13),(.13,-.90,.29),(.50,-.68,.34),(.66,-.34,.36),(.64,-.30,.86),(.50,-.52,.98),(0,-.70,1.06),(.33,-.80,.60)]
+        shell(s,'head',R,X(br,g),[(7,k,(k+1)%7) for k in range(7)],(0,.1,.6),.86,bevel=.012,line=.035)
+        ck=[(.19,-.90,.03),(.46,-.70,.17),(.65,-.34,.20),(.64,-.10,-.02),(.40,-.48,-.36),(.17,-.86,-.40),(.42,-.66,-.10)]
+        shell(s,'head',R,X(ck,g),[(6,k,(k+1)%6) for k in range(6)],(0,0,0),.86,bevel=.012,line=.035)
+        s.add('head',X([(.12,-.80,.17),(.42,-.63,.30),(.44,-.62,.21),(.17,-.79,.09)],g),[(0,1,2,3)],E,bevel=0,line=0)
+        bx(s,'head',R,(g*.76,.16,.42),(.30,.86,1.02),ch=.1); s.cyl('head',IR,.25,.16,'x',16,loc=(g*.94,.16,.46)); s.cyl('head',R2,.13,.2,'x',12,loc=(g*.95,.16,.46),line=.015); bx(s,'head',G2,(g*.52,-.12,-.36),(.42,.72,.36),(0,0,g*10)); s.rivets('head',J,[(g*.76,-.29,.82),(g*.76,-.29,.02)],.045)
+        bx(s,'head',R2,(g*.42,.32,1.20),(.42,.62,.26)); bx(s,'head',J,(g*.42,-.02,1.17),(.28,.1,.13),line=0)
+    bx(s,'head',R,(0,-.84,-.06),(.40,.24,.20)); bx(s,'head',R2,(0,.22,1.22),(.34,.8,.30)); s.loft('head',G,[(-.44,.30,.26),(-.30,.38,.34),(-.17,.32,.30)],ch=.2,loc=(0,-.90,0)); bx(s,'head',J,(0,-1.07,-.30),(.18,.04,.10),line=0); bx(s,'head',G2,(0,-.55,-.50),(.62,.45,.22))
+    e=V((0,-.56,1)).to_track_quat('Z','Y').to_euler(); s.lathe('head',HN,[(-.18,.25),(.0,.24),(.70,.13),(1.34,.015)],4,sx=.80,sy=1.25,loc=(0,-.68,.70),rot=[math.degrees(q) for q in e],bevel=.02,line=.035); s.lathe('head',IR,[(-.05,.30),(.05,.27)],4,sx=.85,sy=1.25,loc=(0,-.68,.74),rot=[math.degrees(q) for q in e],line=.03)
+    for sd,sg in(('R',-1),('L',1)):
+        # トゲだらけの肩
+        s.loft('sp'+sd,G2,[(-.8,1.2,1.4),(.2,1.4,1.6)],ch=.2,loc=(sg*.30,0,0)); s.loft('sp'+sd,R,[(-.86,1.86,2.15,sg*.34,0),(-.35,2.02,2.34,sg*.26,0),(.38,1.86,2.14,sg*.10,0),(.82,1.15,1.40,-sg*.10,0)],ch=.08,loc=(sg*.34,0,.14),rot=(0,sg*8,0)); s.rivets('sp'+sd,J,[(sg*(.34+x),-1.12,z) for x,z in((-.35,-.35),(.55,-.40),(.45,.25))],.055)
+        spike(s,'sp'+sd,SP,(sg*.50,-.62,.72),(sg*.45,-.42,1),1.30,.30); spike(s,'sp'+sd,SP,(sg*.62,.55,.72),(sg*.50,.45,1),1.15,.28); spike(s,'sp'+sd,SP,(sg*1.50,-.10,.10),(sg*1,-.1,.45),.95,.26)
+        s.cyl('ua'+sd,J,.52,1.05,'x',14); s.loft('ua'+sd,G,[(-.45,1.05,1.08),(-1.30,1.02,1.05)],ch=.10); s.cyl('fa'+sd,J,.46,1.1,'x',14)
+        s.loft('fa'+sd,R,[(-.05,1.10,1.15),(-.40,1.34,1.40),(-1.05,1.30,1.36),(-1.30,1.05,1.10)],ch=.09); s.loft('fa'+sd,G2,[(-1.25,1.0,1.02),(-1.55,.92,.95)],ch=.2); bx(s,'fa'+sd,J,(0,-.70,-.60),(.55,.06,.22),line=.02); 
+        if sd=='R': spike(s,'faR',SP,(sg*.62,.1,-.30),(sg*1,.2,.75),.85,.22)
+        s.loft('hn'+sd,J,[(-.52,.72,.66),(.52,.72,.66)],ch=.2)
+        for i in range(4): bx(s,'hn'+sd,G2,(0,-.32,-.40+i*.27),(.80,.38,.24),line=.03)
+        # 脚
+        s.loft('th'+sd,J,[(0,.8,.8),(-2.3,.7,.7)],line=.03); s.loft('th'+sd,G,[(.15,1.25,1.35),(-.6,1.42,1.52),(-1.35,1.30,1.38),(-1.75,1.05,1.12)],ch=.11); bx(s,'th'+sd,G2,(sg*.70,0,-.75),(.18,.85,.8)); bx(s,'th'+sd,J,(0,-.78,-.85),(.55,.05,.16),line=.02)
+        s.cyl('sh'+sd,J,.55,1.35,'x',16); s.cyl('sh'+sd,R2,.36,1.52,'x',14); s.loft('sh'+sd,R,[(.62,.80,.40),(.30,1.22,.66),(-.45,1.30,.72),(-1.15,1.05,.52)],ch=.11,loc=(0,-.58,0),rot=(3,0,0)); s.rivets('sh'+sd,J,[(x,-1.0,z) for x in(-.35,.35) for z in(.05,-.55)],.055)
+        s.loft('sh'+sd,G,[(-.40,1.15,1.20),(-1.0,1.42,1.50),(-1.75,1.55,1.62),(-2.0,1.40,1.45)],ch=.10); bx(s,'sh'+sd,R2,(sg*.76,.05,-1.05),(.16,.8,.7)); 
+        s.cyl('ft'+sd,J,.36,1.35,'x',12,loc=(0,.15,0)); s.loft('ft'+sd,G,[(-.68,1.60,2.55,0,-.28),(-.34,1.55,2.45,0,-.26),(.05,1.15,1.35,0,-.02)],ch=.10); s.loft('ft'+sd,G2,[(-.30,1.30,1.15,0,-.58),(.12,1.02,.80,0,-.38)],ch=.18); bx(s,'ft'+sd,R2,(0,-1.18,-.36),(.55,.5,.18),(12,0,0))
+    # ハンマー
+    s.cyl('hammer',IR,.17,2.9,'z',12,loc=(0,0,.75)); s.cyl('hammer',J,.23,.3,'z',12,loc=(0,0,-.62)); s.loft('hammer',IR,[(-1.18,1.40,1.40),(-1.02,1.72,1.72),(1.02,1.72,1.72),(1.18,1.40,1.40)],ch=.07,loc=(0,0,2.72),rot=(90,0,0),bevel=.07)
+    for y in(-.62,.62): bx(s,'hammer',G2,(0,y,2.72),(1.84,.24,1.84),ch=.12)
+    bx(s,'hammer',J,(0,0,2.72),(1.80,.30,1.2)); bx(s,'hammer',G2,(0,0,1.78),(.62,.75,.30)); s.rivets('hammer',J,[(x,-1.20,2.72+z) for x in(-.5,.5) for z in(-.5,.5)],.07)
+    s.tip={'hammer':(0,0,3.6)}; s.base={'hammer':(0,0,1.4)}; s.noz=[(-.75,1.7,.2),(.75,1.7,.2)]; return s
+IDLE_H=dict(IDLE_C,wp='none',hip=(0,0,5.05),hr=(4,0,0),tr=(10,0,-6),hd=(0,0,0),fR=(1.25,-.45,0,20,0),fL=(-1.2,.70,0,14,0),hR=(2.95,.35,-.10),eR=(1,-.8,.2),wR=(0,.3,-1),hL=(2.75,1.05,.05),eL=(1,-.7,.1),wL=(0,.3,-1),spin=0.)
+IDLE_G=dict(IDLE_C,wp='hammer',hip=(0,-.05,4.95),hr=(2,0,0),tr=(8,0,-8),hd=(-6,0,8),fR=(1.55,-.55,0,24,0),fL=(-1.5,.70,0,18,0),hR=(3.0,.75,-.45),eR=(1,-.8,.1),wR=(.22,.55,-1),uR=(0,1,.4),hL=(2.9,.70,-.25),eL=(1,-.8,.1),wL=(0,.5,-1),uL=(0,1,.2))
+
+# ================= 整備車両 =================
+def build_truck():
+    """8輪の整備車両。前は -Y、骨は1本。タイヤだけ別の骨"""
+    s=Mech('truck'); s.wh=[]
+    B=worn('t_body',(.058,.060,.068),(.17,.11,.05),.66,.45,.35); B2=worn('t_body2',(.095,.098,.108),(.16,.10,.05),.66,.45,.35); Y=worn('t_yel',(.66,.36,.035),(.05,.05,.055),.61); J=mat('joint',(.028,.03,.036),.5,.6); GL=mat('t_glass',(.10,.17,.23),.06,.55,edge=.2,grime=.35); LP=mat('t_lamp',(1,.80,.42),emit=1.5); BC=mat('t_beac',(1,.36,.03),emit=1.7); TR=mat('t_tire',(.018,.018,.020),.9,0,edge=.35); HB=worn('t_hub',(.17,.17,.18),(.09,.06,.04),.62,.4,.6); GN=mat('gun',(.035,.037,.045),.4,.6); RL=mat('t_tail',(.8,.02,.02),emit=.9)
+    k='body'
+    bx(s,k,J,(0,0,1.05),(1.6,8.6,.42)); bx(s,k,B,(0,-.3,1.38),(1.9,8.7,.26))
+    # 運転台
+    s.poly(k,B,[(-4.75,1.35),(-4.80,2.15),(-4.42,3.42),(-3.95,3.62),(-2.35,3.62),(-2.35,1.35)],2.95,loc=(-1.475,0,0),rot=(0,0,90),bevel=.07)
+    s.poly(k,GL,[(-1.22,2.22),(1.22,2.22),(1.14,3.22),(-1.14,3.22)],.05,loc=(0,-4.73,0),rot=(0,0,0),line=.02,bevel=0); 
+    for ob in s.parts[-1:]: ob.rotation_euler=(-math.radians(16),0,0); ob.location=(0,-4.13,-.12); ob.hide_render=True; s.parts.remove(ob)
+    [s.add(k,[(g*.06,-4.86,2.27),(g*1.30,-4.86,2.27),(g*1.22,-4.52,3.30),(g*.06,-4.52,3.30)],[(0,1,2,3)],GL,bevel=0,line=0) for g in(-1,1)]; [bar(s,k,HB,[(g*.25,-4.90,2.26),(g*.85,-4.74,2.78)],.025,.008) for g in(-1,1)]; bx(s,k,B2,(0,-4.46,3.52),(2.75,.55,.14)); 
+    bx(s,k,J,(0,-4.84,1.88),(1.45,.08,.48),line=.02); 
+    for z in(1.72,1.88,2.04): bx(s,k,HB,(0,-4.89,z),(1.35,.05,.06),line=0)
+    s.eagle(k,.95,.50,(0,-4.935,1.90)); bx(s,k,B2,(0,-4.95,1.28),(3.05,.42,.42)); 
+    for x in(-1.12,1.12): bx(s,k,Y,(x,-5.17,1.28),(.42,.05,.34),(0,0,0),line=.01); bx(s,k,J,(x,-4.84,1.90),(.58,.10,.46)); bx(s,k,LP,(x,-4.90,1.90),(.40,.06,.27),line=.02)
+    for x in(-.35,.35): bar(s,k,HB,[(x,-5.17,1.15),(x,-5.35,1.15),(x,-5.35,1.42),(x,-5.17,1.42)],.05)
+    for g in(-1,1):
+        s.poly(k,GL,[(-4.42,2.30),(-4.22,3.20),(-3.42,3.20),(-3.42,2.30)],.05,loc=(g*1.475-.025,0,0),rot=(0,0,90),line=.02,bevel=0); s.poly(k,GL,[(-3.22,2.45),(-3.22,3.20),(-2.62,3.20),(-2.62,2.45)],.05,loc=(g*1.475-.025,0,0),rot=(0,0,90),line=.02,bevel=0)
+        bx(s,k,J,(g*1.49,-3.32,2.40),(.05,.05,1.9),line=0); bx(s,k,HB,(g*1.52,-3.55,2.12),(.06,.28,.07),line=.01); s.eagle(k,.62,.36,(g*1.53,-3.05,2.02),rot=(0,0,g*90))
+        for i in range(3): s.poly(k,Y,[(-3.98+i*.60,1.42),(-3.68+i*.60,1.42),(-3.14+i*.60,2.02),(-3.44+i*.60,2.02)],.04,loc=(g*1.485-.02,0,0),rot=(0,0,90),line=.012,bevel=0)
+        bar(s,k,J,[(g*1.45,-4.55,3.1),(g*1.85,-4.75,3.0)],.04); bx(s,k,J,(g*1.86,-4.76,2.72),(.12,.24,.62)); bx(s,k,J,(g*1.42,-3.0,1.10),(.3,.9,.14)); s.lathe(k,BC,[(0,.11),(.16,.11),(.22,.04)],10,loc=(g*1.15,-4.20,3.62),bevel=0,line=.025)
+        # 泥よけと荷台の箱
+        [(bx(s,k,B2,(g*1.40,y,2.06),(.52,1.0,.09)),bx(s,k,B2,(g*1.40,y-.72,1.86),(.52,.62,.09),(45,0,0)),bx(s,k,B2,(g*1.40,y+.72,1.86),(.52,.62,.09),(-45,0,0))) for y in(-1.50,1.05,3.10)]
+        for y in(-1.70,-.52,.66): bx(s,k,B,(g*1.05,y,2.75),(.86,1.10,1.25)); bx(s,k,B2,(g*1.49,y,2.75),(.05,.90,.98),line=.02); bx(s,k,HB,(g*1.53,y+.28,2.75),(.05,.10,.22),line=.01)
+        s.eagle(k,.60,.36,(g*1.53,-1.70,2.78),rot=(0,0,g*90)); bar(s,k,HB,[(g*1.35,1.5,2.05),(g*1.35,1.5,2.85),(g*1.35,3.0,2.85),(g*1.35,4.1,2.6),(g*1.35,4.2,2.0)],.06); bx(s,k,Y,(g*1.25,4.36,2.25),(.35,.12,.95),line=.02)
+        for y0 in(1.05,3.35):
+            for i in range(2): s.poly(k,Y,[(y0+i*.44,1.60),(y0+.24+i*.44,1.60),(y0+.52+i*.44,1.92),(y0+.28+i*.44,1.92)],.05,loc=(g*1.47-.02,0,0),rot=(0,0,90),line=.01,bevel=0)
+        s.cyl(k,HB,.24,1.4,'y',14,loc=(g*.95,2.1,2.35)); bx(s,k,J,(g*1.2,4.30,1.42),(.55,.12,.34)); bx(s,k,RL,(g*1.2,4.37,1.42),(.40,.05,.18),line=.01)
+        for y in(-.22,4.25): bx(s,k,J,(g*1.45,y,1.05),(.30,.35,.75)); bx(s,k,Y,(g*1.45,y,.62),(.34,.38,.10),line=.02)
+    bx(s,k,B2,(0,1.1,1.85),(1.5,6.2,.62)); bx(s,k,B,(0,2.0,2.08),(2.75,4.7,.14))
+    # 屋根の機銃
+    s.cyl(k,B2,.62,.16,'z',18,loc=(0,-3.0,3.72)); s.cyl(k,J,.34,.3,'z',14,loc=(0,-3.0,3.92)); bx(s,k,GN,(0,-3.0,4.32),(.66,1.45,.60)); bx(s,k,Y,(0,-3.3,3.95),(.34,.34,.24),line=.015); bx(s,k,B2,(.40,-2.9,4.22),(.30,.55,.42)); s.cyl(k,BC,.13,.3,'z',10,loc=(.75,.66,3.6)); 
+    for x in(-.12,.12): s.cyl(k,J,.085,1.9,'y',10,loc=(x*1.2,-4.5,4.34)); s.cyl(k,GN,.13,.30,'y',10,loc=(x*1.2,-5.4,4.34))
+    # クレーン
+    s.cyl(k,B2,.72,.35,'z',18,loc=(0,-1.55,2.45)); bx(s,k,B,(0,-1.55,2.95),(1.0,1.0,.8)); A_=[(0,-1.60,3.3),(0,-.35,6.35),(0,2.15,5.75),(0,3.35,3.95)]
+    def beam(p,q,w,m):
+        p,q=V(p),V(q); d=q-p; e=d.to_track_quat('Z','Y').to_euler(); s.loft(k,m,[(0,w*.8,w),(d.length,w*.62,w*.75)],ch=.12,loc=tuple(p),rot=[math.degrees(a) for a in e])
+    beam(A_[0],A_[1],.92,B2); beam(A_[1],A_[2],.74,B2); beam(A_[2],A_[3],.60,B2)
+    for p,r_ in((A_[0],.50),(A_[1],.46),(A_[2],.36),(A_[3],.28)): s.cyl(k,J,r_,.78,'x',16,loc=p); s.cyl(k,HB,r_*.50,.88,'x',12,loc=p,line=.015)
+    bar(s,k,HB,[(.0,-.95,3.2),(0,.35,5.3)],.11)
+    for a_,b_,f,z_ in((A_[0],A_[1],.38,.66),(A_[0],A_[1],.72,.60),(A_[1],A_[2],.5,.52),(A_[2],A_[3],.45,.44)):
+        p=V(a_).lerp(V(b_),f); d=(V(b_)-V(a_)).normalized(); e=d.to_track_quat('Z','Y').to_euler(); bx(s,k,Y,tuple(p),(z_*.98,z_*1.24,.26),[math.degrees(q)+(22 if n_==0 else 0) for n_,q in enumerate(e)],line=.012,bevel=.01)
+    c=V(A_[3]); s.cyl(k,B2,.26,.4,'z',12,loc=tuple(c+V((0,.05,-.38))))
+    for q in range(3):
+        a=q*2.094; u=V((math.cos(a),math.sin(a),0)); s.lathe(k,Y,[(0,.13),(.42,.11)],4,loc=tuple(c+V((0,.05,-.55))),rot=[math.degrees(t) for t in (u*.9+V((0,0,-1))).to_track_quat('Z','Y').to_euler()],line=.02); s.lathe(k,Y,[(0,.12),(.52,.03)],4,loc=tuple(c+V((0,.05,-.85))+u*.28),rot=[math.degrees(t) for t in (u*-.35+V((0,0,-1))).to_track_quat('Z','Y').to_euler()],line=.02)
+    for i,y in enumerate((-3.55,-1.50,1.05,3.10)):
+        for g in(-1,1):
+            w=f'wh{i}{"R" if g<0 else "L"}'; s.wh.append((w,(g*1.20,y,.98)))
+            s.lathe(w,TR,[(-.36,.80),(-.30,.96),(.30,.96),(.36,.80)],28,rot=(0,90,0),bevel=0,line=.035); s.cyl(w,HB,.52,.76,'x',18,line=.02); s.cyl(w,J,.36,.78,'x',14,line=0); s.cyl(w,HB,.18,.84,'x',10,line=.015)
+            for q in range(6): a=q*1.047; s.cyl(w,HB,.045,.80,'x',6,loc=(0,math.cos(a)*.27,math.sin(a)*.27),bevel=0,line=0)
+            for q in range(18): a=q/18*6.283; bx(s,w,TR,(0,math.cos(a)*.96,math.sin(a)*.96),(.62,.13,.09),(math.degrees(a)-90,0,0),line=0,bevel=.01)
+    return s
+def pose_truck(s,yaw,roll=0,bob=0,pitch=0,off=(0,0,0)):
+    base=M.Translation(V(off))@M.Rotation(math.radians(yaw),4,'Z')
+    s.b['body'].matrix_world=base@M.Translation((0,0,bob))@M.Rotation(math.radians(pitch),4,'X')
+    for w,c in s.wh: s.b[w].matrix_world=base@M.Translation(V(c))@M.Rotation(roll,4,'X')

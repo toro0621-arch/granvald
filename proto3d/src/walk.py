@@ -4,7 +4,7 @@ from bpy_extras.object_utils import world_to_camera_view as w2c
 name=sys.argv[1]; res=int(sys.argv[2]); smp=int(sys.argv[3]); out=sys.argv[4]; pv=len(sys.argv)>5
 os.makedirs(out,exist_ok=True); reset(); MATS.clear(); cam=scene((res,res),17.5,22,smp,(0,0,4.6)); catcher()
 C.scene.cycles.max_bounces=2; C.scene.cycles.diffuse_bounces=1; C.scene.cycles.glossy_bounces=1
-m=build_zekt() if name=='zekt' else build_cal(); I=IDLE_C if name=='cal' else IDLE_Z
+m=dict(zekt=build_zekt,cal=build_cal,hound=build_hound,golm=build_golm,truck=build_truck)[name](); I=dict(cal=IDLE_C,zekt=IDLE_Z,hound=IDLE_H,golm=IDLE_G,truck=IDLE_C)[name]
 def foot(q,side):
     q%=1
     if q<.5: t=q*2; return (side*1.0,1.55-3.1*t,0,10,-14*(1-t*6) if t<1/6 else (26*(t-.75)*4 if t>.75 else 0))
@@ -15,16 +15,31 @@ def wk(q):
     return dict(I,hip=(.16*math.cos(2*math.pi*(q-.25)),0,5.08+.13*b),hr=(5,2.2*math.cos(2*math.pi*(q-.25)),7*s),tr=(4,-1.5*math.cos(2*math.pi*(q-.25)),I['tr'][2]*.4-13*s),hd=(-5,0,6*s+3),
       fR=lift(foot(q,1)),fL=lift(foot(q+.5,-1)),
       hR=(I['hR'][0],I['hR'][1]-.75*s,I['hR'][2]+.12*b),hL=(I['hL'][0],I['hL'][1]+.4*s,I['hL'][2]+.1*b),ph=2*math.pi*q*2,wind=(0,.75+.2*b,.15))
+WS=dict(hound=(1.05,1.45,.95),golm=(1.45,1.30,.75)).get(name)
+if WS:
+    foot0=foot
+    def foot(q,side): f=foot0(q,side); return (side*WS[0],f[1]*WS[1]/1.55,f[2]*WS[2]/.95,14 if name=='golm' else 12,f[4]*(.75 if name=='golm' else 1))
+    wk0=wk
+    def wk(q):
+        p=wk0(q); s=math.sin(2*math.pi*(q+.25)); c=math.cos(2*math.pi*(q-.25)); b=math.cos(4*math.pi*(q-.25))
+        if name=='golm': p.update(hip=(.34*c,-.05,4.72+.13*b),hr=(4,4.5*c,8*s),tr=(9,-3.5*c,-15*s-4),hd=(-7,0,8*s+4),hR=(3.0,.75-.95*s,-.35+.12*b),hL=(2.9,.70+.95*s,-.15+.12*b))
+        else: p.update(hip=(.20*c,0,4.80+.17*b),hr=(6,3*c,8*s),tr=(12+2*b,-2*c,-14*s),hR=(2.95,.35-.85*s,-.05+.12*b),hL=(2.75,.95+.75*s,.1+.1*b),spin=2*math.pi*q*2/3)
+        return p
+def idle(i):
+    if name in('cal','zekt'): return AN[name]['idle'][i*2]
+    return dict(I,hip=(0,I['hip'][1],I['hip'][2]-(.09 if i else 0)),tr=(I['tr'][0]+(1.6 if i else 0),0,I['tr'][2]),spin=.5*i)
 jobs=[]
 for d in range(8):
     if pv and d not in(1,3): continue
     if d%2: 
         for i in range(8): jobs.append((f'w{d}_{i:02d}',wk(i/8),d))
-        if not pv: jobs+=[(f'i{d}_{i:02d}',AN[name]['idle'][i*2],d) for i in range(2)]
-    elif not pv: jobs.append((f'i{d}_00',AN[name]['idle'][0],d))
+        if not pv: jobs+=[(f'i{d}_{i:02d}',idle(i),d) for i in range(2)]
+    elif not pv: jobs.append((f'i{d}_00',idle(0),d))
 t0=time.time()
 for n,p,d in jobs:
-    m.pose(p,yaw=45*d)
+    if name=='truck':
+        f=int(n[3:]) if n[0]=='w' else 0; mv=n[0]=='w'; pose_truck(m,45*d,roll=f/8*2*math.pi/3 if mv else 0,bob=(.05*math.sin(f*math.pi/2) if mv else -.03*f if n.endswith('01') else 0),pitch=(1.0*math.sin(f*math.pi/4) if mv else 0))
+    else: m.pose(p,yaw=45*d)
     if name=='cal': plume(m,M.Rotation(math.radians(45*d),3,'Z')@V(p['wind']),p['ph'])
     C.scene.render.filepath=f'{out}/{name}_{n}.png'; bpy.ops.render.render(write_still=True)
 C.view_layer.update(); q=w2c(C.scene,cam,V((0,0,0))); json.dump({'org':[q.x*17.5,(1-q.y)*17.5]},open(f'{out}/{name}.json','w')); print('done',name,len(jobs),time.time()-t0)
