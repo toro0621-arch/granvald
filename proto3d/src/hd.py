@@ -5,9 +5,11 @@ from mathutils import Vector as V
 D=bpy.data; C=bpy.context; _mat=mech.mat
 KIND={**{k:'paint' for k in('z_blue','z_light','z_dark','z_drk2','z_helm','z_helm2','z_ant')},'c_black':'paint','c_blk2':'paint','c_deep':'paint','gold':'gold','silver':'blade','steel':'bare','joint':'joint','gun':'joint'}
 GAIN=1.
+WORN={}
+def worn_hd(name,col,chip=(.03,.027,.025),amt=.60,rough=.55,metal=.2,edge=.5): WORN[name]=(chip,metal); return mat_hd(name,col)
 def mat_hd(name,col,rough=.45,metal=.35,emit=0,edge=.55,grime=.25):
     if name in mech.MATS: return mech.MATS[name]
-    k=KIND.get(name)
+    k='worn' if name in WORN else KIND.get(name)
     if emit or not k: return _mat(name,col,rough,metal,emit,edge,grime)
     m=D.materials.new(name); m.use_nodes=True; nt=m.node_tree; N=nt.nodes; L=nt.links; b=N['Principled BSDF']
     def nd(t,**kw):
@@ -55,6 +57,13 @@ def mat_hd(name,col,rough=.45,metal=.35,emit=0,edge=.55,grime=.25):
         chip=ss(w1,.80,.90); prime=ss(w1,.52,.72); base=mix(M('MULTIPLY',prime,.75),base,(.20,.215,.25) if not lt else tuple(min(1,q*1.75) for q in col)); base=mix(chip,base,(.52,.54,.58)); base=mix(M('MULTIPLY',scr,.55),base,(.30,.32,.36))
         me=M('ADD',M('MULTIPLY',chip,.75),.25,True); ro=M('ADD',M('MULTIPLY',mid,.28),.26); ro=M('ADD',ro,M('MULTIPLY',cav,.3),True); H=(chip,.2,scr,.15)
         b.inputs['Coat Weight'].default_value=.22; b.inputs['Coat Roughness'].default_value=.22
+    elif k=='worn':      # 塗装がぼろぼろにはげた鉄板：下地・さび・地金の順に見える
+        ch,mt=WORN[name]; g_=1+(GAIN-1)*.45; c0=[min(1,q*.62*g_) for q in col]; c1=[min(1,q*.92*g_) for q in col]
+        base=mix(ss(big,.32,.68),c0,c1); dust=noise(2.1,6,.7); base=mix(M('MULTIPLY',ss(dust,.54,.76),.30),base,tuple(q*.5 for q in col))
+        base=mix(M('MULTIPLY',ss(drip,.53,.72),.62),base,(.10,.042,.014)); base=mix(M('MULTIPLY',ss(noise(1.3,7,.75),.55,.78),.45),base,(.05,.032,.018))
+        pat=noise(3.4,7,.72,None,.4); w2=M('ADD',M('MULTIPLY',ed,.62),M('ADD',M('MULTIPLY',M('SUBTRACT',pat,.5),2.0),M('MULTIPLY',M('SUBTRACT',fine,.5),.4)))
+        base=mix(ss(w2,.17,.21),base,(.115,.050,.022)); base=mix(ss(w2,.215,.26),base,tuple(ch)); bare=ss(w1,.74,.86); base=mix(bare,base,(.40,.40,.41)); base=mix(M('MULTIPLY',scr,.5),base,(.34,.33,.32))
+        me=M('ADD',M('MULTIPLY',bare,.7),mt*.6,True); ro=M('ADD',M('MULTIPLY',mid,.3),.38,True); H=(ss(w2,.17,.21),.32,scr,.15)
     elif k=='gold':
         base=mix(ss(big,.3,.7),*(((.80,.46,.10),(1.,.68,.22)) if GAIN==1 else ((.98,.58,.12),(1.,.74,.24)))); base=mix(M('MULTIPLY',ss(mid,.56,.74),.35),base,(.42,.20,.05)); base=mix(M('MULTIPLY',cav,.8),base,(.12,.055,.015)); base=mix(M('MULTIPLY',ss(w1,.62,.78),.7),base,(1.,.80,.42)); base=mix(M('MULTIPLY',scr,.5),base,(.95,.72,.36)); me=.85 if GAIN==1 else .5; ro=M('ADD',M('MULTIPLY',mid,.30),.20,True); H=(fine,.05,mid,.05)
     elif k=='blade':
@@ -73,12 +82,12 @@ def decal_hd():
     a=N.new('ShaderNodeMapRange'); a.interpolation_type='SMOOTHSTEP'; a.inputs[1].default_value=.35; a.inputs[2].default_value=.65; L.new(t.outputs[1],a.inputs[0]); mu=N.new('ShaderNodeMath'); mu.operation='MULTIPLY'; L.new(a.outputs[0],mu.inputs[0]); L.new(r.outputs[0],mu.inputs[1]); L.new(mu.outputs[0],b.inputs['Alpha'])
     c=N.new('ShaderNodeValToRGB'); c.color_ramp.elements[0].color=(.70,.38,.07,1); c.color_ramp.elements[1].color=(1.,.66,.18,1); c.color_ramp.elements[0].position=.35; c.color_ramp.elements[1].position=.62; L.new(z.outputs[0],c.inputs[0]); L.new(c.outputs[0],b.inputs['Base Color']); b.inputs['Metallic'].default_value=.85; b.inputs['Roughness'].default_value=.34; return m
 _dec=mech.decal_mat
-def on(): mech.mat=mat_hd; mech.decal_mat=decal_hd
+def on(): mech.worn=worn_hd; mech.mat=mat_hd; mech.decal_mat=decal_hd
 def lights(line=1.):
     """金属に映りこむもの：明るい空・暗い森・地面と、大きな面の光"""
     s=C.scene
     for o in list(D.objects):
-        if o.type=='LIGHT': D.objects.remove(o)
+        if o.type=='LIGHT' and o.name[:3]!='cab': D.objects.remove(o)
     w=s.world; nt=w.node_tree; N=nt.nodes; L=nt.links; bg=N['Background']; tc=N.new('ShaderNodeTexCoord'); sp=N.new('ShaderNodeSeparateXYZ'); L.new(tc.outputs['Generated'],sp.inputs[0]); nz=N.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value=7; nz.inputs['Detail'].default_value=5; L.new(tc.outputs['Generated'],nz.inputs['Vector']); ad=N.new('ShaderNodeMath'); ad.operation='MULTIPLY_ADD'; ad.inputs[1].default_value=.22; L.new(nz.outputs[0],ad.inputs[0]); L.new(sp.outputs[2],ad.inputs[2]); mr=N.new('ShaderNodeMapRange'); mr.inputs[1].default_value=-.9; mr.inputs[2].default_value=1.1; L.new(ad.outputs[0],mr.inputs[0]); r=N.new('ShaderNodeValToRGB'); e=r.color_ramp.elements
     e[0].position=0; e[0].color=(.07,.085,.09,1); e[1].position=1; e[1].color=(.22,.36,.66,1)
     for p,c in ((.46,(.12,.15,.15,1)),(.50,(.018,.030,.014,1)),(.60,(.03,.05,.025,1)),(.64,(1.,1.,.96,1)),(.72,(.62,.74,.92,1))): k=e.new(p); k.color=c

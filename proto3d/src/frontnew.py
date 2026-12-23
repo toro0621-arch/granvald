@@ -2,7 +2,7 @@ import sys,os,time; sys.path.insert(0,'/home/claude/proto')
 from anim import *
 import hd; hd.on(); import cal_hd,zekt_hd
 W,H,smp,out=int(sys.argv[1]),int(sys.argv[2]),int(sys.argv[3]),sys.argv[4]; only=sys.argv[5].split(',') if len(sys.argv)>5 else None
-os.makedirs(out,exist_ok=True); reset(); MATS.clear(); cam=scene((W,H),20,0,smp); ZK=bool(only) and any(k[0]=='z' for k in only); import body; m=body.make('zekt' if ZK else 'cal'); hd.lights(); I=dict(IDLE_Z if ZK else IDLE_C); C.scene.cycles.max_bounces=5
+os.makedirs(out,exist_ok=True); reset(); MATS.clear(); cam=scene((W,H),20,0,smp); ZK=bool(only) and any(k[0] in 'zh' for k in only); HO=bool(only) and any(k[0]=='h' for k in only); import body; m=body.make('hound' if HO else 'zekt' if ZK else 'cal'); hd.lights(); I=dict(IDLE_Z if ZK else IDLE_C); C.scene.cycles.max_bounces=5
 cam.data.type='PERSP'
 def view(h,z,cz,d=13,x=0): cam.data.lens=36*d/h; cam.location=V((x*.4,-d,cz)); cam.rotation_euler=(V((x,0,z))-cam.location).to_track_quat('-Z','Y').to_euler()
 w=lambda a,b,c,p:dict(wind=(a,b,c),ph=p)
@@ -20,11 +20,19 @@ if ZK:
     IZ=K(I,wp='axe'); z0=K(IZ,tr=(9,0,-10),hd=(16,0,6),hR=(1.35,1.4,.2),eR=(1,-.5,.1),wR=(.45,.45,.75),uR=(1,.3,-.4),hL=(2.3,.2,.3),eL=(1,-.7,0),sn=(-1,.25,.1)); z1=K(z0,tr=(4,0,-4),hd=(-4,0,2),hR=(1.05,1.55,.75),wR=(.10,.25,.95),uR=(1,.35,-.1))
     y0=K(I,wp='rifle',tr=(8,0,-12),hd=(14,0,8),hR=(1.5,1.3,.1),wR=(-.3,.8,-.55),uR=(0,.5,1),hL=(2.2,.3,.2),eL=(1,-.7,0),sn=(-1,.2,.1)); y1=K(y0,tr=(3,0,-8),hd=(-3,0,4),hR=(1.45,1.5,1.0),wR=(-.55,.80,.05),uR=(0,.1,1))
     S={'za':([z0]+seq(z0,[(z1,4,'out')]),20,(5.2,8.55,7.6)),'zr':([y0]+seq(y0,[(y1,4,'out')]),20,(5.2,8.55,7.6))}
+if HO:
+    a0=K(IDLE_H,tr=(14,0,-22),hR=(2.5,.3,.7),eR=(.4,-1,0),hL=(2.7,.4,.2)); a1=K(a0,tr=(5,-3,-10),hR=(2.05,1.35,1.9),eR=(.9,-.7,-.9),hL=(2.8,.3,.2))
+    b0_=K(IDLE_H,tr=(14,0,20),hL=(2.6,1.3,.3),hR=(2.8,.2,0)); b1_=K(b0_,tr=(5,2,8),hL=(2.0,2.15,1.75),eL=(1,-.7,-.6),hR=(2.9,.1,0))
+    fa=[a0]+seq(a0,[(a1,4,'out')]); fb=[b0_]+seq(b0_,[(b1_,4,'out')])
+    for i,p in enumerate(fa): p['spin']=.7*i
+    S={'ha':(fa,16,(5.9,7.25,5.6)),'hr':(fb,-14,(5.9,7.25,5.6))}
 from bpy_extras.object_utils import world_to_camera_view as w2c
 t0=time.time(); n=0; eye={k:[] for k in S}
 for k,(fr,yaw,v) in S.items():
     for i,p in enumerate(fr):
         if only and k not in only: continue
         if len(sys.argv)>6 and i!=len(fr)-1: continue
-        view(*v,x=(-.35 if k!='kn' else -.2)); m.pose(p,yaw=yaw); ZK or plume(m,M.Rotation(math.radians(yaw),3,'Z')@V(p['wind']),p['ph']); C.view_layer.update(); q=w2c(C.scene,cam,m.out['head']@V((0,-.80,.215) if ZK else (0,-.75,.58))); eye[k].append([round(q.x,3),round(1-q.y,3)]); C.scene.render.filepath=f'{out}/{k}_{i:02d}.png'; bpy.ops.render.render(write_still=True); n+=1
-json.dump(eye,open(f'{out}/eyez.json' if ZK else f'{out}/eye.json','w')); print('done',n,time.time()-t0)
+        view(*v,x=(-.35 if k!='kn' else -.2)); m.pose(p,yaw=yaw); ZK or plume(m,M.Rotation(math.radians(yaw),3,'Z')@V(p['wind']),p['ph']); C.view_layer.update(); q=w2c(C.scene,cam,m.out['head']@V((0,-.80,.215) if ZK else (0,-.75,.58))); eye[k].append([round(q.x,3),round(1-q.y,3)]);
+        if HO: eye[k][-1]=sum([[round(z_.x,3),round(1-z_.y,3)] for z_ in[w2c(C.scene,cam,m.out['tor']@V((g*.56,-1.05,3.74))) for g in(-1,1)]],[])
+        C.scene.render.filepath=f'{out}/{k}_{i:02d}.png'; bpy.ops.render.render(write_still=True); n+=1
+json.dump(eye,open(f'{out}/eyeh.json' if HO else f'{out}/eyez.json' if ZK else f'{out}/eye.json','w')); print('done',n,time.time()-t0)

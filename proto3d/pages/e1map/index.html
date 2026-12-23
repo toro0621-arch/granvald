@@ -72,8 +72,8 @@ async function walk(u,node){if(u.busy||inB)return;war(null);u.busy=true;const pa
 const here=u=>TERN[TY.get(key(u.i,u.j))][0];
 // ---- 戦闘：計算式は今のゲームと同じ（気力は100で固定。クリティカル・防御・回避の選択はまだなし）----
 const TE={P:[0,0],F:[.10,10],M:[.20,15],W:[0,-10],C:[.15,5]};
-const PI={cal:{ar:1100,mob:100,me:160,sh:160,hit:155,ev:125},zekt:{ar:800,mob:80,me:110,sh:105,hit:110,ev:100}};
-const WP={cal:[{n:'ショートブレード',w:'melee',p:1400,r:[1,1]},{n:'ライフル',w:'shot',p:1700,r:[2,5]}],zekt:[{n:'バトルアックス',w:'melee',p:1300,r:[1,1]},{n:'ライフル',w:'shot',p:1400,r:[1,3]}]};
+const PI={cal:{ar:1100,mob:100,me:160,sh:160,hit:155,ev:125},zekt:{ar:800,mob:80,me:110,sh:105,hit:110,ev:100},hound:{ar:600,mob:70,me:110,sh:105,hit:110,ev:100}};
+const WP={cal:[{n:'ショートブレード',w:'melee',p:1400,r:[1,1]},{n:'ライフル',w:'shot',p:1700,r:[2,5]}],zekt:[{n:'バトルアックス',w:'melee',p:1300,r:[1,1]},{n:'ライフル',w:'shot',p:1400,r:[1,3]}],hound:[{n:'ドリルアーム',w:'melee',p:1100,r:[1,1]},{n:'溶接機銃',w:'shot',p:1000,r:[1,2]}]};
 const dist=(a,b)=>Math.abs(a.i-b.i)+Math.abs(a.j-b.j);
 function calcHit(a,d,w){const A=PI[a.k],D=PI[d.k],t=TE[TY.get(key(d.i,d.j))];return{rate:Math.round(Math.max(5,Math.min(100,80+(A.hit-D.ev)*.5-(D.mob-70)*.4-t[1]))),dmg:Math.max(10,Math.round((w.p*((w.w=='melee'?A.me:A.sh)+100)/200-D.ar*.5)*(1-t[0])))};}
 let inB=false,tgt=null,btReady=false,onMsg={};
@@ -82,29 +82,33 @@ addEventListener('message',e=>{if(e.source!=$('bt').contentWindow)return;const t
 function war(o){tgt=o;$('war').hidden=!o;if(!o)$('wb').innerHTML='';}
 const face4=(a,b)=>{const x=b.i-a.i,y=b.j-a.j;return Math.abs(x)>=Math.abs(y)?(x>0?3:7):(y>0?5:1);};
 function aim(o){if(U[sel].busy||inB)return;const me=U[sel];$('who').textContent=o.name;$('face').src=o.face;const D=dist(me,o),at=`${here(o)}にいます。HP ${o.hp}／${o.max}。`;
- if(o.k!='zekt'){war(null);$('say').textContent=at+'この機体との戦闘アニメは、まだありません。';return;}
+ if(!WP[o.k]){war(null);$('say').textContent=at+'この機体との戦闘アニメは、まだありません。';return;}
  if(me.k!='cal'){war(null);$('say').textContent=at+'今攻撃できるのは、エルンストだけです。';return;}
  $('say').textContent=at+`ここから${D}マスです。`;war(o);$('wt').textContent='どの武器で攻撃しますか';$('wb').innerHTML='';
  for(const w of WP.cal){const b=document.createElement('button'),ok=D>=w.r[0]&&D<=w.r[1],c=calcHit(me,o,w);b.innerHTML=`${w.n}<small>${btReady===null?'読み込めませんでした':!btReady?'準備中……':ok?`命中${c.rate}％　威力${c.dmg}`:`射程 ${w.r[0]==w.r[1]?w.r[0]:w.r.join('〜')}　届きません`}</small>`;b.disabled=!ok||!btReady;b.onclick=()=>fight(me,o,w);$('wb').append(b);}
  const x=document.createElement('button');x.id='wx';x.textContent='やめる';x.onclick=()=>{war(null);say('青いマスをタップすると、そこまで歩きます。');};$('wb').append(x);}
-async function fight(a,d,w){if(inB||Object.values(U).some(u=>u.busy))return;inB=true;war(null);range=new Map();const roll=(x,y,q)=>{const c=calcHit(x,y,q),hit=Math.random()*100<c.rate;return{k:x.k,w:q.w,hit,dmg:Math.max(10,Math.round(c.dmg*(.9+Math.random()*.2)))};};
+async function fight(a,d,w){if(inB||Object.values(U).some(u=>u.busy))return;inB=true;war(null);range=new Map();const roll=(x,y,q)=>{const c=calcHit(x,y,q),hit=Math.random()*100<c.rate;return{k:x.k=='cal'?'cal':'zekt',w:q.w,hit,dmg:Math.max(10,Math.round(c.dmg*(.9+Math.random()*.2)))};};
  a.busy=d.busy=true;await turn(a,face4(a,d));await turn(d,face4(d,a));a.busy=d.busy=false;
  const D=dist(a,d),turns=[roll(a,d,w)],e0=a.hp;let dh=d.hp-(turns[0].hit?turns[0].dmg:0),ah=a.hp;
- if(dh>0){const c=WP.zekt.find(q=>D>=q.r[0]&&D<=q.r[1]);if(c){const t=roll(d,a,c);turns.push(t);if(t.hit)ah-=t.dmg;}}
+ if(dh>0){const c=WP[d.k].find(q=>D>=q.r[0]&&D<=q.r[1]);if(c){const t=roll(d,a,c);turns.push(t);if(t.hit)ah-=t.dmg;}}
  const o=got('open'),f=got('done');$('wipe').classList.add('on');cam.tz=Math.max(cam.z*1.5,1);{const[x,y]=scr((a.x+d.x)/2,(a.y+d.y)/2,0);goal=[x,y-42];}const z0=+document.querySelector('[data-z][aria-pressed=true]').dataset.z;await sleep(230);
- $('bt').contentWindow.postMessage({t:'battle',cal:{hp:a.hp,max:a.max},zekt:{hp:d.hp,max:d.max},turns,snd,dot:SC==1},'*');await Promise.race([o,sleep(6000)]);$('bt').classList.add('on');await sleep(40);$('wipe').classList.remove('on');
+ $('bt').contentWindow.postMessage({t:'battle',cal:{hp:a.hp,max:a.max},zekt:{hp:d.hp,max:d.max},turns,snd,dot:SC==1,foe:{m:d.k,name:d.name.replace(/（.*/,'')}},'*');await Promise.race([o,sleep(6000)]);$('bt').classList.add('on');await sleep(40);$('wipe').classList.remove('on');
  await Promise.race([f,sleep(45000)]);$('wipe').classList.add('on');await sleep(230);$('bt').classList.remove('on');a.hp=Math.max(0,ah);d.hp=Math.max(0,dh);cam.tz=cam.z=z0;$('wipe').classList.remove('on');
- let m=d.hp<=0?'盗賊のゼクトを倒しました！':(turns[0].hit?`${turns[0].dmg}のダメージを与えました。`:'攻撃は外れました。')+(turns[1]?(turns[1].hit?`反撃で${turns[1].dmg}のダメージを受けました。`:'反撃はかわしました。'):'敵の反撃は届きません。');
+ let m=d.hp<=0?`${d.name}を倒しました！`:(turns[0].hit?`${turns[0].dmg}のダメージを与えました。`:'攻撃は外れました。')+(turns[1]?(turns[1].hit?`反撃で${turns[1].dmg}のダメージを受けました。`:'反撃はかわしました。'):'敵の反撃は届きません。');
  if(d.hp<=0)delete U[d.id];if(a.hp<=0){a.hp=a.max;m+='カラドリウスがやられました（試作なので、HPを元に戻しました）。';}inB=false;calc();say(m);}
-function near(){if(inB||Object.values(U).some(u=>u.busy))return;if(sel!='cal')pick('cal');const u=U.cal,f=Object.values(U).filter(o=>o.k=='zekt'&&o.foe).sort((a,b)=>dist(u,a)-dist(u,b))[0];if(!f){say('盗賊のゼクトは全部倒しました。「最初からやり直す」で戻せます。');return;}
+function near(){if(inB||Object.values(U).some(u=>u.busy))return;if(sel!='cal')pick('cal');const u=U.cal,f=Object.values(U).filter(o=>WP[o.k]&&o.foe).sort((a,b)=>dist(u,a)-dist(u,b))[0];if(!f){say('戦える敵は全部倒しました。「最初からやり直す」で戻せます。');return;}
  if(dist(u,f)>1){for(const[x,y]of[[0,-1],[1,0],[-1,0],[0,1]]){const i=f.i+x,j=f.j+y,t=TY.get(key(i,j));if(!t||t=='H'||Object.values(U).some(o=>o.i==i&&o.j==j))continue;Object.assign(u,{i,j,x:wx(i,j),y:wy(i,j),ky:wy(i,j),h:cells.get(key(i,j))});u.d=face4(u,f);break;}}
  calc();const[x,y]=scr(u.x,u.y,u.h);goal=[x,y-42];aim(f);}
 function say(t){$('who').textContent=U[sel].name;$('face').src=U[sel].face;$('say').textContent=t;}
 function pick(k){if(U[sel].busy||inB)return;war(null);sel=k;document.querySelectorAll('[data-u]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.u==k));calc();say('青いマスをタップすると、そこまで歩きます。');const[x,y]=scr(U[k].x,U[k].y,U[k].h);goal=[x,y-42];}
 // ---- 軽くする：小さい絵に切り分けておく ----
-const BM={},pic=k=>new Promise((r,x)=>{const i=new Image;i.onload=()=>r(i);i.onerror=()=>x(k);i.src=F[k];});
+let ok=null;const BM={},pic=k=>new Promise((r,x)=>{const i=new Image;i.onload=()=>r(i);i.onerror=()=>x(k);i.src=F[k];const ok_=i.onload;i.onload=()=>{ok&&ok();ok_();};});
 const big=async k=>{const i=await pic(k);const c=document.createElement('canvas');c.width=i.naturalWidth;c.height=i.naturalHeight;c.getContext('2d',{willReadFrequently:true}).drawImage(i,0,0);return c;};
-async function build(dot){const q=dot?.62:1,cut=async(im,x,y,w,h)=>{const W=Math.max(1,Math.round(w*q)),H=Math.max(1,Math.round(h*q)),c=document.createElement('canvas');c.width=W;c.height=H;const t=c.getContext('2d');t.imageSmoothingQuality='high';t.drawImage(im,x,y,w,h,0,0,W,H);return c;};
+const copy=(im,[x,y,w,h])=>{const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,x,y,w,h,0,0,w,h);return c;};
+async function build(dot){
+ // ドット風：先に縮めて色も塗ってある絵（_s）を切り分けるだけ
+ if(dot){const N={},I=M.mini;await Promise.all(['cal','zekt','foe','hound','golm','truck'].map(async k=>{const im=await pic(k+'_s');N[k]={};for(const a in I[k])N[k][a]=copy(im,I[k][a]);}).concat([pic('occ_s').then(im=>{N.occ=I.occ.map(q=>copy(im,q));}),pic('g_s').then(im=>{N.g=copy(im,[0,0,im.naturalWidth,im.naturalHeight]);}),pic('top').then(im=>{N.top=im;})]));Object.assign(BM,N);return;}
+ const q=dot?.62:1,cut=async(im,x,y,w,h)=>{const W=Math.max(1,Math.round(w*q)),H=Math.max(1,Math.round(h*q)),c=document.createElement('canvas');c.width=W;c.height=H;const t=c.getContext('2d');t.imageSmoothingQuality='high';t.drawImage(im,x,y,w,h,0,0,W,H);return c;};
  const N={};for(const k of['cal','zekt','hound','golm','truck']){const im=await big(k);N[k]={};for(const[a,r]of Object.entries(M[k].at))N[k][a]=await cut(im,r[0],r[1],r[2],r[3]);}
  {const im=await big('occ');N.occ=[];for(const o of M.occ)N.occ.push(await cut(im,o.r[0],o.r[1],o.r[2],o.r[3]));}
  {const im=await big('g');const v=dot?.8:1,c=document.createElement('canvas');c.width=im.width*v|0;c.height=im.height*v|0;const t=c.getContext('2d');t.imageSmoothingQuality='high';t.drawImage(im,0,0,c.width,c.height);N.g=c;}
@@ -132,7 +136,7 @@ function draw(){idle();g.setTransform(SC,0,0,SC,0,0);g.imageSmoothingQuality=SC>
  // 木や家に隠れた機体を、うっすら透かして見せる
  g.globalAlpha=.30;for(const u of Object.values(U))unit(u);g.globalAlpha=1;
  for(const u of Object.values(U)){const[x,y]=scr(u.x,u.y,u.h),w=40;g.fillStyle='#0b1020';g.fillRect(x-w/2-1,y+9,w+2,6);g.fillStyle=u.foe?'#ff6a4d':'#5fd0ff';g.fillRect(x-w/2,y+10,w*u.hp/u.max,4);
-  if(!inB&&U[sel].k=='cal'&&!U[sel].busy&&u.foe&&u.k=='zekt'&&dist(U[sel],u)<=5){const t=y-118-Math.abs(Math.sin(T*4))*6;g.beginPath();g.moveTo(x-9,t-12);g.lineTo(x+9,t-12);g.lineTo(x,t);g.closePath();g.fillStyle='#ff4a36';g.fill();g.strokeStyle='#fff';g.lineWidth=1.8;g.stroke();}}}
+  if(!inB&&U[sel].k=='cal'&&!U[sel].busy&&u.foe&&WP[u.k]&&dist(U[sel],u)<=5){const t=y-118-Math.abs(Math.sin(T*4))*6;g.beginPath();g.moveTo(x-9,t-12);g.lineTo(x+9,t-12);g.lineTo(x,t);g.closePath();g.fillStyle='#ff4a36';g.fill();g.strokeStyle='#fff';g.lineWidth=1.8;g.stroke();}}}
 function clamp(){const a=W/2/cam.z,b=H/2/cam.z;const[x,y,w,hh]=M.img;cam.x=Math.max(x+a+4,Math.min(x+w-a-4,cam.x));cam.y=Math.max(M.top[1]+b+4,Math.min(y+hh-b-6,cam.y));}
 let last=0;function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;T+=dt;for(const e of[...fx]){e.t+=dt;if(e.t>=e.d)fx.splice(fx.indexOf(e),1);}
  const u=U[sel];if(u.follow){const[x,y]=scr(u.x,u.y,u.h);goal=[x,y-42];}if(goal){const k=1-Math.exp(-dt*5);cam.x+=(goal[0]-cam.x)*k;cam.y+=(goal[1]-cam.y)*k;}cam.z+=(cam.tz-cam.z)*(1-Math.exp(-dt*8));clamp();if(!$('bt').classList.contains('on'))draw();requestAnimationFrame(loop);}
@@ -156,6 +160,6 @@ let wait=false;document.querySelectorAll('[data-f]').forEach(b=>b.onclick=async(
 let wait0=0;$('dot').onclick=async e=>{if(wait)return;wait=true;const d=SC==2;await build(d);wait=false;SC=d?1:2;cv.width=W*SC;cv.height=H*SC;cv.className=d?'dot':'';e.target.setAttribute('aria-pressed',d);};
 $('snd').onclick=e=>{snd=!snd;e.target.setAttribute('aria-pressed',snd);};
 window.__t={get inB(){return inB;},aim,calc,still(){goal=null;},near,U,cells,TY,scr,cam,wx,wy,get range(){return range;},pick,walk};
-const F={cal:'cal.webp',zekt:'zekt.webp',hound:'hound.webp',golm:'golm.webp',truck:'truck.webp',occ:'occ.webp',g:'ground.webp',top:'top.webp',sky:'sky.jpg'};let n=0;const ok=()=>$('lb').style.width=++n/10*100+'%';
-Promise.all([fetch('meta.json').then(r=>r.json()).then(j=>{M=j;for(const[i,k,h,t]of j.cells){cells.set(key(i,k),h);TY.set(key(i,k),t);}ok();}),...Object.keys(F).map(k=>pic(k).then(i=>{if(k=='sky')IM[k]=i;ok();}))]).then(()=>build(true)).then(()=>{$('load').remove();for(const u of Object.values(U))u.h=cells.get(key(u.i,u.j));{const u=U.cal,[x,y]=scr(wx(7,3),wy(7,3),0);cam.x=x;cam.y=y-60;}calc();window.__ok=1;requestAnimationFrame(loop);setTimeout(()=>$('bt').src='battle/index.html',900);}).catch(e=>{$('load').textContent='絵を読み込めませんでした。ページを開き直してください。';console.error(e);});
+const F={cal:'cal.webp',zekt:'zekt.webp',hound:'hound.webp',golm:'golm.webp',truck:'truck.webp',occ:'occ.webp',g:'ground.webp',cal_s:'cal_s.webp',zekt_s:'zekt_s.webp',foe_s:'foe_s.webp',hound_s:'hound_s.webp',golm_s:'golm_s.webp',truck_s:'truck_s.webp',occ_s:'occ_s.webp',g_s:'ground_s.webp',top:'top.webp',sky:'sky.jpg'};let n=0;ok=()=>{const b=$('lb');if(b)b.style.width=Math.min(100,++n/11*100)+'%';};
+Promise.all([fetch('meta.json').then(r=>r.json()).then(j=>{M=j;for(const[i,k,h,t]of j.cells){cells.set(key(i,k),h);TY.set(key(i,k),t);}ok();}),pic('sky').then(i=>{IM.sky=i;})]).then(()=>build(true)).then(()=>{$('load').remove();for(const u of Object.values(U))u.h=cells.get(key(u.i,u.j));{const u=U.cal,[x,y]=scr(wx(7,3),wy(7,3),0);cam.x=x;cam.y=y-60;}calc();window.__ok=1;requestAnimationFrame(loop);setTimeout(()=>$('bt').src='battle/index.html',900);}).catch(e=>{$('load').textContent='絵を読み込めませんでした。ページを開き直してください。';console.error(e);});
 }</script></body></html>
