@@ -38,7 +38,7 @@ def decal_mat():
     nt.links.new(t.outputs[0],b.inputs['Base Color']); nt.links.new(t.outputs[1],b.inputs['Alpha']); b.inputs['Roughness'].default_value=.4; MATS['eagle']=m; return m
 # ---------- 部品 ----------
 class Mech:
-    def __init__(s,name): s.name=name; s.shw=1.72; s.shz=2.0; s.shy=0.; s.sc=1.0; s.hs=.95 if name=='cal' else 1; s.b={}; s.parts=[]; s.shs=1.; s.kl=s.ka=s.kt=s.kh=s.kw=1.   # 等身：脚・腕・胴の長さ、頭の大きさ、太さ
+    def __init__(s,name): s.name=name; s.shw=1.72; s.shz=2.0; s.shy=0.; s.sc=1.0; s.hs=.95 if name=='cal' else 1; s.b={}; s.parts=[]; s.shs=1.; s.hpos=(-.08,2.62); s.kl=s.ka=s.kt=s.kh=s.kw=1.   # 等身：脚・腕・胴の長さ、頭の大きさ、太さ
     def bone(s,k):
         if k not in s.b:
             e=D.objects.new(s.name+'_'+k,None); C.scene.collection.objects.link(e); s.b[k]=e
@@ -100,7 +100,7 @@ class Mech:
         def R(e): return (M.Rotation(math.radians(e[2]),4,'Z')@M.Rotation(math.radians(-e[1]),4,'Y')@M.Rotation(math.radians(e[0]),4,'X'))
         # 回転は (前へ倒す, 右へ倒す, 左へひねる)
         kl,ka,kt,kh,kw=s.kl,s.ka,s.kt,s.kh,s.kw; hp_=p['hip']; hip=M.Translation(P(hp_[0],hp_[1]*(1+(kl-1)*.6),.68+(hp_[2]-.68)*kl))@R(p['hr'])
-        tor=hip@M.Translation((0,0,.45))@R(p['tr'])@M.Diagonal((1,1,kt,1)); TS=M.Diagonal((1,1,1/kt,1)); head=tor@M.Translation((0,-.08,2.62-(1-kh)*.10))@TS@R(p['hd'])@M.Diagonal((.94,.94,.94,1))
+        tor=hip@M.Translation((0,0,.45))@R(p['tr'])@M.Diagonal((1,1,kt,1)); TS=M.Diagonal((1,1,1/kt,1)); head=tor@M.Translation((0,s.hpos[0],s.hpos[1]-(1-kh)*.10))@TS@R(p['hd'])@M.Diagonal((.94,.94,.94,1))
         head=M.Translation((0,0,{'cal':.1,'golm':.52}.get(s.name,.24)))@head; head=head@M.Diagonal((s.hs*kh,s.hs*kh,s.hs*kh,1)); out={'hip':hip,'tor':tor,'head':head}
         def frame(a,b,back,at):
             z=(a-b).normalized(); y=(back-z*back.dot(z)).normalized(); x=y.cross(z); m=M((x,y,z)).transposed().to_4x4(); m.translation=at; return m
@@ -110,7 +110,7 @@ class Mech:
         for sd,sg in (('R',1),('L',-1)):
             a=hip@P(.72*sg,0,-.1); fr,ff,fu,fy,fp=p['f'+sd]
             foot=M.Translation(P(fr*(1+(kl-1)*.35),ff*(1+(kl-1)*.8),fu*kl+.68))@M.Rotation(math.radians(-fy*sg),4,'Z')@M.Rotation(math.radians(fp),4,'X')
-            t=foot.translation; fwd=(hip.to_3x3()@P(.25*sg,1,0))*.5+(foot.to_3x3()@V((0,-1,0)))
+            t=foot.translation; fwd=(hip.to_3x3()@P(p.get('kn',.25)*sg,1,0))*.5+(foot.to_3x3()@V((0,-1,0)))
             k,t=ik(a,t,2.62*kl,2.42*kl,fwd); foot.translation=t
             th=frame(a,k,-fwd,a); out['th'+sd]=th@M.Diagonal((.96*kw,.96*kw,1.14*kl,1)); out['sh'+sd]=frame(k,t,-fwd,k)@M.Diagonal((.96*kw,.96*kw,1.18*kl,1)); out['ft'+sd]=foot
             q=hip.to_quaternion().slerp(th.to_quaternion(),.62).to_matrix().to_4x4(); q.translation=hip@P(.72*sg,.0,.25); out['sk'+sd]=q
@@ -130,6 +130,7 @@ class Mech:
         for k,e in s.b.items():
             if k in out: e.matrix_world=base@out[k]
             elif k in ('sword','rifle','axe','hammer'): e.matrix_world=base@out['hnR']
+            elif k=='cleaver': e.matrix_world=base@out['hnL']
             elif k=='drill': e.matrix_world=base@out['faR']@M.Rotation(p.get('spin',0.),4,'Z')
             elif k=='stowG': e.matrix_world=base@out['tor']
             elif k=='stowW': e.matrix_world=base@out['hip']

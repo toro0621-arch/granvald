@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>グランヴァルド 立体機体図鑑</title>
+<meta name="claude:search" content="機甲戦線グランヴァルド 第1話から第8話に出る機体15機の立体版。指でなぞると回せて、設定画と見比べられる。 ロボットの立体モデルを並べた図鑑で、機体を選んで回す、元のドット絵に切り替える、武器とパイロットを読むことができる。">
+<style>
+:root{color-scheme:dark;--bg:#10141f;--ink:#f1f3f8;--dim:#b9c6e6;--pl:#1c2a4d;--ln:#8fa6d8;--gd:#e2b23e;--rd:#e0705a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;-webkit-tap-highlight-color:transparent}
+main{max-width:920px;margin:auto;padding-bottom:40px}
+h1{font-size:18px;margin:0;padding:12px 16px;background:var(--pl);border-bottom:2px solid var(--ln)}
+.view{display:grid}
+#stage{position:relative;height:min(62vh,600px);background:linear-gradient(#5d7a9c,#a9bccb 72%,#6f7f6b 72.2%,#515f4f);overflow:hidden;touch-action:pan-y;cursor:grab;outline-offset:-3px}
+#stage.drag{cursor:grabbing}
+#stage canvas,#stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#ref{background:#e9f1fa;padding:14px;display:none}
+#stage.ref #ref{display:block}
+#hint{position:absolute;left:0;right:0;bottom:8px;text-align:center;font-size:14px;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none}
+#stage.ref #hint{display:none}
+.info{padding:14px 16px 4px}
+.info h2{margin:0;font-size:24px;line-height:1.35;color:var(--gd)}
+.info p{margin:4px 0 0}.info .m{color:var(--dim);font-size:15px}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px 16px}
+button{font:600 16px/1.2 inherit;font-family:inherit;color:var(--ink);background:#24386c;border:1px solid var(--ln);border-radius:3px;min-height:48px;cursor:pointer}
+button:active{background:#35508f}button:focus-visible,#stage:focus-visible{outline:3px solid var(--gd)}
+button[aria-pressed=true]{background:var(--gd);color:#1b1505;border-color:var(--gd)}
+h3{margin:18px 16px 8px;font-size:16px;color:var(--dim);font-weight:600}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;padding:0 16px}
+.list button{display:block;padding:4px 4px 8px;font-size:14px;line-height:1.3;background:#18213a;color:var(--ink)}
+.list img{display:block;width:100%;aspect-ratio:4/5;object-fit:contain}
+.list button[aria-pressed=true]{background:#2c437e;border-color:var(--gd);box-shadow:inset 0 0 0 1px var(--gd);color:var(--ink)}
+@media(min-width:760px){.view{grid-template-columns:3fr 2fr;align-items:start}.info{padding-top:24px}}
+</style></head><body><main>
+<h1>立体機体図鑑　第1話〜第8話</h1>
+<div class="view"><div id="stage" tabindex="0" role="img" aria-label="機体の立体画像。左右のキーで回せます"><canvas id="cv" width="640" height="800"></canvas><img id="ref" alt=""><div id="hint">左右になぞると回せます</div></div>
+<div><div class="info"><h2 id="nm"></h2><p class="m" id="mt"></p><p id="wp"></p><p class="m" id="nt"></p></div>
+<div class="btns"><button id="spin" aria-pressed="false">自動で回す</button><button id="cmp" aria-pressed="false">元の絵を見る</button></div></div></div>
+<div id="lists"></div>
+</main><script>
+const R=[
+{"k": "cal", "n": "カラドリウス", "p": "エルンスト", "e": "第1話〜", "g": "帝国軍 ファルケン中隊", "w": "ショートブレード、マシンガン、ライフル、二段斬り", "t": "第1話の試作で動いて戦える機体。"},
+{"k": "zekt", "n": "ゼクト", "p": "ブルーノ、オットーほか", "e": "第1話〜", "g": "帝国軍 ファルケン中隊", "w": "バトルアックス、ライフル", "t": "第1話の試作で戦える機体。盗賊・騎士・刺客などの機体は、これの色ちがい。"},
+{"k": "cannon", "n": "ゼクト・キャノン", "p": "クラーラ", "e": "第2話〜", "g": "帝国軍 ファルケン中隊", "w": "マシンガン、キャノン", "t": "第5話の「城壁の砲台」は、これの色ちがい。"},
+{"k": "lance", "n": "ゼクト・ランス", "p": "レオ", "e": "第3話〜", "g": "帝国軍 ファルケン中隊", "w": "突撃槍、ライフル、ランスチャージ", "t": ""},
+{"k": "schutze", "n": "ゼクト・シュッツェ", "p": "ニーナ", "e": "第4話〜", "g": "帝国軍 ファルケン中隊", "w": "拳銃、狙撃銃、一点狙撃", "t": ""},
+{"k": "truck", "n": "整備車両", "p": "マティアス", "e": "第1話〜", "g": "帝国軍 ファルケン中隊", "w": "機銃", "t": "第6話の「護送車」は、これの色ちがい。"},
+{"k": "hound", "n": "ハウンド", "p": "盗賊兵", "e": "第1話・第2話", "g": "盗賊団", "w": "ドリルアーム、溶接機銃", "t": "第1話の試作で戦える機体。"},
+{"k": "golmkai", "n": "ゴルム改", "p": "ボルツ（ボス）", "e": "第1話・第2話", "g": "盗賊団", "w": "ヘビーハンマー、拡散砲", "t": "背中の拡散砲は設定画に絵がないので、仮のデザイン。"},
+{"k": "graywolf", "n": "グラウヴォルフ", "p": "ゲルト（ボス）", "e": "第2話", "g": "盗賊団", "w": "大鉈、ガトリング砲、狼牙断ち", "t": ""},
+{"k": "acker", "n": "アッカー", "p": "農民兵", "e": "第3話", "g": "男爵家・暁の同盟", "w": "くくり付けの猟銃", "t": "農作業用の機体。撃ってはいけない相手。"},
+{"k": "eisenwacht", "n": "アイゼンヴァハト", "p": "ディートリヒ（ボス）", "e": "第3話・第5話", "g": "男爵家・暁の同盟", "w": "斧槍、マスケット砲、鉄壁の構え", "t": ""},
+{"k": "ehre", "n": "ゼクト・エーレ", "p": "ヨハン（ボス）", "e": "第4話", "g": "男爵家・暁の同盟", "w": "長剣、ライフル、名誉の突撃", "t": ""},
+{"k": "esta", "n": "エスタ（前衛）", "p": "同盟兵", "e": "第8話", "g": "男爵家・暁の同盟", "w": "盾打ち、カービン銃", "t": ""},
+{"k": "esta_mortar", "n": "エスタ（砲）", "p": "同盟の砲手", "e": "第8話", "g": "男爵家・暁の同盟", "w": "小銃、迫撃砲", "t": ""},
+{"k": "esta_cap", "n": "エスタ（隊長機）", "p": "同盟の隊長（ボス）", "e": "第8話", "g": "男爵家・暁の同盟", "w": "軍刀、カービン銃、一斉射撃の号令", "t": ""}];
+const $=i=>document.getElementById(i),g=$('cv').getContext('2d'),IM={};let cur=null,dir=0,spin=0;
+const load=k=>IM[k]??=new Promise((r,x)=>{const i=new Image;i.onload=()=>r(i);i.onerror=()=>{delete IM[k];x();};i.src=k+'.webp';});
+async function draw(){const k=cur.k;let i;try{i=await load(k);}catch{$('hint').textContent='絵を読み込めませんでした。もう一度えらんでください。';return;}if(cur.k!=k)return;g.clearRect(0,0,640,800);g.drawImage(i,dir%4*640,(dir>>2)*800,640,800,0,0,640,800);}
+function pick(r){cur=r;dir=0;$('nm').textContent=r.n;$('mt').textContent=r.p+'　'+r.e;$('wp').textContent='武器：'+r.w;$('nt').textContent=r.t||'';$('ref').src='ref_'+r.k+'.webp';$('ref').alt=r.n+'の元の絵';$('hint').textContent='左右になぞると回せます';cmp(false);document.querySelectorAll('.list button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k==r.k));draw();try{history.replaceState(null,'','#'+r.k);}catch{}}
+const turn=n=>{dir=((dir+n)%8+8)%8;draw();};
+const cmp=v=>{$('stage').classList.toggle('ref',v);$('cmp').setAttribute('aria-pressed',v);};
+$('cmp').onclick=()=>cmp(!$('stage').classList.contains('ref'));
+const setSpin=v=>{clearInterval(spin);spin=v?setInterval(()=>turn(1),420):0;$('spin').setAttribute('aria-pressed',!!v);if(v)cmp(false);};
+$('spin').onclick=()=>setSpin(!spin);
+let sx=null;const st=$('stage');st.onpointerdown=e=>{sx=e.clientX;st.setPointerCapture(e.pointerId);st.classList.add('drag');setSpin(0);};
+st.onpointermove=e=>{if(sx==null)return;const d=e.clientX-sx,s=Math.max(28,st.clientWidth/11);if(Math.abs(d)>=s){turn(d>0?1:-1);sx=e.clientX;}};
+st.onpointerup=st.onpointercancel=()=>{sx=null;st.classList.remove('drag');};
+st.onkeydown=e=>{if(e.key=='ArrowRight'||e.key=='ArrowLeft'){e.preventDefault();turn(e.key=='ArrowRight'?1:-1);}};
+for(const G of[...new Set(R.map(r=>r.g))]){const h=document.createElement('h3');h.textContent=G;const d=document.createElement('div');d.className='list';for(const r of R.filter(r=>r.g==G)){const b=document.createElement('button');b.dataset.k=r.k;b.innerHTML=`<img alt="" loading="lazy" src="t_${r.k}.webp">${r.n}`;b.onclick=()=>{pick(r);scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});};d.append(b);}$('lists').append(h,d);}
+pick(R.find(r=>'#'+r.k==location.hash)||R[0]);window.__pick=k=>pick(R.find(r=>r.k==k));window.__turn=turn;
+</script></body></html>

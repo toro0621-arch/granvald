@@ -41,6 +41,21 @@ def hose(s,k,J,pts,r=.075):
     a=[V(p) for p in pts]; n=16; L=[]
     for i in range(n+1): t=i/n; L.append((a[0].lerp(a[1],t)).lerp(a[1].lerp(a[2],t),t))
     for p,q in zip(L,L[1:]): d=q-p; e=d.to_track_quat('Z','Y').to_euler(); ln=d.length; s.lathe(k,J,[(0,r*.8),(ln*.25,r),(ln*.6,r),(ln*.9,r*.8)],10,loc=tuple(p),rot=[math.degrees(x) for x in e],bevel=0,line=0)
+def kite(s,A2,A,Y,J,dm):
+    # ---- 盾：まん中で折れた面。上に小さな板
+    yy=lambda x:-.74+abs(x)*.36
+    H=[(0,2.15),(.62,2.05),(1.05,1.62),(1.08,.9),(.98,-.3),(.30,-2.85),(0,-3.1)]
+    for g in(-1,1):
+        panel(s,'shield',A2,Y,[(g*x,yy(x),z) for x,z in H],ref=(0,3,0),trim=(1,2,3,4,5),w=.135,t=.13,rv=(1,3),inset=.26,line=.04,lines=[((3,.75),(6,.52))])
+        panel(s,'shield',A,Y,[(g*x,yy(x)-.05,z) for x,z in((0,2.52),(.26,2.30),(.30,1.75),(0,1.45))],ref=(0,3,2),trim=(0,1),w=.06,t=.08)
+        panel(s,'shield',Y,Y,[(g*x,yy(x)-.05,z) for x,z in((0,-1.95),(.10,-2.25),(.26,-2.95),(0,-3.22))],ref=(0,3,-2),t=.06)
+        if dm is None: continue
+        w,h,z0=.86,1.24*1.05,.30; ob=s.add('shield',[(0,yy(0)-.012,z0-h/2),(g*w,yy(w)-.012,z0-h/2),(g*w,yy(w)-.012,z0+h/2),(0,yy(0)-.012,z0+h/2)],[(0,1,2,3)],dm,bevel=0,line=0); uv=ob.data.uv_layers.new(); U=[(.5,0),(.5+g*.5,0),(.5+g*.5,1),(.5,1)]
+        for lp in ob.data.loops: uv.data[lp.index].uv=U[lp.vertex_index]
+    if TW>1:
+        q_=[(x,yy(x)+.03,z) for x,z in H]; tube(s,'shield',Y,[(-x,y,z) for x,y,z in q_[::-1]]+q_[1:],.055,.02)
+        for sd in 'RL': s.loft('sh'+sd,Y,[(-1.98,1.2,1.3,0,.1),(-1.84,1.2,1.3,0,.1)],ch=.26,line=.02,bevel=.02)
+    s.loft('shield',J,[(-.5,.4,.8),(.5,.4,.8)],loc=(0,-.05,0))
 def hull(s,k,m,pts,bevel=.03,line=.03,loc=(0,0,0)):
     import bmesh
     bm=bmesh.new(); [bm.verts.new(p) for p in pts]; g=bmesh.ops.convex_hull(bm,input=bm.verts)
@@ -154,19 +169,7 @@ def build():
     for i in range(46):
         cu=D.curves.new('p','CURVE'); cu.dimensions='3D'; cu.bevel_depth=1; cu.bevel_resolution=2; sp=cu.splines.new('NURBS'); sp.points.add(5); sp.use_endpoint_u=True; sp.order_u=4; cu.materials.append(F); cu.materials.append(outline_mat())
         ob=D.objects.new('plume',cu); C.scene.collection.objects.link(ob); so=ob.modifiers.new('o','SOLIDIFY'); so.thickness=.022; so.offset=1; so.use_flip_normals=True; so.use_rim=False; so.material_offset=1; s.pl.append(ob)
-    # ---- 盾：まん中で折れた面。上に小さな板
-    yy=lambda x:-.74+abs(x)*.36
-    H=[(0,2.15),(.62,2.05),(1.05,1.62),(1.08,.9),(.98,-.3),(.30,-2.85),(0,-3.1)]
-    for g in(-1,1):
-        pn('shield',A2,[(g*x,yy(x),z) for x,z in H],ref=(0,3,0),trim=(1,2,3,4,5),w=.135,t=.13,rv=(1,3),inset=.26,line=.04,lines=[((3,.75),(6,.52))])
-        pn('shield',A,[(g*x,yy(x)-.05,z) for x,z in((0,2.52),(.26,2.30),(.30,1.75),(0,1.45))],ref=(0,3,2),trim=(0,1),w=.06,t=.08)
-        pn('shield',Y,[(g*x,yy(x)-.05,z) for x,z in((0,-1.95),(.10,-2.25),(.26,-2.95),(0,-3.22))],ref=(0,3,-2),t=.06)
-        w,h,z0=.86,1.24*1.05,.30; ob=s.add('shield',[(0,yy(0)-.012,z0-h/2),(g*w,yy(w)-.012,z0-h/2),(g*w,yy(w)-.012,z0+h/2),(0,yy(0)-.012,z0+h/2)],[(0,1,2,3)],decal_mat(),bevel=0,line=0); uv=ob.data.uv_layers.new(); U=[(.5,0),(.5+g*.5,0),(.5+g*.5,1),(.5,1)]
-        for lp in ob.data.loops: uv.data[lp.index].uv=U[lp.vertex_index]
-    if TW>1:
-        q_=[(x,yy(x)+.03,z) for x,z in H]; tube(s,'shield',Y,[(-x,y,z) for x,y,z in q_[::-1]]+q_[1:],.055,.02)
-        for sd in 'RL': s.loft('sh'+sd,Y,[(-1.98,1.2,1.3,0,.1),(-1.84,1.2,1.3,0,.1)],ch=.26,line=.02,bevel=.02)
-    s.loft('shield',J,[(-.5,.4,.8),(.5,.4,.8)],loc=(0,-.05,0))
+    kite(s,A2,A,Y,J,decal_mat())
     # ---- 剣：しのぎと、黒い溝
     s.cyl('sword',J,.105,1.2,'z',12,loc=(0,0,-.1))
     for i in range(7): s.lathe('sword',B,[(-.03,.115),(0,.13),(.03,.115)],12,loc=(0,0,-.55+i*.13),bevel=0,line=0)
