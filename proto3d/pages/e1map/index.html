@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="data:,"><title>グランヴァルド 第1話 立体マップの試作</title>
-<meta name="claude:search" content="機甲戦線グランヴァルド第1話「辺境の火」の立体マップの試作。16×18マスの広いマップに、木組みの家の村、石畳の通り、湖、麦畑、峠、岩山、森がある。青いマスをタップするとロボットが地形の移動コストに合わせて歩き、家は通れず、陰に隠れる。">
+<meta name="claude:search" content="機甲戦線グランヴァルド第1話「辺境の火」の立体マップの試作。16×18マスの村や湖のあるマップで、青いマスをタップするとロボットが歩く。敵のゼクトを選んで武器を決めると戦闘アニメの画面に切り替わり、攻撃と反撃のあとマップに戻ってHPが減る。">
 <style>
 :root{color-scheme:dark;--bg:#10141f;--ink:#f1f3f8;--pl:#1c2a4d;--ln:#8fa6d8;--gd:#e2b23e}
 *{box-sizing:border-box;min-width:0}
@@ -9,12 +9,15 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Hiragino Kaku
 main{max-width:480px;margin:auto}
 #stage{position:relative;width:100%;aspect-ratio:400/500;overflow:hidden;background:#8fa9bf}
 canvas{display:block;width:100%;height:100%;touch-action:none}canvas.dot{image-rendering:pixelated}
-#msg{display:grid;grid-template-columns:56px 1fr;gap:12px;align-items:center;min-height:74px;padding:8px 12px;background:var(--pl);border-block:2px solid var(--ln)}
+#msg{display:grid;grid-template-columns:56px 1fr;gap:12px;align-items:center;min-height:92px;padding:8px 12px;background:var(--pl);border-block:2px solid var(--ln)}
 #msg img{width:56px;height:56px;object-fit:cover;border:1px solid var(--ln);background:#0b1020}
 #msg b{color:var(--gd);font-size:14px}#msg p{margin:0;font-size:15px}
 #ctl{padding:12px 12px 28px;display:grid;gap:8px}
+#top{position:relative;overflow:hidden}#bt{position:absolute;inset:0;width:100%;height:100%;border:0;visibility:hidden;background:#10141f}#bt.on{visibility:visible}
+#wipe{position:absolute;inset:0;pointer-events:none;background:#fff;opacity:0;transition:opacity .22s}#wipe.on{opacity:1}
+#war{display:grid;gap:8px;padding:2px 10px 10px;border:1px solid #d8675a;background:#38191d}#war[hidden]{display:none}#war h2{color:#ffc9b8}#war button{background:#8c2f2a;border-color:#e58a77;padding:6px 4px;font-size:15px}#war button small{display:block;font-weight:400;font-size:13px}#war button:disabled{opacity:.45}#wb{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr))}#war #wx{grid-column:1/-1;background:#24386c;border-color:var(--ln)}
 #ctl h2{margin:6px 0 0;font-size:14px;font-weight:600;color:#b9c6e6}
-.r button{font-size:15px;padding:0 2px}.r{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px}
+.r button{font-size:clamp(12.5px,3.7vw,15px);padding:0 1px}.r{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px}
 .d{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 button{min-height:48px;border:1px solid var(--ln);background:#24386c;color:var(--ink);font-weight:600;font-size:16px;line-height:1.2;font-family:inherit;border-radius:3px;cursor:pointer}
 button:active{background:#35508f}button:focus-visible{outline:3px solid var(--gd);outline-offset:2px}
@@ -22,10 +25,13 @@ button[aria-pressed=true]{background:var(--gd);color:#1b1505;border-color:var(--
 #load{position:absolute;inset:0;display:grid;place-content:center;text-align:center;background:var(--bg)}
 #load div{width:220px;height:6px;background:#000;margin-top:10px}#load i{display:block;height:100%;width:0;background:var(--gd)}
 </style></head><body><main>
-<div id="stage"><canvas id="cv" width="400" height="500" class="dot"></canvas><div id="load">絵を読み込んでいます<div><i id="lb"></i></div></div></div>
+<div id="top"><div id="stage"><canvas id="cv" width="400" height="500" class="dot"></canvas><div id="load">絵を読み込んでいます<div><i id="lb"></i></div></div></div>
 <div id="msg"><img id="face" alt="" src="ernst.png"><div><b id="who">カラドリウス（エルンスト）</b><p id="say">青いマスをタップすると、そこまで歩きます。</p></div></div>
+<iframe id="bt" title="戦闘アニメ" allow="autoplay" tabindex="-1"></iframe><div id="wipe"></div></div>
 <div id="ctl">
+<div id="war" hidden><h2 id="wt"></h2><div class="r" id="wb"></div></div>
 <h2>動かす機体</h2><div class="r"><button data-u="cal" aria-pressed="true">エルンスト</button><button data-u="bru" aria-pressed="false">ブルーノ</button><button data-u="otto" aria-pressed="false">オットー</button><button data-u="mat" aria-pressed="false">マティアス</button></div>
+<h2>戦闘を試す（赤い▼の敵をタップしてもOK）</h2><div class="r"><button id="nr">敵のとなりへ行く</button><button id="rs">最初からやり直す</button></div>
 <h2>盗賊団の動きを見る</h2><div class="r"><button data-f="f4">ハウンド</button><button data-f="f0">ゴルム改</button></div>
 <h2>その場で向きを変える</h2><div class="d"><button data-d="5">↖ 左上</button><button data-d="3">↗ 右上</button><button data-d="7">↙ 左下</button><button data-d="1">↘ 右下</button></div>
 <h2>カメラの距離（指でなぞると地図が動きます）</h2><div class="r"><button data-z="1.1" aria-pressed="false">近め</button><button data-z=".72" aria-pressed="true">ふつう</button><button data-z=".5" aria-pressed="false">引き</button><button data-z=".37" aria-pressed="false">最大</button></div>
@@ -42,7 +48,7 @@ const TERN={P:['平地',1],F:['森',2],M:['山',3],W:['湖',2],C:['村の通り'
 // [機体, 名前, 顔, 東, 南, 向き, 移動力（ゲームの値＋2）]
 const RO={cal:['cal','カラドリウス（エルンスト）','ernst.png',7,15,5,7],bru:['zekt','ゼクト（ブルーノ）','bruno.png',5,15,5,7],otto:['zekt','ゼクト（オットー）','otto.png',9,15,5,7],mat:['truck','整備車両（マティアス）','mattias.png',7,17,5,6],
  f0:['golm','ゴルム改（赤髭のボルツ）','boltz.png',7,1,1,0],f1:['zekt','盗賊のゼクト','bandit.png',8,3,1,0],f2:['zekt','盗賊のゼクト','bandit.png',4,4,1,0],f3:['zekt','盗賊のゼクト','bandit.png',11,4,1,0],f4:['hound','ハウンド（盗賊兵）','bandit.png',9,6,1,0],f5:['hound','ハウンド（盗賊兵）','bandit.png',5,7,1,0],f6:['hound','ハウンド（盗賊兵）','bandit.png',11,9,1,0]};
-const U=Object.fromEntries(Object.entries(RO).map(([k,[m,n,f,x,y,d,mv]])=>[k,Object.assign(mk(m,n,f,x,17-y,d),{mv})]));
+const HP={cal:4000,zekt:2200,truck:3000,golm:5000,hound:1500},U=Object.fromEntries(Object.entries(RO).map(([k,[m,n,f,x,y,d,mv]])=>[k,Object.assign(mk(m,n,f,x,17-y,d),{mv,hp:HP[m],max:HP[m]})]));
 for(const[k,u]of Object.entries(U)){u.id=k;u.foe=k[0]=='f';}
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const noise=(d,f0,f1,v)=>{if(!snd||!AC)return;const n=AC.sampleRate*d|0,b=AC.createBuffer(1,n,AC.sampleRate),c=b.getChannelData(0);for(let i=0;i<n;i++)c[i]=Math.random()*2-1;const s=AC.createBufferSource(),f=AC.createBiquadFilter(),a=AC.createGain(),t=AC.currentTime;s.buffer=b;f.type='lowpass';f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(f1,t+d);a.gain.setValueAtTime(v,t);a.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(f).connect(a).connect(AC.destination);s.start();};
@@ -57,15 +63,44 @@ function calc(){const u=U[sel],best=new Set(),out=new Map(),q=[{i:u.i,j:u.j,d:u.
   for(const[d,[x,y]]of Object.entries(DIR)){const i=a.i+x,j=a.j+y,t=TY.get(key(i,j));if(!t||t=='H')continue;const n=a.n+TERN[t][1];if(n>u.mv||Object.values(U).some(o=>o.foe&&o.i==i&&o.j==j))continue;q.push({i,j,d:+d,n,c:a.c+TERN[t][1]+(+d!=a.d?.01:0),p:a});}}
  out.delete(key(u.i,u.j));range=out;}
 async function turn(u,d){while(u.d!=d){const f=(d-u.d+8)%8,s=f<=4?1:7;u.d=(u.d+s)%8;u.fr='i'+u.d+'_00';await sleep(75);}}
-async function walk(u,node){if(u.busy)return;u.busy=true;const path=[];for(let n=node;n.p;n=n.p)path.unshift(n);range=new Map();say('移動中……');let fol=true;u.follow=true;
+async function walk(u,node){if(u.busy||inB)return;war(null);u.busy=true;const path=[];for(let n=node;n.p;n=n.p)path.unshift(n);range=new Map();say('移動中……');let fol=true;u.follow=true;
  for(const n of path){if(u.d!=n.d){await turn(u,n.d);await sleep(40);}
   const x0=u.x,y0=u.y,h0=u.h,x1=wx(n.i,n.j),y1=wy(n.i,n.j),h1=cells.get(key(n.i,n.j));u.ky=Math.min(y0,y1);let last=-1;const D=u.k=='golm'?820:u.k=='truck'?480:620,t0=performance.now(),p0=u.ph||0;
   await new Promise(r=>{const f=t=>{const q=Math.min(1,Math.max(0,(t-t0)/D)),n12=Math.min(11,q*12|0),i=(p0+n12)%8;u.x=x0+(x1-x0)*q;u.y=y0+(y1-y0)*q;const e=Math.min(1,Math.max(0,(q-.3)/.3));u.h=h0+(h1-h0)*e*e*(3-2*e);u.fr=`w${u.d}_0${i}`;if(i!=last){if(u.k=='truck'?i%2==0:i==0||i==4){u.k=='truck'?noise(.12,260,90,.16):step(u.k=='golm'?1.6:1);dust(u);if(TY.get(key(n.i,n.j))=='F')leaves(u);}last=i;}q<1?requestAnimationFrame(f):r();};requestAnimationFrame(f);});
   u.ph=(p0+12)%8;u.i=n.i;u.j=n.j;u.x=x1;u.y=y1;u.h=h1;u.ky=y1;}
  u.fr='i'+u.d+'_00';step();u.busy=false;u.follow=false;calc();say(''+here(u)+'にいます。次に進むマスをタップするか、向きを変えられます。');}
 const here=u=>TERN[TY.get(key(u.i,u.j))][0];
+// ---- 戦闘：計算式は今のゲームと同じ（気力は100で固定。クリティカル・防御・回避の選択はまだなし）----
+const TE={P:[0,0],F:[.10,10],M:[.20,15],W:[0,-10],C:[.15,5]};
+const PI={cal:{ar:1100,mob:100,me:160,sh:160,hit:155,ev:125},zekt:{ar:800,mob:80,me:110,sh:105,hit:110,ev:100}};
+const WP={cal:[{n:'ショートブレード',w:'melee',p:1400,r:[1,1]},{n:'ライフル',w:'shot',p:1700,r:[2,5]}],zekt:[{n:'バトルアックス',w:'melee',p:1300,r:[1,1]},{n:'ライフル',w:'shot',p:1400,r:[1,3]}]};
+const dist=(a,b)=>Math.abs(a.i-b.i)+Math.abs(a.j-b.j);
+function calcHit(a,d,w){const A=PI[a.k],D=PI[d.k],t=TE[TY.get(key(d.i,d.j))];return{rate:Math.round(Math.max(5,Math.min(100,80+(A.hit-D.ev)*.5-(D.mob-70)*.4-t[1]))),dmg:Math.max(10,Math.round((w.p*((w.w=='melee'?A.me:A.sh)+100)/200-D.ar*.5)*(1-t[0])))};}
+let inB=false,tgt=null,btReady=false,onMsg={};
+const got=t=>new Promise(r=>onMsg[t]=r);
+addEventListener('message',e=>{if(e.source!=$('bt').contentWindow)return;const t=e.data?.t;if(t=='ready'){btReady=true;if(tgt)aim(tgt);}if(t=='fail'){btReady=null;if(tgt)aim(tgt);}onMsg[t]?.();delete onMsg[t];});
+function war(o){tgt=o;$('war').hidden=!o;if(!o)$('wb').innerHTML='';}
+const face4=(a,b)=>{const x=b.i-a.i,y=b.j-a.j;return Math.abs(x)>=Math.abs(y)?(x>0?3:7):(y>0?5:1);};
+function aim(o){if(U[sel].busy||inB)return;const me=U[sel];$('who').textContent=o.name;$('face').src=o.face;const D=dist(me,o),at=`${here(o)}にいます。HP ${o.hp}／${o.max}。`;
+ if(o.k!='zekt'){war(null);$('say').textContent=at+'この機体との戦闘アニメは、まだありません。';return;}
+ if(me.k!='cal'){war(null);$('say').textContent=at+'今攻撃できるのは、エルンストだけです。';return;}
+ $('say').textContent=at+`ここから${D}マスです。`;war(o);$('wt').textContent='どの武器で攻撃しますか';$('wb').innerHTML='';
+ for(const w of WP.cal){const b=document.createElement('button'),ok=D>=w.r[0]&&D<=w.r[1],c=calcHit(me,o,w);b.innerHTML=`${w.n}<small>${btReady===null?'読み込めませんでした':!btReady?'準備中……':ok?`命中${c.rate}％　威力${c.dmg}`:`射程 ${w.r[0]==w.r[1]?w.r[0]:w.r.join('〜')}　届きません`}</small>`;b.disabled=!ok||!btReady;b.onclick=()=>fight(me,o,w);$('wb').append(b);}
+ const x=document.createElement('button');x.id='wx';x.textContent='やめる';x.onclick=()=>{war(null);say('青いマスをタップすると、そこまで歩きます。');};$('wb').append(x);}
+async function fight(a,d,w){if(inB||Object.values(U).some(u=>u.busy))return;inB=true;war(null);range=new Map();const roll=(x,y,q)=>{const c=calcHit(x,y,q),hit=Math.random()*100<c.rate;return{k:x.k,w:q.w,hit,dmg:Math.max(10,Math.round(c.dmg*(.9+Math.random()*.2)))};};
+ a.busy=d.busy=true;await turn(a,face4(a,d));await turn(d,face4(d,a));a.busy=d.busy=false;
+ const D=dist(a,d),turns=[roll(a,d,w)],e0=a.hp;let dh=d.hp-(turns[0].hit?turns[0].dmg:0),ah=a.hp;
+ if(dh>0){const c=WP.zekt.find(q=>D>=q.r[0]&&D<=q.r[1]);if(c){const t=roll(d,a,c);turns.push(t);if(t.hit)ah-=t.dmg;}}
+ const o=got('open'),f=got('done');$('wipe').classList.add('on');cam.tz=Math.max(cam.z*1.5,1);{const[x,y]=scr((a.x+d.x)/2,(a.y+d.y)/2,0);goal=[x,y-42];}const z0=+document.querySelector('[data-z][aria-pressed=true]').dataset.z;await sleep(230);
+ $('bt').contentWindow.postMessage({t:'battle',cal:{hp:a.hp,max:a.max},zekt:{hp:d.hp,max:d.max},turns,snd,dot:SC==1},'*');await Promise.race([o,sleep(6000)]);$('bt').classList.add('on');await sleep(40);$('wipe').classList.remove('on');
+ await Promise.race([f,sleep(45000)]);$('wipe').classList.add('on');await sleep(230);$('bt').classList.remove('on');a.hp=Math.max(0,ah);d.hp=Math.max(0,dh);cam.tz=cam.z=z0;$('wipe').classList.remove('on');
+ let m=d.hp<=0?'盗賊のゼクトを倒しました！':(turns[0].hit?`${turns[0].dmg}のダメージを与えました。`:'攻撃は外れました。')+(turns[1]?(turns[1].hit?`反撃で${turns[1].dmg}のダメージを受けました。`:'反撃はかわしました。'):'敵の反撃は届きません。');
+ if(d.hp<=0)delete U[d.id];if(a.hp<=0){a.hp=a.max;m+='カラドリウスがやられました（試作なので、HPを元に戻しました）。';}inB=false;calc();say(m);}
+function near(){if(inB||Object.values(U).some(u=>u.busy))return;if(sel!='cal')pick('cal');const u=U.cal,f=Object.values(U).filter(o=>o.k=='zekt'&&o.foe).sort((a,b)=>dist(u,a)-dist(u,b))[0];if(!f){say('盗賊のゼクトは全部倒しました。「最初からやり直す」で戻せます。');return;}
+ if(dist(u,f)>1){for(const[x,y]of[[0,-1],[1,0],[-1,0],[0,1]]){const i=f.i+x,j=f.j+y,t=TY.get(key(i,j));if(!t||t=='H'||Object.values(U).some(o=>o.i==i&&o.j==j))continue;Object.assign(u,{i,j,x:wx(i,j),y:wy(i,j),ky:wy(i,j),h:cells.get(key(i,j))});u.d=face4(u,f);break;}}
+ calc();const[x,y]=scr(u.x,u.y,u.h);goal=[x,y-42];aim(f);}
 function say(t){$('who').textContent=U[sel].name;$('face').src=U[sel].face;$('say').textContent=t;}
-function pick(k){if(U[sel].busy)return;sel=k;document.querySelectorAll('[data-u]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.u==k));calc();say('青いマスをタップすると、そこまで歩きます。');const[x,y]=scr(U[k].x,U[k].y,U[k].h);goal=[x,y-42];}
+function pick(k){if(U[sel].busy||inB)return;war(null);sel=k;document.querySelectorAll('[data-u]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.u==k));calc();say('青いマスをタップすると、そこまで歩きます。');const[x,y]=scr(U[k].x,U[k].y,U[k].h);goal=[x,y-42];}
 // ---- 軽くする：小さい絵に切り分けておく ----
 const BM={},pic=k=>new Promise((r,x)=>{const i=new Image;i.onload=()=>r(i);i.onerror=()=>x(k);i.src=F[k];});
 const big=async k=>{const i=await pic(k);const c=document.createElement('canvas');c.width=i.naturalWidth;c.height=i.naturalHeight;c.getContext('2d',{willReadFrequently:true}).drawImage(i,0,0);return c;};
@@ -95,27 +130,32 @@ function draw(){idle();g.setTransform(SC,0,0,SC,0,0);g.imageSmoothingQuality=SC>
  for(const e of fx)L.push([e.y-.2,()=>{if(e.lf){const q=e.t/e.d,[x,y]=scr(e.x+e.v*q+Math.sin(q*9+e.a)*.4,e.y,e.h*(1-q*.9));g.save();g.translate(x,y);g.rotate(e.a+q*7);g.globalAlpha=Math.min(1,(1-q)*2.5);g.fillStyle=e.lf;g.fillRect(-2.4,-1.2,4.8,2.4);g.restore();return;}const q=e.t/e.d,[x,y]=scr(e.x+e.v*q,e.y,e.h+q*.5),r=3+e.r*.75*Math.sqrt(q);g.globalAlpha=1-q;g.drawImage(DUST,x-r,y-r,r*2,r*2);g.globalAlpha=1;}]);
  for(const s of M.smoke)L.push([s[1]-1.2,()=>smoke(s)]);L.sort((a,b)=>b[0]-a[0]);for(const l of L)l[1]();
  // 木や家に隠れた機体を、うっすら透かして見せる
- g.globalAlpha=.30;for(const u of Object.values(U))unit(u);g.globalAlpha=1;}
+ g.globalAlpha=.30;for(const u of Object.values(U))unit(u);g.globalAlpha=1;
+ for(const u of Object.values(U)){const[x,y]=scr(u.x,u.y,u.h),w=40;g.fillStyle='#0b1020';g.fillRect(x-w/2-1,y+9,w+2,6);g.fillStyle=u.foe?'#ff6a4d':'#5fd0ff';g.fillRect(x-w/2,y+10,w*u.hp/u.max,4);
+  if(!inB&&U[sel].k=='cal'&&!U[sel].busy&&u.foe&&u.k=='zekt'&&dist(U[sel],u)<=5){const t=y-118-Math.abs(Math.sin(T*4))*6;g.beginPath();g.moveTo(x-9,t-12);g.lineTo(x+9,t-12);g.lineTo(x,t);g.closePath();g.fillStyle='#ff4a36';g.fill();g.strokeStyle='#fff';g.lineWidth=1.8;g.stroke();}}}
 function clamp(){const a=W/2/cam.z,b=H/2/cam.z;const[x,y,w,hh]=M.img;cam.x=Math.max(x+a+4,Math.min(x+w-a-4,cam.x));cam.y=Math.max(M.top[1]+b+4,Math.min(y+hh-b-6,cam.y));}
 let last=0;function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;T+=dt;for(const e of[...fx]){e.t+=dt;if(e.t>=e.d)fx.splice(fx.indexOf(e),1);}
- const u=U[sel];if(u.follow){const[x,y]=scr(u.x,u.y,u.h);goal=[x,y-42];}if(goal){const k=1-Math.exp(-dt*5);cam.x+=(goal[0]-cam.x)*k;cam.y+=(goal[1]-cam.y)*k;}cam.z+=(cam.tz-cam.z)*(1-Math.exp(-dt*8));clamp();draw();requestAnimationFrame(loop);}
+ const u=U[sel];if(u.follow){const[x,y]=scr(u.x,u.y,u.h);goal=[x,y-42];}if(goal){const k=1-Math.exp(-dt*5);cam.x+=(goal[0]-cam.x)*k;cam.y+=(goal[1]-cam.y)*k;}cam.z+=(cam.tz-cam.z)*(1-Math.exp(-dt*8));clamp();if(!$('bt').classList.contains('on'))draw();requestAnimationFrame(loop);}
 // ---- さわる ----
 let pd=null;const pt=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H];};
-cv.onpointerdown=e=>{AC??=new(window.AudioContext||window.webkitAudioContext)();AC.resume();cv.setPointerCapture(e.pointerId);const p=pt(e);pd={p,c:[cam.x,cam.y],m:false};};
+cv.onpointerdown=e=>{AC??=new(window.AudioContext||window.webkitAudioContext)();AC.resume();if(inB)return;cv.setPointerCapture(e.pointerId);const p=pt(e);pd={p,c:[cam.x,cam.y],m:false};};
 cv.onpointermove=e=>{if(!pd)return;const p=pt(e),dx=p[0]-pd.p[0],dy=p[1]-pd.p[1];if(!pd.m&&Math.hypot(dx,dy)<8)return;pd.m=true;goal=null;cam.x=pd.c[0]-dx/cam.z;cam.y=pd.c[1]-dy/cam.z;clamp();};
 cv.onpointercancel=()=>pd=null;
 cv.onpointerup=()=>{const d=pd;pd=null;if(!d||d.m||U[sel].busy)return;const x=(d.p[0]-W/2)/cam.z+cam.x,y=(d.p[1]-H/2)/cam.z+cam.y;let hit=null;
+ for(const o of Object.values(U)){if(!o.foe)continue;const[a,b]=scr(o.x,o.y,o.h);if(Math.abs(x-a)<27&&y<b+12&&y>b-112)return aim(o);}
+ war(null);
  for(const[k,n]of range){const[a,b]=scr(wx(n.i,n.j),wy(n.i,n.j),cells.get(k)),r=S*R*PX;if(Math.abs(x-a)/r+Math.abs(y-b)/(r*SN)<=1&&(!hit||wy(n.i,n.j)<wy(hit.i,hit.j)))hit=n;}
- if(!hit)for(const o of Object.values(U)){if(o.id==sel)continue;const[a,b]=scr(o.x,o.y,o.h);if(Math.abs(x-a)<32&&y<b+14&&y>b-128){if(o.foe){$('who').textContent=o.name;$('face').src=o.face;$('say').textContent='敵です。'+here(o)+'にいます。';return;}return pick(o.id);}}
+ if(!hit)for(const o of Object.values(U)){if(o.id==sel||o.foe)continue;const[a,b]=scr(o.x,o.y,o.h);if(Math.abs(x-a)<32&&y<b+14&&y>b-128){return pick(o.id);}}
  if(hit)walk(U[sel],hit);else {let c=null;for(const[k,h]of cells){const[i,j]=k.split(',').map(Number),[a,b]=scr(wx(i,j),wy(i,j),h),r=S*R*PX;if(Math.abs(x-a)/r+Math.abs(y-b)/(r*SN)<=1&&(!c||wy(i,j)<c[1]))c=[k,wy(i,j)];}say(c&&TY.get(c[0])=='H'?'家は通れません。':c?`${TERN[TY.get(c[0])][0]}のマスです（移動コスト ${TERN[TY.get(c[0])][1]}）。ここへは届きません。`:'マップの外です。');};};
 document.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>pick(b.dataset.u));
-document.querySelectorAll('[data-d]').forEach(b=>b.onclick=async()=>{const u=U[sel];if(u.busy)return;u.busy=true;await turn(u,+b.dataset.d);u.busy=false;calc();});
+document.querySelectorAll('[data-d]').forEach(b=>b.onclick=async()=>{const u=U[sel];if(u.busy||inB)return;war(null);u.busy=true;await turn(u,+b.dataset.d);u.busy=false;calc();});
 document.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>{cam.tz=+b.dataset.z;document.querySelectorAll('[data-z]').forEach(c=>c.setAttribute('aria-pressed',c==b));const u=U[sel],[x,y]=scr(u.x,u.y,u.h);goal=[x,y-42];});
-let wait=false;document.querySelectorAll('[data-f]').forEach(b=>b.onclick=async()=>{if(Object.values(U).some(u=>u.busy))return;const o=sel,u=U[b.dataset.f];sel=u.id;u.mv=6;calc();const v=[...range.values()].filter(n=>n.n>=3),n=v[Math.random()*v.length|0];u.mv=0;if(!n){sel=o;calc();return;}
+$('nr').onclick=near;$('rs').onclick=()=>{if(!inB&&!Object.values(U).some(u=>u.busy))location.reload();};
+let wait=false;document.querySelectorAll('[data-f]').forEach(b=>b.onclick=async()=>{if(inB||Object.values(U).some(u=>u.busy))return;war(null);const o=sel,u=U[b.dataset.f];sel=u.id;u.mv=6;calc();const v=[...range.values()].filter(n=>n.n>=3),n=v[Math.random()*v.length|0];u.mv=0;if(!n){sel=o;calc();return;}
  $('who').textContent=u.name;$('face').src=u.face;await walk(u,n);$('who').textContent=u.name;$('face').src=u.face;$('say').textContent=here(u)+'まで動きました。';await sleep(900);sel=o;calc();});
 let wait0=0;$('dot').onclick=async e=>{if(wait)return;wait=true;const d=SC==2;await build(d);wait=false;SC=d?1:2;cv.width=W*SC;cv.height=H*SC;cv.className=d?'dot':'';e.target.setAttribute('aria-pressed',d);};
 $('snd').onclick=e=>{snd=!snd;e.target.setAttribute('aria-pressed',snd);};
-window.__t={U,cells,TY,scr,cam,wx,wy,get range(){return range;},pick,walk};
+window.__t={get inB(){return inB;},aim,calc,still(){goal=null;},near,U,cells,TY,scr,cam,wx,wy,get range(){return range;},pick,walk};
 const F={cal:'cal.webp',zekt:'zekt.webp',hound:'hound.webp',golm:'golm.webp',truck:'truck.webp',occ:'occ.webp',g:'ground.webp',top:'top.webp',sky:'sky.jpg'};let n=0;const ok=()=>$('lb').style.width=++n/10*100+'%';
-Promise.all([fetch('meta.json').then(r=>r.json()).then(j=>{M=j;for(const[i,k,h,t]of j.cells){cells.set(key(i,k),h);TY.set(key(i,k),t);}ok();}),...Object.keys(F).map(k=>pic(k).then(i=>{if(k=='sky')IM[k]=i;ok();}))]).then(()=>build(true)).then(()=>{$('load').remove();for(const u of Object.values(U))u.h=cells.get(key(u.i,u.j));{const u=U.cal,[x,y]=scr(wx(7,3),wy(7,3),0);cam.x=x;cam.y=y-60;}calc();window.__ok=1;requestAnimationFrame(loop);}).catch(e=>{$('load').textContent='絵を読み込めませんでした。ページを開き直してください。';console.error(e);});
+Promise.all([fetch('meta.json').then(r=>r.json()).then(j=>{M=j;for(const[i,k,h,t]of j.cells){cells.set(key(i,k),h);TY.set(key(i,k),t);}ok();}),...Object.keys(F).map(k=>pic(k).then(i=>{if(k=='sky')IM[k]=i;ok();}))]).then(()=>build(true)).then(()=>{$('load').remove();for(const u of Object.values(U))u.h=cells.get(key(u.i,u.j));{const u=U.cal,[x,y]=scr(wx(7,3),wy(7,3),0);cam.x=x;cam.y=y-60;}calc();window.__ok=1;requestAnimationFrame(loop);setTimeout(()=>$('bt').src='battle/index.html',900);}).catch(e=>{$('load').textContent='絵を読み込めませんでした。ページを開き直してください。';console.error(e);});
 }</script></body></html>
