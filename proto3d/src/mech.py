@@ -38,7 +38,7 @@ def decal_mat():
     nt.links.new(t.outputs[0],b.inputs['Base Color']); nt.links.new(t.outputs[1],b.inputs['Alpha']); b.inputs['Roughness'].default_value=.4; MATS['eagle']=m; return m
 # ---------- 部品 ----------
 class Mech:
-    def __init__(s,name): s.name=name; s.shw=1.72; s.shz=2.0; s.shy=0.; s.sc=1.0; s.hs=.95 if name=='cal' else 1; s.b={}; s.parts=[]
+    def __init__(s,name): s.name=name; s.shw=1.72; s.shz=2.0; s.shy=0.; s.sc=1.0; s.hs=.95 if name=='cal' else 1; s.b={}; s.parts=[]; s.kl=s.ka=s.kt=s.kh=s.kw=1.   # 等身：脚・腕・胴の長さ、頭の大きさ、太さ
     def bone(s,k):
         if k not in s.b:
             e=D.objects.new(s.name+'_'+k,None); C.scene.collection.objects.link(e); s.b[k]=e
@@ -99,9 +99,9 @@ class Mech:
         base=M.Translation(V(off))@M.Rotation(math.radians(yaw),4,'Z')@M.Scale(s.sc,4)
         def R(e): return (M.Rotation(math.radians(e[2]),4,'Z')@M.Rotation(math.radians(-e[1]),4,'Y')@M.Rotation(math.radians(e[0]),4,'X'))
         # 回転は (前へ倒す, 右へ倒す, 左へひねる)
-        hip=M.Translation(P(*p['hip']))@R(p['hr'])
-        tor=hip@M.Translation((0,0,.45))@R(p['tr']); head=tor@M.Translation((0,-.08,2.62))@R(p['hd'])@M.Diagonal((.94,.94,.94,1))
-        head=M.Translation((0,0,{'cal':.1,'golm':.52}.get(s.name,.24)))@head; head=head@M.Diagonal((s.hs,s.hs,s.hs,1)); out={'hip':hip,'tor':tor,'head':head}
+        kl,ka,kt,kh,kw=s.kl,s.ka,s.kt,s.kh,s.kw; hp_=p['hip']; hip=M.Translation(P(hp_[0],hp_[1]*(1+(kl-1)*.6),.68+(hp_[2]-.68)*kl))@R(p['hr'])
+        tor=hip@M.Translation((0,0,.45))@R(p['tr'])@M.Diagonal((1,1,kt,1)); TS=M.Diagonal((1,1,1/kt,1)); head=tor@M.Translation((0,-.08,2.62-(1-kh)*.10))@TS@R(p['hd'])@M.Diagonal((.94,.94,.94,1))
+        head=M.Translation((0,0,{'cal':.1,'golm':.52}.get(s.name,.24)))@head; head=head@M.Diagonal((s.hs*kh,s.hs*kh,s.hs*kh,1)); out={'hip':hip,'tor':tor,'head':head}
         def frame(a,b,back,at):
             z=(a-b).normalized(); y=(back-z*back.dot(z)).normalized(); x=y.cross(z); m=M((x,y,z)).transposed().to_4x4(); m.translation=at; return m
         def ik(a,t,l1,l2,pole):
@@ -109,15 +109,15 @@ class Mech:
             c=(l1*l1+L*L-l2*l2)/(2*l1*L); h=l1*math.sqrt(max(0,1-c*c)); q=(pole-u*pole.dot(u)).normalized(); return a+u*(l1*c)+q*h,t2
         for sd,sg in (('R',1),('L',-1)):
             a=hip@P(.72*sg,0,-.1); fr,ff,fu,fy,fp=p['f'+sd]
-            foot=M.Translation(P(fr,ff,fu+.68))@M.Rotation(math.radians(-fy*sg),4,'Z')@M.Rotation(math.radians(fp),4,'X')
+            foot=M.Translation(P(fr*(1+(kl-1)*.35),ff*(1+(kl-1)*.8),fu*kl+.68))@M.Rotation(math.radians(-fy*sg),4,'Z')@M.Rotation(math.radians(fp),4,'X')
             t=foot.translation; fwd=(hip.to_3x3()@P(.25*sg,1,0))*.5+(foot.to_3x3()@V((0,-1,0)))
-            k,t=ik(a,t,2.62,2.42,fwd); foot.translation=t
-            th=frame(a,k,-fwd,a); out['th'+sd]=th@M.Diagonal((.96,.96,1.14,1)); out['sh'+sd]=frame(k,t,-fwd,k)@M.Diagonal((.96,.96,1.18,1)); out['ft'+sd]=foot
+            k,t=ik(a,t,2.62*kl,2.42*kl,fwd); foot.translation=t
+            th=frame(a,k,-fwd,a); out['th'+sd]=th@M.Diagonal((.96*kw,.96*kw,1.14*kl,1)); out['sh'+sd]=frame(k,t,-fwd,k)@M.Diagonal((.96*kw,.96*kw,1.18*kl,1)); out['ft'+sd]=foot
             q=hip.to_quaternion().slerp(th.to_quaternion(),.62).to_matrix().to_4x4(); q.translation=hip@P(.72*sg,.0,.25); out['sk'+sd]=q
             # 腕
-            a=tor@P(s.shw*sg,-s.shy,s.shz); h=tor@P(p['h'+sd][0]*sg,p['h'+sd][1],p['h'+sd][2]); pl=tor.to_3x3()@P(p['e'+sd][0]*sg,p['e'+sd][1],p['e'+sd][2])
-            e,h=ik(a,h,1.55,1.6,pl); out['ua'+sd]=frame(a,e,pl,a); out['fa'+sd]=frame(e,h,pl,e)
-            q=tor.to_quaternion().slerp(out['ua'+sd].to_quaternion(),.3).to_matrix().to_4x4(); q.translation=a; out['sp'+sd]=q@M.Diagonal((.86,.86,.9,1))
+            a=tor@P(s.shw*sg,-s.shy,s.shz); h=tor@P(p['h'+sd][0]*sg,p['h'+sd][1],p['h'+sd][2]); h=a+(h-a)*ka; pl=tor.to_3x3()@P(p['e'+sd][0]*sg,p['e'+sd][1],p['e'+sd][2])
+            e,h=ik(a,h,1.55*ka,1.6*ka,pl); out['ua'+sd]=frame(a,e,pl,a)@M.Diagonal((kw,kw,ka,1)); out['fa'+sd]=frame(e,h,pl,e)@M.Diagonal((kw,kw,ka,1))
+            q=tor.to_quaternion().slerp(frame(a,e,pl,a).to_quaternion(),.3).to_matrix().to_4x4(); q.translation=a; out['sp'+sd]=q@M.Diagonal((.86*kw,.86*kw,.9*kw,1))
             d=(tor.to_3x3()@P(p['w'+sd][0]*sg,p['w'+sd][1],p['w'+sd][2])).normalized(); up=tor.to_3x3()@P(p['u'+sd][0]*sg,p['u'+sd][1],p['u'+sd][2])
             y=(-(up-d*up.dot(d))).normalized(); x=y.cross(d); m=M((x,y,d)).transposed().to_4x4(); m.translation=h; out['hn'+sd]=m
         # 盾：法線と上向き
@@ -313,13 +313,13 @@ def build_cal():
 def plume(s,wind,ph):
     """wind: 根元から先へなびく向き（世界座標）"""
     h=s.out['head']; import random; rn=random.Random(4); r3=h.to_3x3(); w=V(wind); wl=min(1.6,w.length)
-    root=h@V((0,.12,1.5)); up=(r3@V((0,.12,1))).normalized(); bk=(r3@V((0,1,0))).normalized(); sd=(r3@V((1,0,0))).normalized(); n=len(s.pl)
+    root=h@V((0,.12,1.5)); up=(r3@V((0,.12,1))).normalized(); bk=(r3@V((0,1,0))).normalized(); sd=(r3@V((1,0,0))).normalized(); n=len(s.pl); pk=(1+(s.kh-1)*.75)*s.sc
     for i,ob in enumerate(s.pl):
         a=(i/(n-1)-.5)*2; ln=1.02-abs(a)*.12+rn.uniform(-.34,.12); j=rn.uniform(-1,1); lay=rn.uniform(-1,1)
         for t in range(6):
             q=t/5; sw=math.sin(ph+q*3+j*.6)*.13*q; g=q*ln
-            p=root+up*(.62*math.sin(min(1,g)*2.7))+bk*(1.3*g*(1-.18*g))+w*(g*g*1.15)-V((0,0,1))*(g*g*(1.75-.75*min(1,wl/1.6)))+sd*(a*.42*math.sin(q*2.2)+sw)+(up*.8+bk*.4)*(lay*.30*math.sin(q*2.5))
-            sp=ob.data.splines[0].points[t]; sp.co=(*p,1); sp.radius=[.09,.15,.17,.14,.085,.006][t]
+            p=root+pk*(up*(.62*math.sin(min(1,g)*2.7))+bk*(1.3*g*(1-.18*g))+w*(g*g*1.15)-V((0,0,1))*(g*g*(1.75-.75*min(1,wl/1.6)))+sd*(a*.42*math.sin(q*2.2)+sw)+(up*.8+bk*.4)*(lay*.30*math.sin(q*2.5)))
+            sp=ob.data.splines[0].points[t]; sp.co=(*p,1); sp.radius=[.09,.15,.17,.14,.085,.006][t]*pk
 def scene(res,scale,elev,samples=24,center=(0,0,4.2)):
     s=C.scene; s.render.engine='CYCLES'; s.cycles.samples=samples; s.cycles.use_denoising=True; s.cycles.max_bounces=4; s.cycles.transparent_max_bounces=40; s.render.film_transparent=True
     s.render.resolution_x,s.render.resolution_y=res; s.view_settings.view_transform='Standard'; s.render.use_persistent_data=True; s.render.threads_mode='FIXED'; s.render.threads=2
