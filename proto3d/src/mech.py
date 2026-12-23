@@ -38,7 +38,7 @@ def decal_mat():
     nt.links.new(t.outputs[0],b.inputs['Base Color']); nt.links.new(t.outputs[1],b.inputs['Alpha']); b.inputs['Roughness'].default_value=.4; MATS['eagle']=m; return m
 # ---------- 部品 ----------
 class Mech:
-    def __init__(s,name): s.name=name; s.shw=1.72; s.shz=2.0; s.shy=0.; s.sc=1.0; s.hs=.95 if name=='cal' else 1; s.b={}; s.parts=[]; s.kl=s.ka=s.kt=s.kh=s.kw=1.   # 等身：脚・腕・胴の長さ、頭の大きさ、太さ
+    def __init__(s,name): s.name=name; s.shw=1.72; s.shz=2.0; s.shy=0.; s.sc=1.0; s.hs=.95 if name=='cal' else 1; s.b={}; s.parts=[]; s.shs=1.; s.kl=s.ka=s.kt=s.kh=s.kw=1.   # 等身：脚・腕・胴の長さ、頭の大きさ、太さ
     def bone(s,k):
         if k not in s.b:
             e=D.objects.new(s.name+'_'+k,None); C.scene.collection.objects.link(e); s.b[k]=e
@@ -120,9 +120,13 @@ class Mech:
             q=tor.to_quaternion().slerp(frame(a,e,pl,a).to_quaternion(),.3).to_matrix().to_4x4(); q.translation=a; out['sp'+sd]=q@M.Diagonal((.86*kw,.86*kw,.9*kw,1))
             d=(tor.to_3x3()@P(p['w'+sd][0]*sg,p['w'+sd][1],p['w'+sd][2])).normalized(); up=tor.to_3x3()@P(p['u'+sd][0]*sg,p['u'+sd][1],p['u'+sd][2])
             y=(-(up-d*up.dot(d))).normalized(); x=y.cross(d); m=M((x,y,d)).transposed().to_4x4(); m.translation=h; out['hn'+sd]=m
+            # 握る手：棒の向き（剣は刃、銃は握り）に指を回し、こぶしの正面は腕の延長に向ける
+            ax=(-y).normalized() if (sd=='R' and p['wp']=='rifle') else d; fw=(h-e).normalized(); q_=fw-ax*fw.dot(ax)
+            if q_.length<.35: q_=q_+((d if ax is not d else -y)*(.35-q_.length)*2); q_=q_-ax*q_.dot(ax)
+            q_.normalize(); gy=-q_; gx=gy.cross(ax); m=M((gx,gy,ax)).transposed().to_4x4(); m.translation=h; out['gp'+sd]=m
         # 盾：法線と上向き
         n=(tor.to_3x3()@P(*p['sn'])).normalized(); u=tor.to_3x3()@P(*p['su']); z=(u-n*u.dot(n)).normalized(); y=-n; x=y.cross(z)
-        m=M((x,y,z)).transposed().to_4x4(); m.translation=out['faL']@V((0,0,-.85))+n*.62; out['shield']=m
+        m=M((x,y,z)).transposed().to_4x4(); m.translation=out['faL']@V((0,0,-.85))+n*(.62+(s.shs-1)*.5)-z*(s.shs-1)*1.1; out['shield']=m@M.Diagonal((s.shs,s.shs,s.shs,1))
         for k,e in s.b.items():
             if k in out: e.matrix_world=base@out[k]
             elif k in ('sword','rifle','axe','hammer'): e.matrix_world=base@out['hnR']

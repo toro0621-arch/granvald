@@ -58,7 +58,7 @@ def mat_hd(name,col,rough=.45,metal=.35,emit=0,edge=.55,grime=.25):
     elif k=='gold':
         base=mix(ss(big,.3,.7),*(((.80,.46,.10),(1.,.68,.22)) if GAIN==1 else ((.98,.58,.12),(1.,.74,.24)))); base=mix(M('MULTIPLY',ss(mid,.56,.74),.35),base,(.42,.20,.05)); base=mix(M('MULTIPLY',cav,.8),base,(.12,.055,.015)); base=mix(M('MULTIPLY',ss(w1,.62,.78),.7),base,(1.,.80,.42)); base=mix(M('MULTIPLY',scr,.5),base,(.95,.72,.36)); me=.85 if GAIN==1 else .5; ro=M('ADD',M('MULTIPLY',mid,.30),.20,True); H=(fine,.05,mid,.05)
     elif k=='blade':
-        gr=noise(4,4,.6,(1.5,1.5,9)); base=mix(gr,(.52,.55,.60),(.80,.83,.88)); base=mix(M('MULTIPLY',ss(mid,.62,.78),.15),base,(.35,.35,.37)); me=1.; ro=M('ADD',M('MULTIPLY',gr,.20),.10,True); H=(gr,.04,scr,.06)
+        gr=noise(1.2,2,.5,(1.5,1.5,.6)); base=mix(gr,(.64,.67,.72),(.76,.79,.84)); base=mix(M('MULTIPLY',ss(mid,.62,.78),.15),base,(.35,.35,.37)); me=1.; ro=M('ADD',M('MULTIPLY',gr,.16),.20,True); H=(gr,.0,scr,.04)
     elif k=='bare':
         base=mix(mid,(.24,.25,.27),(.52,.53,.55)); base=mix(M('MULTIPLY',cav,.8),base,(.03,.025,.02)); me=.9; ro=M('ADD',M('MULTIPLY',mid,.3),.24,True); H=(fine,.06,scr,.06)
     else:
