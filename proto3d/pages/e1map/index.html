@@ -109,7 +109,7 @@ async function build(dot){const q=dot?.62:1,cut=async(im,x,y,w,h)=>{const W=Math
  {const im=await big('occ');N.occ=[];for(const o of M.occ)N.occ.push(await cut(im,o.r[0],o.r[1],o.r[2],o.r[3]));}
  {const im=await big('g');const v=dot?.8:1,c=document.createElement('canvas');c.width=im.width*v|0;c.height=im.height*v|0;const t=c.getContext('2d');t.imageSmoothingQuality='high';t.drawImage(im,0,0,c.width,c.height);N.g=c;}
  N.top=await big('top');
- N.foe={};for(const[a,c0]of Object.entries(N.zekt)){const c=document.createElement('canvas');c.width=c0.width;c.height=c0.height;const t=c.getContext('2d');t.drawImage(c0,0,0);const d=t.getImageData(0,0,c.width,c.height),p=d.data;for(let i=0;i<p.length;i+=4){p[i]*=.90;p[i+1]*=.60;p[i+2]*=.43;}t.putImageData(d,0,0);N.foe[a]=c;}Object.assign(BM,N);}
+ N.foe={};for(const[a,c0]of Object.entries(N.zekt)){const c=document.createElement('canvas');c.width=c0.width;c.height=c0.height;const t=c.getContext('2d');t.drawImage(c0,0,0);const d=t.getImageData(0,0,c.width,c.height),p=d.data;for(let i=0;i<p.length;i+=4){p[i]*=1.24;p[i+1]*=.84;p[i+2]*=.60;}t.putImageData(d,0,0);N.foe[a]=c;}Object.assign(BM,N);}
 // ---- 描く ----
 let goal=null;
 function tile(i,j,h,fill,line){const[x,y]=scr(wx(i,j),wy(i,j),h),a=S*R*PX*.94,b=a*SN;const c=h<0?-h*CS*PX:0,e=a-c/2/SN;g.beginPath();g.moveTo(x,y-b);g.lineTo(x+e,y-c/2);g.lineTo(x,y+b-c);g.lineTo(x-e,y-c/2);g.closePath();g.fillStyle=fill;g.fill();g.strokeStyle=line;g.lineWidth=1.6;g.stroke();}

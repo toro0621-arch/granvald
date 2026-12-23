@@ -3,7 +3,8 @@ import bpy,math
 import mech
 from mathutils import Vector as V
 D=bpy.data; C=bpy.context; _mat=mech.mat
-KIND={'c_black':'paint','c_blk2':'paint','c_deep':'paint','gold':'gold','silver':'blade','steel':'bare','joint':'joint','gun':'joint'}
+KIND={**{k:'paint' for k in('z_blue','z_light','z_dark','z_drk2','z_helm','z_helm2','z_ant')},'c_black':'paint','c_blk2':'paint','c_deep':'paint','gold':'gold','silver':'blade','steel':'bare','joint':'joint','gun':'joint'}
+GAIN=1.
 def mat_hd(name,col,rough=.45,metal=.35,emit=0,edge=.55,grime=.25):
     if name in mech.MATS: return mech.MATS[name]
     k=KIND.get(name)
@@ -46,13 +47,16 @@ def mat_hd(name,col,rough=.45,metal=.35,emit=0,edge=.55,grime=.25):
     H=None
     if k=='paint':
         c0=[col[0]*1.05,col[1]*1.2,col[2]*1.5]; c1=[col[0]*1.75+.004,col[1]*2.0+.006,col[2]*2.45+.012]
+        lt=name[0]=='z' and col[2]>.2
+        if name[0]=='z': c0,c1=([col[0]*.95,col[1]*1.05,col[2]*1.15],[col[0]*1.25,col[1]*1.42,col[2]*1.6]) if lt else ([q*1.0 for q in col],[q*1.55+.004 for q in col])
+        c0,c1=[q*GAIN for q in c0],[q*GAIN for q in c1]
         base=mix(ss(big,.35,.68),c0,c1); base=mix(M('MULTIPLY',up,.16),base,(.12,.16,.25))
-        base=mix(M('MULTIPLY',ss(drip,.56,.76),.35),base,(.018,.020,.027)); base=mix(M('MULTIPLY',cav,.8),base,(.008,.009,.013)); base=mix(M('MULTIPLY',line,.0),base,(.004,.004,.006))
-        chip=ss(w1,.80,.90); prime=ss(w1,.52,.72); base=mix(M('MULTIPLY',prime,.75),base,(.20,.215,.25)); base=mix(chip,base,(.52,.54,.58)); base=mix(M('MULTIPLY',scr,.55),base,(.30,.32,.36))
+        base=mix(M('MULTIPLY',ss(drip,.56,.76),.35 if not lt else .42),base,(.018,.020,.027) if not lt else (.075,.062,.052)); base=mix(M('MULTIPLY',cav,.8),base,(.008,.009,.013) if not lt else (.030,.032,.040)); base=mix(M('MULTIPLY',line,.0),base,(.004,.004,.006))
+        chip=ss(w1,.80,.90); prime=ss(w1,.52,.72); base=mix(M('MULTIPLY',prime,.75),base,(.20,.215,.25) if not lt else tuple(min(1,q*1.75) for q in col)); base=mix(chip,base,(.52,.54,.58)); base=mix(M('MULTIPLY',scr,.55),base,(.30,.32,.36))
         me=M('ADD',M('MULTIPLY',chip,.75),.25,True); ro=M('ADD',M('MULTIPLY',mid,.28),.26); ro=M('ADD',ro,M('MULTIPLY',cav,.3),True); H=(chip,.2,scr,.15)
         b.inputs['Coat Weight'].default_value=.22; b.inputs['Coat Roughness'].default_value=.22
     elif k=='gold':
-        base=mix(ss(big,.3,.7),(.80,.46,.10),(1.,.68,.22)); base=mix(M('MULTIPLY',ss(mid,.56,.74),.35),base,(.42,.20,.05)); base=mix(M('MULTIPLY',cav,.8),base,(.12,.055,.015)); base=mix(M('MULTIPLY',ss(w1,.62,.78),.7),base,(1.,.80,.42)); base=mix(M('MULTIPLY',scr,.5),base,(.95,.72,.36)); me=.85; ro=M('ADD',M('MULTIPLY',mid,.30),.20,True); H=(fine,.05,mid,.05)
+        base=mix(ss(big,.3,.7),*(((.80,.46,.10),(1.,.68,.22)) if GAIN==1 else ((.98,.58,.12),(1.,.74,.24)))); base=mix(M('MULTIPLY',ss(mid,.56,.74),.35),base,(.42,.20,.05)); base=mix(M('MULTIPLY',cav,.8),base,(.12,.055,.015)); base=mix(M('MULTIPLY',ss(w1,.62,.78),.7),base,(1.,.80,.42)); base=mix(M('MULTIPLY',scr,.5),base,(.95,.72,.36)); me=.85 if GAIN==1 else .5; ro=M('ADD',M('MULTIPLY',mid,.30),.20,True); H=(fine,.05,mid,.05)
     elif k=='blade':
         gr=noise(4,4,.6,(1.5,1.5,9)); base=mix(gr,(.52,.55,.60),(.80,.83,.88)); base=mix(M('MULTIPLY',ss(mid,.62,.78),.15),base,(.35,.35,.37)); me=1.; ro=M('ADD',M('MULTIPLY',gr,.20),.10,True); H=(gr,.04,scr,.06)
     elif k=='bare':
