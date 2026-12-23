@@ -1,7 +1,7 @@
 """ゲームの会話データ（docs/voice の元になる d.json）から、ElevenLabs 用のボイスシナリオ（txt）を作る。
 使い方：python3 tools/voice_script.py <d.json> <出力フォルダ>
 json は `node tools/dump_dialog.js d.json`（リポジトリの一番上で実行）で書き出す。"""
-import json,re,sys
+import json,os,re,shutil,sys
 d=json.load(open(sys.argv[1]));out=sys.argv[2]
 KAN=['','一','二','三','四','五','六','七','八']
 # 本編に入れる戦闘中の会話の順。残りは「戦い方で変わる会話」へ
@@ -29,6 +29,7 @@ R=[(r'第2話','第二話'),(r'第3話','第三話'),(r'第4話','第四話'),(r
 (r'灯って','ともって'),(r'東は空で','東はからで'),(r'空になって','からになって'),(r'外れ','はずれ'),(r'機兵が七。','機兵が、なな。'),
 (r'懐かしい方','懐かしいかた'),(r'何と(?=。|？)','なんと'),(r'理由は――','理由は、'),(r'――','……'),(r'　完$','、完。'),(r'[―─]','')]
 used={}
+REG={};VMAP={};BATCH={}  # ゲーム用：同じ人の同じセリフは1つの番号を使い回す
 def yomi(who,t):
     if who=='ボルツ':t=re.sub(r'(?<!船)頭(?!（|目)','かしら',t)
     for a,b in R:
@@ -36,8 +37,9 @@ def yomi(who,t):
         t=re.sub(a,b,t)
     return t
 for n,(k,s) in enumerate(d.items(),1):
-    o=[f'機甲戦線グランヴァルド　帝国編　第{KAN[n]}話「{s["name"]}」',''];main=o;cast=[]
+    o=[f'機甲戦線グランヴァルド　帝国編　第{KAN[n]}話「{s["name"]}」',''];main=o;cast=[];num=0
     def emit(ls):
+        global num
         for l in ls:
             w=l['who'];t=l['text']
             if w=='作戦目標':w='ナレーション';t=GOAL[k]
@@ -49,10 +51,16 @@ for n,(k,s) in enumerate(d.items(),1):
             for p,q in(('（小声で）','小声で'),('（通信）','通信ごしに')):
                 if t.startswith(p):t=t[len(p):];main.append(f'（{q}）')
             m=re.fullmatch(r'（(.+)）',t)
+            raw=l['text'];mode=main[-1] if main[-1] in('（小声で）','（通信ごしに）') else ''
             if m:
-                t=m.group(1);t+='' if t[-1] in '。！？…' else '。';main.append('（小声で）' if w=='エルザ' else '（心の声）')
+                t=m.group(1);mode='（小声で）' if w=='エルザ' else '（心の声）';t+='' if t[-1] in '。！？…' else '。';main.append('（小声で）' if w=='エルザ' else '（心の声）')
             if w not in cast:cast.append(w)
-            main.extend([f'{w}：{yomi(w,t)}',''])
+            y=yomi(w,t);key=(w,y,mode)
+            if key in REG:i=REG[key];note='（録音ずみの使い回し）'
+            else:
+                num+=1;i=REG[key]=f'{k}_{num:03d}';note='';BATCH.setdefault((k,w),[]).append((i,y))
+            VMAP.setdefault(k,[]).append({'id':i,'who':w,'mode':mode.strip('（）'),'src':raw})
+            main.extend([f'@@{i}{note}',f'{w}：{y}',''])
     T={t['id']:t for x in('talks','events','meet','down','hp') for t in s[x]}
     def head(x):main.extend([x,''])
     head('【戦いの前】');emit(s['pre']);head('【戦いの始まり】');emit(s['start']);head('【戦いの中】')
@@ -66,6 +74,24 @@ for n,(k,s) in enumerate(d.items(),1):
     N={'leo':'レオ機が撃墜されたとき','acker':'農民兵を撃墜してしまったとき','schutze':'ニーナ機が撃墜されたとき','convoy':'護送車が撃墜されたとき','time':'時間切れになったとき'}
     for a,b in s['loseBy'].items():head('■ '+N[a]);emit(b)
     o[2:2]=['登場人物','、'.join(cast),'']
-    open(f'{out}/voice-empire-0{n}.txt','w',encoding='utf-8').write('\n'.join(o).rstrip()+'\n')
+    save=lambda path,ls:open(path,'w',encoding='utf-8').write('\n'.join(ls).rstrip()+'\n')
+    save(f'{out}/voice-empire-0{n}.txt',[x for x in o if not x.startswith('@@')])
+    os.makedirs(f'{out}/game',exist_ok=True)
+    save(f'{out}/game/number-empire-0{n}.txt',[f'［{x[2:]}］' if x.startswith('@@') else x for x in o])
+# イレブンラボに貼る用：話×人ごと。長いものは LIM 字くらいで分ける。番号は batches.json
+LIM=700;bat={};shutil.rmtree(f'{out}/game/paste',ignore_errors=True)
+for (k,w),ls in BATCH.items():
+    parts=[[]]
+    for i,y in ls:
+        if parts[-1] and sum(len(b) for _,b in parts[-1])+len(y)>LIM:parts.append([])
+        parts[-1].append((i,y))
+    if len(parts)>1 and sum(len(b) for _,b in parts[-1])<150:
+        last=parts.pop();parts[-1]+=last
+    os.makedirs(f'{out}/game/paste/{k}',exist_ok=True)
+    for j,q in enumerate(parts,1):
+        f=f'{k}_{w}'+(f'_{j}' if len(parts)>1 else '')
+        save(f'{out}/game/paste/{k}/{f}.txt',[x for _,y in q for x in(y,'')]);bat[f]=[i for i,_ in q]
+json.dump(bat,open(f'{out}/game/batches.json','w',encoding='utf-8'),ensure_ascii=False,indent=1)
+json.dump(VMAP,open(f'{out}/game/voice-map.json','w',encoding='utf-8'),ensure_ascii=False,indent=1)
 if '-v' in sys.argv:
     for a,b in used.items():print(a,len(b),b[:9])
