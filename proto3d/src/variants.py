@@ -287,9 +287,9 @@ def truck():
 ALL=dict(esta=esta,esta_mortar=esta_mortar,esta_cap=esta_cap,acker=acker,truck=truck,golmkai=golmkai,graywolf=graywolf,eisenwacht=eisenwacht,cannon=cannon,lance=lance,schutze=schutze,ehre=ehre)
 
 def _cal():
-    import body; m=body.make('cal'); m.plume=1; m.view=(15.4,5.4); return m,K(IDLE_C,sn=(-.6,1,.0))
+    import body; m=body.make('cal'); m.plume=1; m.view=(15.4,5.4); m.view=(17.0,5.4); return m,K(__import__('anim').STAND_C,wR=(1,.40,-.60))
 def _zekt():
-    import body; return body.make('zekt'),K(IDLE_Z)
+    import body; m=body.make('zekt'); m.view=(15.4,5.4); return m,K(__import__('anim').STAND_Z)
 def _hound():
     import body; m=body.make('hound'); m.view=(13.6,5.0); return m,dict(IDLE_H)
 ALL.update(cal=_cal,zekt=_zekt,hound=_hound)

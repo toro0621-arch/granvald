@@ -10,7 +10,7 @@ import body; m=body.make(name)
 for o_ in D.objects:
     for q_ in o_.modifiers:
         if q_.type=='SOLIDIFY': q_.thickness*=1.35
-I=dict(cal=IDLE_C,zekt=IDLE_Z,hound=IDLE_H,golm=IDLE_G,truck=IDLE_C)[name]
+I=dict(cal=STAND_C,zekt=STAND_Z,hound=IDLE_H,golm=IDLE_G,truck=IDLE_C)[name]
 def foot(q,side):
     q%=1
     if q<.5: t=q*2; return (side*1.0,1.55-3.1*t,0,10,-14*(1-t*6) if t<1/6 else (26*(t-.75)*4 if t>.75 else 0))
