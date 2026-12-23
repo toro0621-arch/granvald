@@ -1,0 +1,12 @@
+# 立体版の試作（Blender）
+
+ゲーム本体（index.html）とは別の試作。2026-12-23。
+
+- `pages/battle`：戦闘画面（カラドリウス対ゼクト）、`pages/walk`：移動の試作、`pages/e1map`：第1話の立体マップ（16×18マス）。`python3 -m http.server` で開く
+- `src`：作るためのスクリプト。`/home/claude/proto` に置いて動かす前提。Python 3.13 に `pip install bpy==5.3.1` を入れて実行する
+  - `mech.py`（ゼクトとカラドリウスのモデル・姿勢）、`anim.py`（攻撃などの動き）、`render.py <cal|zekt> 640 12 fr`、`walk.py <cal|zekt> 640 12 wf`（4方向の歩き）
+  - `ground.py 1800 2200 26 g.png` / `... 1 ids.exr ids`（草地）、`trees.py`（木）
+  - `e2.py 3816 1908 16 e2.png` / `... 1 e2_ids.exr ids` / `... 16 e2_top.png ext`（第1話のマップ）、`village2.py`（家など）
+  - `pack.py fr`・`wpack.py`・`e2pack.py`（ページ用にまとめる）、`cutchar.py`・`cutstill.py`（カットイン）
+- カメラは見下ろし22度の平行投影、1マス6.2。ids は木や家の後ろに機体を隠すためのデータ
+- まだないもの：ゴルム改・ハウンド・整備車両のモデル、マップの上での戦闘

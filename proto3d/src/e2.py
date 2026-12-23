@@ -1,0 +1,211 @@
+import sys; sys.path.insert(0,'/home/claude/proto')
+from mech import *
+import random
+from mathutils import noise
+W,H,smp,out=int(sys.argv[1]),int(sys.argv[2]),int(sys.argv[3]),sys.argv[4]
+reset(); MATS.clear(); cam=scene((W,H),2740/(640/17.5/2),22,smp,(0,0,2.654)); rn=random.Random(7)
+C.scene.cycles.max_bounces=3
+def nmat(n,c1,c2,sc,rough=.95,tex=None,tint=1):
+    m=D.materials.new(n); m.use_nodes=True; nt=m.node_tree; N=nt.nodes; L=nt.links; b=N['Principled BSDF']; b.inputs['Roughness'].default_value=rough; b.inputs['Specular IOR Level'].default_value=.15
+    tc=N.new('ShaderNodeNewGeometry'); nz=N.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value=sc; nz.inputs['Detail'].default_value=8; nz.inputs['Roughness'].default_value=.65
+    cr=N.new('ShaderNodeValToRGB'); cr.color_ramp.elements[0].position=.36; cr.color_ramp.elements[1].position=.64; cr.color_ramp.elements[0].color=(*c1,1); cr.color_ramp.elements[1].color=(*c2,1)
+    L.new(tc.outputs['Position'],nz.inputs['Vector']); L.new(nz.outputs[0],cr.inputs[0]); L.new(cr.outputs[0],b.inputs['Base Color']); return m,nt,b,cr,tc,nz
+DIRT,nt,b,cr,tc,nz=nmat('dirt',(.075,.04,.02),(.26,.15,.075),1.3)
+bp=nt.nodes.new('ShaderNodeBump'); bp.inputs['Strength'].default_value=.9; bp.inputs['Distance'].default_value=.4; nt.links.new(nz.outputs[0],bp.inputs['Height']); nt.links.new(bp.outputs[0],b.inputs['Normal'])
+# 草：マップの草地の絵＋むら＋踏み荒らした土
+GRASS,nt,b,cr,tc,nz=nmat('grass',(.42,.46,.40),(.86,.80,.72),.28); N=nt.nodes; L=nt.links
+mp=N.new('ShaderNodeVectorMath'); mp.operation='SCALE'; mp.inputs['Scale'].default_value=1/9; L.new(tc.outputs['Position'],mp.inputs[0]); im=N.new('ShaderNodeTexImage'); im.image=D.images.load('/home/claude/proto/grass.png'); L.new(mp.outputs[0],im.inputs['Vector'])
+mu=N.new('ShaderNodeMix'); mu.data_type='RGBA'; mu.blend_type='MULTIPLY'; mu.inputs[0].default_value=1; L.new(im.outputs[0],mu.inputs[6]); L.new(cr.outputs[0],mu.inputs[7])
+n2=N.new('ShaderNodeTexNoise'); n2.inputs['Scale'].default_value=.33; n2.inputs['Detail'].default_value=9; n2.inputs['Roughness'].default_value=.7; L.new(tc.outputs['Position'],n2.inputs['Vector']); r=N.new('ShaderNodeMapRange'); r.inputs[1].default_value=.5; r.inputs[2].default_value=.6; L.new(n2.outputs[0],r.inputs[0])
+n3=N.new('ShaderNodeTexNoise'); n3.inputs['Scale'].default_value=3; n3.inputs['Detail'].default_value=6; L.new(tc.outputs['Position'],n3.inputs['Vector']); c3=N.new('ShaderNodeValToRGB'); c3.color_ramp.elements[0].color=(.15,.09,.045,1); c3.color_ramp.elements[1].color=(.38,.26,.14,1); L.new(n3.outputs[0],c3.inputs[0])
+m2=N.new('ShaderNodeMix'); m2.data_type='RGBA'; L.new(r.outputs[0],m2.inputs[0]); L.new(mu.outputs[2],m2.inputs[6]); L.new(c3.outputs[0],m2.inputs[7]); L.new(m2.outputs[2],b.inputs['Base Color'])
+ROCK,nt,b,_,_,nz=nmat('rock',(.14,.13,.125),(.42,.4,.37),1.1)
+LEAF=[nmat('l%d'%i,(.018*k,.06*k,.02*k),(.07*k,.2*k,.05*k),1.6)[0] for i,k in enumerate((.8,1.1))]; LEAF2=nmat('lb',(.04,.1,.015),(.17,.3,.05),1.5)[0]; BARK=nmat('bark',(.05,.03,.02),(.16,.1,.06),3)[0]
+BL=[nmat('b%d'%i,c,c2,.7)[0] for i,(c,c2) in enumerate([((.065,.13,.025),(.15,.24,.055)),((.045,.09,.02),(.11,.18,.045))])]
+def mesh(n,v,f,m,sm=False):
+    me=D.meshes.new(n); me.from_pydata(v,[],f); me.materials.append(m); o=D.objects.new(n,me); C.scene.collection.objects.link(o)
+    if sm: 
+        for p in me.polygons: p.use_smooth=True
+    return o
+
+import itertools
+MAP=['MMMMMFPPPFMMMMMM', 'MMMMFFPPPFFMMMMM', 'MMMFFPPPPPFFMMMM', 'MMFFPPPPPPPFFFMM', 'MFFPPPPPPPPPFFFM', 'FFFPPHCCHPHPPFFF', 'FFFPCCHCCCCCPPFF', 'WWFPCCCCCCCCPPPF', 'WWWPHCHCCHCHPPPF', 'WWWPPCCCCCCPPPFF', 'WWWWPPHCPHPPPPFF', 'WWWFPPPPPPPPPPFF', 'WWFFPPPPPPPPPFFM', 'FFFPPPPPPPPPPFMM', 'FFPPPPPPPPPPFFFF', 'FPPPPPPPPPPPPFFF', 'MFFPPPPPPPPPFFMM', 'MMFFPPPPPPPFFMMM']
+S=6.2; R2=math.sqrt(.5); K=S*R2; Z=random.Random(598)
+def wpos(i,j): return ((i-j)+1)*K,(i+j-16)*K           # i=東, j=11-南。北が左上、東が右上
+def cellof(x,y): a=x/K-1; b=y/K+16; return (a+b)/2,(b-a)/2
+def typ(i,j):
+    x,y=i,17-j; X=min(15,max(0,x)); Y=min(17,max(0,y)); t=MAP[Y][X]
+    if (x,y)!=(X,Y):
+        if (y>17 or x<0) and t=='M':     # 手前（南・西）の外は低い森と草地にして、視界をふさがない
+            q=random.Random(x*37+y*101).random(); return 'F' if q<.62 else 'P'
+        if t in 'CH': t='P'
+        if t=='P' and x!=7 and (y<0 or y>18): t='F' if random.Random(x*91+y*7).random()<.75 else 'P'
+        if t=='F' and y<-1: t='M'
+    return t
+def hbase(i,j):
+    y=17-j; r=random.Random(i*131+j*17).random(); h={0:2.0,1:1.5,2:1.0,3:.5}.get(y,2.4 if y<0 else 0); t=typ(i,j)
+    if t=='W': return -.95
+    if t=='F': h+= .45 if r<.45 else 0
+    if t=='P' and i not in(6,7,8) and 11<=y<=17 and r<.16: h+=.45
+    if t=='M': h+=1.6+(.5 if r<.4 else 0)
+    return round(h,2)
+hs={}; ty={}
+for i in range(-26,46):
+    for j in range(-26,46):
+        x,y=wpos(i,j)
+        if abs(x)>80 or y>110 or y<-100: continue
+        hs[i,j]=hbase(i,j); ty[i,j]=typ(i,j)
+inside=lambda c:0<=c[0]<16 and 0<=c[1]<18
+def height(x,y): a,b=cellof(x,y); return hs.get((round(a),round(b)))
+def kind(x,y): a,b=cellof(x,y); return ty.get((round(a),round(b)))
+def road(x,y):     # 街道と村の道：0〜1（2つめは石畳）
+    a,b=cellof(x,y); gy=17-b; wob=.10*math.sin(gy*1.3)+.06*math.sin(gy*2.9+1); d=abs(a-7-wob*(0 if 4.6<gy<10.3 else 1)); m=1-max(0,min(1,(d-.17)/.12))
+    v=0
+    if 4.6<gy<10.4: v=1
+    for (x0,x1,yy) in ((3.7,11.4,7.0),(4.6,10.3,9.0),(7,11.2,6.0)):
+        if x0<=a<=x1 and abs(gy-yy)<.3: m=max(m,1-max(0,min(1,(abs(gy-yy)-.11)/.09))); v=1
+    if gy<-.5 and hs.get((round(a),round(b)),0)>4: m=0
+    return max(0,min(1,m+.55*noise.noise((x*.9,y*.9,5))*(m>0)*(m<1))),v*m
+# 草地の材質に、道と石畳を足す
+nt=GRASS.node_tree; N=nt.nodes; L=nt.links; bs=N['Principled BSDF']; old=bs.inputs['Base Color'].links[0].from_socket
+at=N.new('ShaderNodeVertexColor'); at.layer_name='c'; sp=N.new('ShaderNodeSeparateColor'); L.new(at.outputs[0],sp.inputs[0]); ps=N.new('ShaderNodeNewGeometry')
+n1=N.new('ShaderNodeTexNoise'); n1.inputs['Scale'].default_value=2.2; n1.inputs['Detail'].default_value=8; L.new(ps.outputs['Position'],n1.inputs['Vector']); c1=N.new('ShaderNodeValToRGB'); c1.color_ramp.elements[0].position=.3; c1.color_ramp.elements[1].position=.7; c1.color_ramp.elements[0].color=(.17,.105,.055,1); c1.color_ramp.elements[1].color=(.40,.28,.16,1); L.new(n1.outputs[0],c1.inputs[0])
+vo=N.new('ShaderNodeTexVoronoi'); vo.feature='DISTANCE_TO_EDGE'; vo.inputs['Scale'].default_value=2.1; L.new(ps.outputs['Position'],vo.inputs['Vector']); vc=N.new('ShaderNodeTexVoronoi'); vc.inputs['Scale'].default_value=2.1; L.new(ps.outputs['Position'],vc.inputs['Vector']); hs_=N.new('ShaderNodeSeparateColor'); L.new(vc.outputs['Color'],hs_.inputs[0])
+cr2=N.new('ShaderNodeValToRGB'); cr2.color_ramp.elements[0].color=(.15,.145,.14,1); cr2.color_ramp.elements[1].color=(.38,.37,.35,1); L.new(hs_.outputs[0],cr2.inputs[0]); ed=N.new('ShaderNodeMapRange'); ed.inputs[1].default_value=.02; ed.inputs[2].default_value=.09; L.new(vo.outputs['Distance'],ed.inputs[0])
+def mixn(f,a,b): m=N.new('ShaderNodeMix'); m.data_type='RGBA'; L.new(f,m.inputs[0]); (L.new(a,m.inputs[6]) if hasattr(a,'links') else setattr(m.inputs[6],'default_value',a)); L.new(b,m.inputs[7]); return m.outputs[2]
+cob=mixn(ed.outputs[0],(.07,.055,.04,1),cr2.outputs[0]); a1=mixn(sp.outputs[0],old,c1.outputs[0]); a2=mixn(sp.outputs[1],a1,cob); L.new(a2,bs.inputs['Base Color'])
+hm=N.new('ShaderNodeMath'); hm.operation='MULTIPLY'; L.new(ed.outputs[0],hm.inputs[0]); L.new(sp.outputs[1],hm.inputs[1]); bp=N.new('ShaderNodeBump'); bp.inputs['Strength'].default_value=.8; bp.inputs['Distance'].default_value=.12; L.new(hm.outputs[0],bp.inputs['Height']); L.new(bp.outputs[0],bs.inputs['Normal'])
+# 岩山：段々の割れ目と、上を向いた面の苔
+CRAG,nt,b,cr,tc,nz=nmat('crag',(.075,.070,.072),(.37,.35,.32),.42); N=nt.nodes; L=nt.links; nz.inputs['Roughness'].default_value=.75
+wv=N.new('ShaderNodeTexNoise'); wv.inputs['Scale'].default_value=1.5; wv.inputs['Detail'].default_value=7; L.new(tc.outputs['Position'],wv.inputs['Vector']); bp=N.new('ShaderNodeBump'); bp.inputs['Strength'].default_value=.75; bp.inputs['Distance'].default_value=.4; L.new(wv.outputs[0],bp.inputs['Height']); L.new(bp.outputs[0],b.inputs['Normal'])
+sx=N.new('ShaderNodeSeparateXYZ'); L.new(tc.outputs['Normal'],sx.inputs[0]); mr=N.new('ShaderNodeMapRange'); mr.inputs[1].default_value=.72; mr.inputs[2].default_value=.93; L.new(sx.outputs[2],mr.inputs[0]); mu=N.new('ShaderNodeMath'); mu.operation='MULTIPLY'; L.new(mr.outputs[0],mu.inputs[0]); L.new(nz.outputs[0],mu.inputs[1]); mm=N.new('ShaderNodeMath'); mm.operation='MULTIPLY'; mm.inputs[1].default_value=1.35; mm.use_clamp=True; L.new(mu.outputs[0],mm.inputs[0]); m=N.new('ShaderNodeMix'); m.data_type='RGBA'; L.new(mm.outputs[0],m.inputs[0]); L.new(cr.outputs[0],m.inputs[6]); m.inputs[7].default_value=(.075,.125,.03,1); L.new(m.outputs[2],b.inputs['Base Color'])
+WATER,nt,b,cr,tc,nz=nmat('water',(.008,.055,.11),(.02,.115,.17),.12,rough=.09); b.inputs['Specular IOR Level'].default_value=.6; w1=nt.nodes.new('ShaderNodeTexNoise'); w1.inputs['Scale'].default_value=1.5; w1.inputs['Detail'].default_value=4; mp=nt.nodes.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value=(.6,1.9,1); nt.links.new(tc.outputs['Position'],mp.inputs[0]); nt.links.new(mp.outputs[0],w1.inputs['Vector']); bp=nt.nodes.new('ShaderNodeBump'); bp.inputs['Strength'].default_value=.35; bp.inputs['Distance'].default_value=.2; nt.links.new(w1.outputs[0],bp.inputs['Height']); nt.links.new(bp.outputs[0],b.inputs['Normal'])
+IDS=[]      # (種類, 奥行き y, 物の名前, マス)
+def rec(k,y,names,c=None): IDS.append((k,y,names,c))
+# ---- 地面 ----
+for (i,j),h in hs.items():
+    x,y=wpos(i,j); t=ty[i,j]; g=20 if inside((i,j)) or t in 'PCH' else 8; vs=[];fs=[];cs=[]
+    for a in range(g+1):
+        for b_ in range(g+1):
+            u=(a/g-.5)*S; v=(b_/g-.5)*S; px=x+(u-v)*R2; py=y+(u+v)*R2; e=a in(0,g) or b_ in(0,g); dz=0
+            if t=='M': dz=.35*noise.noise((px*.7,py*.7,2))-(.12 if e else 0)
+            elif t!='W': dz=-(.07 if e else 0)+(.05*noise.noise((px*.5,py*.5,7)) if not e else 0)
+            r_,c_=road(px,py) if t in 'PCH' else (0,0); vs.append((px,py,h+dz-.05*r_*(not e))); cs.append((r_,c_,0,1))
+    for a in range(g):
+        for b_ in range(g): q=a*(g+1)+b_; fs.append((q,q+g+1,q+g+2,q+1))
+    o=mesh('top',vs,fs,{'M':CRAG,'W':WATER}.get(t,GRASS)); at_=o.data.color_attributes.new('c','FLOAT_COLOR','POINT'); at_.data.foreach_set('color',[q for c in cs for q in c]); nm=[o.name]
+    if t!='W':
+        vs=[];fs=[]; n=12; k=S/2-.02; ring=[]
+        for sd in range(4):
+            for q in range(n): f=q/n*2-1; ring.append([(f,-1),(1,f),(-f,1),(-1,-f)][sd])
+        lv=[-.1,-.5,-1.1,-2.0,-9]
+        for z in lv:
+            for a,b_ in ring: ww=k*(1-(.05*max(0,noise.noise((a*3+i*5,b_*3+j*5,z*2))) if z<-.2 else 0)); px=x+(a-b_)*ww*R2; py=y+(a+b_)*ww*R2; vs.append((px,py,h+z))
+        m_=len(ring)
+        for l in range(len(lv)-1):
+            for q in range(m_): fs.append((l*m_+q,l*m_+(q+1)%m_,(l+1)*m_+(q+1)%m_,(l+1)*m_+q))
+        nm.append(mesh('side',vs,fs,CRAG if t=='M' else DIRT).name)
+    if inside((i,j)) and h>0: rec('block',y,nm,(i,j))
+# ---- 草の葉 ----
+for bi,n in((0,330000),(1,190000)):
+    vs=[];fs=[]
+    for _ in range(n):
+        x=Z.uniform(-77,77); y=Z.uniform(-97,95); h=height(x,y); t=kind(x,y)
+        if h is None or t in 'WM' or road(x,y)[0]>.25: continue
+        if noise.noise((x*.33,y*.33,1))>.12 and Z.random()<.8: continue
+        L_=Z.uniform(.12,.34)*(1.5 if Z.random()<.06 else 1); a=Z.uniform(0,6.28); w=.045; dx,dy=math.cos(a)*w,math.sin(a)*w; k=len(vs); vs+=[(x-dx,y-dy,h),(x+dx,y+dy,h),(x+Z.uniform(-.12,.12),y+Z.uniform(-.12,.12),h+L_)]; fs.append((k,k+1,k+2))
+    mesh('blades',vs,fs,BL[bi])
+def rock(x,y,z,s):
+    bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=4,radius=1,location=(x,y,z+s*.22)); o=C.object; sd=Z.uniform(0,99)
+    for v in o.data.vertices: q=v.co.copy(); v.co=q*(1+.55*noise.noise(q*1.1+V((sd,0,0)))+.18*noise.noise(q*3+V((sd,0,0)))+.07*noise.noise(q*7))
+    o.scale=(s*Z.uniform(.8,1.4),s,s*Z.uniform(.6,1)); o.rotation_euler=(0,0,Z.uniform(0,6)); o.data.materials.append(CRAG); return [o.name]
+from trees import *
+LIB={'c':[],'b':[],'y':[],'s':[]}; tr_=random.Random(77)
+def lib(k,f,*a):
+    b=set(D.objects.keys()); f(0,0,-900,1,*a); C.view_layer.update(); L_=[]
+    for n in D.objects.keys():
+        if n in b: continue
+        o=D.objects[n]; o.data.transform(M.Translation((0,0,900))); L_.append(o.data); D.objects.remove(o)
+    LIB[k].append(L_)
+for sd,ta,pa in((3,1,0),(9,1.18,1),(12,.92,2),(17,1.08,0)): lib('c',conifer2,sd,ta,pa)
+for sd,kd in((11,'oak'),(14,'oak'),(29,'oak'),(21,'beech'),(24,'beech')): lib('b',broad3,sd,kd)
+lib('y',broad3,33,'young'); lib('s',bush2,2); lib('s',bush2,7)
+last={}
+def plant(k,x,y,z,s):
+    n=len(LIB[k]); q=tr_.randrange(n); q=(q+1)%n if last.get(k)==q else q; last[k]=q; a=tr_.uniform(-.5,.5) if k!='c' else tr_.uniform(0,6.28); f=tr_.uniform(.93,1.08)
+    for me in LIB[k][q]: o=D.objects.new('plant',me); C.scene.collection.objects.link(o); o.location=(x,y,z); o.rotation_euler=(0,0,a); o.scale=(s*f,s*f,s*tr_.uniform(.95,1.08))
+def conifer(x,y,z,s): plant('c',x,y,z,s*1.06)
+def broad(x,y,z,s): plant('b',x,y,z,s*1.12)
+def young(x,y,z,s): plant('y',x,y,z,s)
+def shrub(x,y,z,s): plant('s',x,y,z,s)
+
+# ---- 岩山の峰（とがった岩の柱を束ねる）----
+CR=[]
+for sd in range(6):
+    rr=random.Random(sd*7+3); vs=[];fs=[]; g=44; pk=[(0,0,1.0,1.0)]+[(math.cos(a)*d,math.sin(a)*d,rr.uniform(.45,.8),rr.uniform(.45,.65)) for a,d in((q*1.26+rr.uniform(-.4,.4),rr.uniform(.45,.75)) for q in range(5))]
+    for a in range(g+1):
+        for b_ in range(g+1):
+            u=a/g*2.6-1.3; v=b_/g*2.6-1.3; h=0; wu=u+.13*noise.noise((u*3,v*3,sd)); wv_=v+.13*noise.noise((u*3+9,v*3,sd))
+            for px,py,ph,pr in pk:
+                d=max(abs(wu-px)*.92+abs(wv_-py)*.42,abs(wv_-py)*.95+abs(wu-px)*.35)/pr; h=max(h,ph*max(0,1-d)**.72)
+            rg=1-abs(noise.noise((u*2.3,v*2.3,sd+3))*2.2); h*=.74+.36*rg; q_=.11; st=math.floor(h/q_)*q_; f_=(h-st)/q_; h=h*.45+(st+q_*max(0,min(1,(f_-.25)/.45)))*.55; h+=.022*noise.noise((u*8,v*8,sd))*(h>.02); vs.append((u,v,h-.03))
+    for a in range(g):
+        for b_ in range(g):
+            q=a*(g+1)+b_; F_=(q,q+g+1,q+g+2,q+1)
+            if max(vs[e][2] for e in F_)>.012: fs.append(F_)
+    vs=[(p[0],p[1],p[2] if p[2]>.012 else -.12) for p in vs]
+    o=mesh('crag',vs,fs,CRAG); CR.append(o.data); D.objects.remove(o)
+def crag(x,y,z,w,h):
+    o=D.objects.new('plant',Z.choice(CR)); C.scene.collection.objects.link(o); o.location=(x,y,z-.1); o.scale=(w,w,h); o.rotation_euler=(0,0,Z.uniform(0,6.28)); return [o.name]
+def track(f,*a): b=set(D.objects.keys()); f(*a); return [k for k in D.objects.keys() if k not in b]
+def loc(i,j,u,v): x,y=wpos(i,j); return x+(u-v)*S*R2,y+(u+v)*S*R2      # マスの中：u=東 v=北（-0.5〜0.5）
+for (i,j),t in list(ty.items()):
+    h=hs[i,j]; ins=inside((i,j)); x0,y0=wpos(i,j)
+    if t=='F':
+        # まん中を空けて、まわりに木を立てる（ロボが森に入れる）
+        sp_=[(.36,.36,1.12),(-.10,.40,1.0),(.40,-.10,1.0),(-.38,.28,.9),(.28,-.38,.9),(-.36,-.12,.66),(-.10,-.38,.66)]; ks=[0]+Z.sample([1,2,3,4],3)+([Z.choice([5,6])] if Z.random()<.45 else [])
+        for q in ks:
+            u,v,s=sp_[q]; x,y=loc(i,j,u+Z.uniform(-.06,.06),v+Z.uniform(-.06,.06)); s*=Z.uniform(.86,1.1)*(.54 if (i<=3 and 17-j>=8) or 17-j>=15 or i<0 or j<0 else .64 if i<=3 else .80); f=conifer if noise.noise((i*.45,j*.45,3))+Z.uniform(-.35,.35)>0 else broad
+            n_=track(f,x,y,h,s*(1 if f is conifer else .92)); ins and rec('tree',y,n_)
+        for q in range(Z.choice([1,2,3])):
+            a=Z.uniform(0,6.28); x,y=loc(i,j,math.cos(a)*.42,math.sin(a)*.42); n_=track(shrub,x,y,h,Z.uniform(.7,1.2)); ins and rec('tree',y,n_)
+    if t=='M':
+        far=(17-j)<=4 or i>=13; big=1.0 if far else .5
+        for u,v,w,q in [(.34,.34,2.6,6.6),(-.22,.36,2.2,4.8),(.36,-.22,2.2,4.8)]+([(-.38,-.02,1.2,1.9)] if Z.random()<.6 else [])+([(-.02,-.38,1.2,1.7)] if Z.random()<.6 else []):
+            if not ins:
+                if u!=.34 or (i+j)%2: continue
+                w*=2.5; q*=1.9
+            x,y=loc(i,j,u+Z.uniform(-.05,.05),v+Z.uniform(-.05,.05)); n_=crag(x,y,h,w*Z.uniform(.9,1.12),q*big*Z.uniform(.75,1.2)); ins and rec('rock',y,n_)
+        if Z.random()<.5: x,y=loc(i,j,Z.uniform(-.3,.4),Z.choice([.42,.40])); n_=track(conifer,x,y,h,Z.uniform(.42,.6)); ins and rec('tree',y,n_)
+    if t=='P' and i!=7:
+        for q in range(Z.choice([0,0,1,1,2])):
+            x,y=loc(i,j,Z.uniform(-.42,.42),Z.uniform(-.42,.42))
+            if road(x,y)[0]>.05 or math.hypot(x-x0,y-y0)<1.7: continue
+            s=Z.uniform(.14,.42); n_=rock(x,y,h,s) if Z.random()<.6 else track(shrub,x,y,h,Z.uniform(.4,.8)); ins and rec('rock',y,n_)
+exec(open('/home/claude/proto/village2.py').read())
+if len(sys.argv)>5 and sys.argv[5]=='ext':     # 北の奥の山なみ（今ある部分の並びは変えずに、奥へ足す）
+    Z=random.Random(4242)
+    for i in range(-40,70):
+        for j in range(-40,70):
+            x,y=wpos(i,j)
+            if (i,j) in hs or abs(x)>84 or y<100 or y>150: continue
+            mesh('top',[(x,y-K,3),(x+K,y,3),(x,y+K,3),(x-K,y,3)],[(0,1,2,3)],CRAG); mesh('side',[(x-K,y,3),(x,y-K,3),(x+K,y,3),(x-K,y,-9),(x,y-K,-9),(x+K,y,-9)],[(0,3,4,1),(1,4,5,2)],CRAG)
+            if (i+j)%2==0: continue
+            f=(y-100)/50; pk=.75+.55*(noise.noise((x*.045,3.3,1))+.5); crag(x+Z.uniform(-1.5,1.5),y+Z.uniform(-1.5,1.5),3,Z.uniform(6,8.5),Z.uniform(9,14)*pk)
+            if Z.random()<.35: conifer(x+Z.uniform(-3,3),y-3.5,3,Z.uniform(.6,.9))
+    cam.location=V(cam.location)+V((0,0,60.75-2.654)); C.scene.render.resolution_x=2192; C.scene.render.resolution_y=496; sys.argv=sys.argv[:5]
+import time; t0=time.time()
+if len(sys.argv)>5:
+    import numpy as np
+    im_=D.materials.new('id'); im_.use_nodes=True; n=im_.node_tree; n.nodes.clear(); o=n.nodes.new('ShaderNodeOutputMaterial'); e=n.nodes.new('ShaderNodeEmission'); oi=n.nodes.new('ShaderNodeObjectInfo'); dv=n.nodes.new('ShaderNodeMath'); dv.operation='DIVIDE'; dv.inputs[1].default_value=1000; n.links.new(oi.outputs['Object Index'],dv.inputs[0]); n.links.new(dv.outputs[0],e.inputs[0]); n.links.new(e.outputs[0],o.inputs[0])
+    for q,(k,y,ns,c) in enumerate(IDS,1):
+        for n_ in ns: D.objects[n_].pass_index=q
+    for o in list(D.objects):
+        if o.type!='MESH': continue
+        if o.name.startswith('blades'): o.hide_render=True; continue
+        if o.data.materials[0] is not im_: o.data.materials[0]=im_
+    s_=C.scene; s_.cycles.samples=1; s_.cycles.use_denoising=False; s_.cycles.pixel_filter_type='BOX'; s_.cycles.filter_width=.01; s_.view_settings.view_transform='Raw'; s_.cycles.max_bounces=0; s_.render.image_settings.file_format='OPEN_EXR'; s_.render.image_settings.color_depth='32'; s_.render.filepath=out; bpy.ops.render.render(write_still=True)
+    im=D.images.load(out); a=np.empty(W*H*4,'f'); im.pixels.foreach_get(a); a=a.reshape(H,W,4)[::-1]; np.save('e2_ids.npy',np.where(a[...,3]>.5,np.rint(a[...,0]*1000),0).astype('int16'))
+    json.dump(dict(ids=[[k,round(y,2)] for k,y,_,_ in IDS],cells=[[i,j,hs[i,j],ty[i,j]] for i in range(16) for j in range(18)],smoke=SMOKE),open('e2_ids.json','w')); print('done ids',len(IDS))
+else:
+    C.scene.render.filepath=out; bpy.ops.render.render(write_still=True); print('done',time.time()-t0,len(D.objects))

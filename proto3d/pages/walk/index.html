@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,"><title>グランヴァルド マップ移動の試作</title>
+<meta name="claude:search" content="機甲戦線グランヴァルドのマップ移動の試作。斜め見下ろしの草地で、青いマスをタップするとロボットが歩いていき、進む方向へ向きを変える。止まったあと4方向に向き直せて、段差の登り降りや木の後ろに隠れる動きも見られる。">
+<style>
+:root{color-scheme:dark;--bg:#10141f;--ink:#f1f3f8;--pl:#1c2a4d;--ln:#8fa6d8;--gd:#e2b23e}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;-webkit-tap-highlight-color:transparent}
+main{max-width:480px;margin:auto}
+#stage{position:relative;width:100%;aspect-ratio:400/500;overflow:hidden;background:#8fa9bf}
+canvas{display:block;width:100%;height:100%;touch-action:none}canvas.dot{image-rendering:pixelated}
+#msg{display:grid;grid-template-columns:56px 1fr;gap:12px;align-items:center;min-height:74px;padding:8px 12px;background:var(--pl);border-block:2px solid var(--ln)}
+#msg img{width:56px;height:56px;object-fit:cover;border:1px solid var(--ln);background:#0b1020}
+#msg b{color:var(--gd);font-size:14px}#msg p{margin:0;font-size:15px}
+#ctl{padding:12px 12px 28px;display:grid;gap:8px}
+#ctl h2{margin:6px 0 0;font-size:14px;font-weight:600;color:#b9c6e6}
+.r{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px}
+.d{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+button{min-height:48px;border:1px solid var(--ln);background:#24386c;color:var(--ink);font-weight:600;font-size:16px;line-height:1.2;font-family:inherit;border-radius:3px;cursor:pointer}
+button:active{background:#35508f}button:focus-visible{outline:3px solid var(--gd);outline-offset:2px}
+button[aria-pressed=true]{background:var(--gd);color:#1b1505;border-color:var(--gd)}
+#load{position:absolute;inset:0;display:grid;place-content:center;text-align:center;background:var(--bg)}
+#load div{width:220px;height:6px;background:#000;margin-top:10px}#load i{display:block;height:100%;width:0;background:var(--gd)}
+</style></head><body><main>
+<div id="stage"><canvas id="cv" width="400" height="500" class="dot"></canvas><div id="load">絵を読み込んでいます<div><i id="lb"></i></div></div></div>
+<div id="msg"><img id="face" alt="" src="ernst.png"><div><b id="who">カラドリウス</b><p id="say">青いマスをタップすると、そこまで歩きます。</p></div></div>
+<div id="ctl">
+<h2>動かす機体</h2><div class="r"><button data-u="cal" aria-pressed="true">カラドリウス</button><button data-u="zekt" aria-pressed="false">ゼクト</button></div>
+<h2>その場で向きを変える</h2><div class="d"><button data-d="5">↖ 左上</button><button data-d="3">↗ 右上</button><button data-d="7">↙ 左下</button><button data-d="1">↘ 右下</button></div>
+<h2>カメラの距離（指でなぞると地図が動きます）</h2><div class="r"><button data-z="1.12" aria-pressed="false">近め</button><button data-z=".8" aria-pressed="true">引き</button><button data-z=".56" aria-pressed="false">もっと引き</button></div>
+<h2>表示</h2><div class="r"><button id="dot" aria-pressed="true">ドット風</button><button id="snd" aria-pressed="true">足音</button></div>
+</div></main>
+<script>{
+const $=i=>document.getElementById(i),cv=$('cv'),g=cv.getContext('2d'),W=400,H=500,PX=640/17.5/2,SN=Math.sin(22*Math.PI/180),CS=Math.cos(22*Math.PI/180),S=6.2,R=Math.SQRT1_2;
+let SC=1,M,snd=true,AC,sel='cal',range=new Map(),T=0;const IM={},cells=new Map(),fx=[],cam={x:300,y:330,z:.8,tz:.8};
+const key=(i,j)=>i+','+j,wx=(i,j)=>(i-j)*S*R,wy=(i,j)=>(i+j)*S*R,scr=(x,y,h)=>[300+x*PX,403-y*SN*PX-h*CS*PX];
+const DIR={3:[1,0],5:[0,1],7:[-1,0],1:[0,-1]};       // 向きの番号 → マスの進み方
+const mk=(k,name,face,i,j,d)=>({k,name,face,i,j,d,fr:'i'+d+'_00',x:wx(i,j),y:wy(i,j),h:0,ky:wy(i,j),busy:false});
+const U={cal:mk('cal','カラドリウス','ernst.png',0,-1,5),zekt:mk('zekt','ゼクト','soldier.png',0,1,1)};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const noise=(d,f0,f1,v)=>{if(!snd||!AC)return;const n=AC.sampleRate*d|0,b=AC.createBuffer(1,n,AC.sampleRate),c=b.getChannelData(0);for(let i=0;i<n;i++)c[i]=Math.random()*2-1;const s=AC.createBufferSource(),f=AC.createBiquadFilter(),a=AC.createGain(),t=AC.currentTime;s.buffer=b;f.type='lowpass';f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(f1,t+d);a.gain.setValueAtTime(v,t);a.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(f).connect(a).connect(AC.destination);s.start();};
+const step=()=>{noise(.16,750,120,.5);if(snd&&AC){const o=AC.createOscillator(),a=AC.createGain(),t=AC.currentTime;o.frequency.setValueAtTime(88,t);o.frequency.exponentialRampToValueAtTime(36,t+.15);a.gain.setValueAtTime(.5,t);a.gain.exponentialRampToValueAtTime(.001,t+.16);o.connect(a).connect(AC.destination);o.start();o.stop(t+.17);}};
+const DUST=(()=>{const s=document.createElement('canvas');s.width=s.height=64;const x=s.getContext('2d'),r=x.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'#c9b48fbb');r.addColorStop(.6,'#b39b7455');r.addColorStop(1,'#a08a6600');x.fillStyle=r;x.fillRect(0,0,64,64);return s;})();
+const dust=u=>{for(let i=0;i<4;i++)fx.push({x:u.x+(Math.random()-.5)*1.6,y:u.y+(Math.random()-.5)*1.6-.2,h:u.h,t:0,d:.4+Math.random()*.3,r:9+Math.random()*9,v:(Math.random()-.5)*2});};
+// ---- 歩ける範囲：曲がる回数が少ない道を選ぶ ----
+const other=()=>U[sel=='cal'?'zekt':'cal'];
+function calc(){const u=U[sel],o=other(),best=new Map(),out=new Map(),q=[{i:u.i,j:u.j,d:u.d,n:0,c:0,p:null}];
+ while(q.length){q.sort((a,b)=>a.c-b.c);const a=q.shift(),k=key(a.i,a.j)+'/'+a.d;if(best.has(k))continue;best.set(k,a);if(a.p&&!out.has(key(a.i,a.j)))out.set(key(a.i,a.j),a);if(a.n>=5)continue;
+  for(const[d,[x,y]]of Object.entries(DIR)){const i=a.i+x,j=a.j+y,h=cells.get(key(i,j));if(h==null||Math.abs(h-cells.get(key(a.i,a.j)))>.95||(o.i==i&&o.j==j))continue;q.push({i,j,d:+d,n:a.n+1,c:a.c+1+(+d!=a.d?.01:0),p:a});}}
+ out.delete(key(u.i,u.j));range=out;}
+async function turn(u,d){while(u.d!=d){const f=(d-u.d+8)%8,s=f<=4?1:7;u.d=(u.d+s)%8;u.fr='i'+u.d+'_00';await sleep(75);}}
+async function walk(u,node){if(u.busy)return;u.busy=true;const path=[];for(let n=node;n.p;n=n.p)path.unshift(n);range=new Map();say('移動中……');let fol=true;u.follow=true;
+ for(const n of path){if(u.d!=n.d){await turn(u,n.d);await sleep(40);}
+  const x0=u.x,y0=u.y,h0=u.h,x1=wx(n.i,n.j),y1=wy(n.i,n.j),h1=cells.get(key(n.i,n.j));u.ky=Math.min(y0,y1);let last=-1;const D=560,t0=performance.now();
+  await new Promise(r=>{const f=t=>{const q=Math.min(1,Math.max(0,(t-t0)/D)),i=Math.min(7,q*8|0);u.x=x0+(x1-x0)*q;u.y=y0+(y1-y0)*q;const e=Math.min(1,Math.max(0,(q-.3)/.3));u.h=h0+(h1-h0)*e*e*(3-2*e);u.fr=`w${u.d}_0${i}`;if(i!=last){if(i==0||i==4){step();dust(u);}last=i;}q<1?requestAnimationFrame(f):r();};requestAnimationFrame(f);});
+  u.i=n.i;u.j=n.j;u.x=x1;u.y=y1;u.h=h1;u.ky=y1;}
+ u.fr='i'+u.d+'_00';step();u.busy=false;u.follow=false;calc();say('向きを変えるか、次に進むマスをタップしてください。');}
+function say(t){$('who').textContent=U[sel].name;$('face').src=U[sel].face;$('say').textContent=t;}
+function pick(k){if(U[sel].busy)return;sel=k;document.querySelectorAll('[data-u]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.u==k));calc();say('青いマスをタップすると、そこまで歩きます。');const[x,y]=scr(U[k].x,U[k].y,U[k].h);goal=[x,y-60];}
+// ---- 軽くする：小さい絵に切り分けておく ----
+const BM={},pic=k=>new Promise((r,x)=>{const i=new Image;i.onload=()=>r(i);i.onerror=()=>x(k);i.src=F[k];});
+const big=async k=>{const i=await pic(k);const c=document.createElement('canvas');c.width=i.naturalWidth;c.height=i.naturalHeight;c.getContext('2d',{willReadFrequently:true}).drawImage(i,0,0);return c;};
+async function build(dot){const q=dot?.62:1,cut=async(im,x,y,w,h)=>{const W=Math.max(1,Math.round(w*q)),H=Math.max(1,Math.round(h*q)),c=document.createElement('canvas');c.width=W;c.height=H;const t=c.getContext('2d');t.imageSmoothingQuality='high';t.drawImage(im,x,y,w,h,0,0,W,H);return c;};
+ const N={};for(const k of['cal','zekt']){const im=await big(k);N[k]={};for(const[a,r]of Object.entries(M[k].at))N[k][a]=await cut(im,r[0],r[1],r[2],r[3]);}
+ {const im=await big('occ');N.occ=[];for(const o of M.occ)N.occ.push(await cut(im,o.r[0],o.r[1],o.r[2],o.r[3]));}
+ N.g=await cut(await big('g'),0,0,1800,2200);Object.assign(BM,N);}
+// ---- 描く ----
+let goal=null;
+function tile(i,j,h,fill,line){const[x,y]=scr(wx(i,j),wy(i,j),h),a=S*R*PX*.94,b=a*SN;const c=h<0?-h*CS*PX:0,e=a-c/2/SN;g.beginPath();g.moveTo(x,y-b);g.lineTo(x+e,y-c/2);g.lineTo(x,y+b-c);g.lineTo(x-e,y-c/2);g.closePath();g.fillStyle=fill;g.fill();g.strokeStyle=line;g.lineWidth=1.6;g.stroke();}
+function unit(u){const m=M[u.k],r=m.at[u.fr],[x,y]=scr(u.x,u.y,u.h);g.drawImage(BM[u.k][u.fr],x+r[4]/2-m.org[0]*PX,y+r[5]/2-m.org[1]*PX,r[2]/2,r[3]/2);}
+function draw(){g.setTransform(SC,0,0,SC,0,0);g.imageSmoothingQuality=SC>1?'medium':'low';const z=cam.z;g.drawImage(IM.sky,W/2-330-(cam.x-300)*.2*z,Math.min(0,-150+(330-cam.y)*.25*z),660,433);
+ g.setTransform(SC*z,0,0,SC*z,SC*(W/2-cam.x*z),SC*(H/2-cam.y*z));g.drawImage(BM.g,-150,3,900,1100);
+ const L=[],hw=W/2/z+60,hh=H/2/z+60;
+ const box=[];for(const u of Object.values(U)){const[a,b]=scr(u.x,u.y,u.h);box.push([a-95,b-205,a+95,b+30,u.ky-.1]);}for(const n of [...range.values(),U[sel]]){const[a,b]=scr(wx(n.i,n.j),wy(n.i,n.j),cells.get(key(n.i,n.j)));box.push([a-81,b-32,a+81,b+32,wy(n.i,n.j)-.01]);}
+ for(let n=0;n<M.occ.length;n++){const o=M.occ[n],r=o.r,x=r[4]/2-150,y=r[5]/2+3,X2=x+r[2]/2,Y2=y+r[3]/2;if(!box.some(b=>b[4]>o.y-.03&&x<b[2]&&X2>b[0]&&y<b[3]&&Y2>b[1]))continue;if(x>cam.x+hw||x+r[2]/2<cam.x-hw||y>cam.y+hh||y+r[3]/2<cam.y-hh)continue;L.push([o.y+(o.k=='b'?0:-.02),()=>g.drawImage(BM.occ[n],x,y,r[2]/2,r[3]/2)]);}
+ const pu=.32+.1*Math.sin(T*4);for(const[k,n]of range){const h=cells.get(k);L.push([wy(n.i,n.j)-.01,()=>tile(n.i,n.j,h,`rgba(60,140,255,${pu})`,'#bfe0ff')]);}
+ const s=U[sel];if(!s.busy)L.push([s.y-.01,()=>tile(s.i,s.j,s.h,'rgba(255,205,70,.38)','#ffe9a0')]);
+ for(const u of Object.values(U))L.push([u.ky-.1,()=>unit(u)]);
+ for(const e of fx)L.push([e.y-.2,()=>{const q=e.t/e.d,[x,y]=scr(e.x+e.v*q,e.y,e.h+q*.5),r=4+e.r*Math.sqrt(q);g.globalAlpha=1-q;g.drawImage(DUST,x-r,y-r,r*2,r*2);g.globalAlpha=1;}]);
+ L.sort((a,b)=>b[0]-a[0]);for(const l of L)l[1]();}
+function clamp(){const a=W/2/cam.z,b=H/2/cam.z;cam.x=a*2>880?300:Math.max(-145+a,Math.min(745-a,cam.x));cam.y=Math.max(Math.min(70+b,330),Math.min(1040-b,cam.y));}
+let last=0;function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;T+=dt;for(const e of[...fx]){e.t+=dt;if(e.t>=e.d)fx.splice(fx.indexOf(e),1);}
+ const u=U[sel];if(u.follow){const[x,y]=scr(u.x,u.y,u.h);goal=[x,y-60];}if(goal){const k=1-Math.exp(-dt*5);cam.x+=(goal[0]-cam.x)*k;cam.y+=(goal[1]-cam.y)*k;}cam.z+=(cam.tz-cam.z)*(1-Math.exp(-dt*8));clamp();draw();requestAnimationFrame(loop);}
+// ---- さわる ----
+let pd=null;const pt=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H];};
+cv.onpointerdown=e=>{AC??=new(window.AudioContext||window.webkitAudioContext)();AC.resume();cv.setPointerCapture(e.pointerId);const p=pt(e);pd={p,c:[cam.x,cam.y],m:false};};
+cv.onpointermove=e=>{if(!pd)return;const p=pt(e),dx=p[0]-pd.p[0],dy=p[1]-pd.p[1];if(!pd.m&&Math.hypot(dx,dy)<8)return;pd.m=true;goal=null;cam.x=pd.c[0]-dx/cam.z;cam.y=pd.c[1]-dy/cam.z;clamp();};
+cv.onpointercancel=()=>pd=null;
+cv.onpointerup=()=>{const d=pd;pd=null;if(!d||d.m||U[sel].busy)return;const x=(d.p[0]-W/2)/cam.z+cam.x,y=(d.p[1]-H/2)/cam.z+cam.y;let hit=null;
+ for(const[k,n]of range){const[a,b]=scr(wx(n.i,n.j),wy(n.i,n.j),cells.get(k)),r=S*R*PX;if(Math.abs(x-a)/r+Math.abs(y-b)/(r*SN)<=1&&(!hit||wy(n.i,n.j)<wy(hit.i,hit.j)))hit=n;}
+ const o=other(),[a,b]=scr(o.x,o.y,o.h);if(!hit&&Math.abs(x-a)<48&&y<b+18&&y>b-180)return pick(o.k);
+ if(hit)walk(U[sel],hit);else say('そこへは進めません。青いマスを選んでください。');};
+document.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>pick(b.dataset.u));
+document.querySelectorAll('[data-d]').forEach(b=>b.onclick=async()=>{const u=U[sel];if(u.busy)return;u.busy=true;await turn(u,+b.dataset.d);u.busy=false;calc();});
+document.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>{cam.tz=+b.dataset.z;document.querySelectorAll('[data-z]').forEach(c=>c.setAttribute('aria-pressed',c==b));const u=U[sel],[x,y]=scr(u.x,u.y,u.h);goal=[x,y-60];});
+let wait=false;$('dot').onclick=async e=>{if(wait)return;wait=true;const d=SC==2;await build(d);wait=false;SC=d?1:2;cv.width=W*SC;cv.height=H*SC;cv.className=d?'dot':'';e.target.setAttribute('aria-pressed',d);};
+$('snd').onclick=e=>{snd=!snd;e.target.setAttribute('aria-pressed',snd);};
+window.__t={U,cells,scr,cam,wx,wy,get range(){return range;},pick,walk};
+const F={cal:'cal.webp',zekt:'zekt.webp',occ:'occ.webp',g:'ground.webp',sky:'sky.jpg'};let n=0;const ok=()=>$('lb').style.width=++n/6*100+'%';
+Promise.all([fetch('meta.json').then(r=>r.json()).then(j=>{M=j;for(const[i,k,h]of j.cells)cells.set(key(i,k),h);ok();}),...Object.keys(F).map(k=>pic(k).then(i=>{if(k=='sky')IM[k]=i;ok();}))]).then(()=>build(true)).then(()=>{$('load').remove();for(const u of Object.values(U))u.h=cells.get(key(u.i,u.j));calc();window.__ok=1;requestAnimationFrame(loop);}).catch(e=>{$('load').textContent='絵を読み込めませんでした。ページを開き直してください。';console.error(e);});
+}</script></body></html>
