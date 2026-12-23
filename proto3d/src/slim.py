@@ -16,7 +16,8 @@ SH={
  'fa': [(-1.6,.74,.74),(-1.1,.94,.92),(-.4,.84,.84),(.2,.80,.80)],
 }
 SZ={'fa':.80,'sk':.86,'hip':.88}
-def slim(s,k=1.):
+ZK={'fa':[(-1.6,.90,.90),(-1.0,1.,1.),(.3,.96,.96)]}
+def slim(s,k=1.,SH=SH):
     seen=set()
     for ob in s.parts:
         b=ob.parent.name.split('_',1)[1]; key=b if b in SH else (b[:2] if len(b)==3 else '')
