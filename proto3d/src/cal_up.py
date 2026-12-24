@@ -137,8 +137,24 @@ def calf(s,k,g,A,A2,B,J,Y,G):
     tube_s([(-1.30,.62,.67,.01,.07),(-1.60,.64,.68,0,.05)],142,218,5.5,g).plate(s,k,A,8,3,t=.08,J=J)
     tube_s([(-1.60,.70,.76,.0,.04),(-1.96,.77,.82,0,.0)],140,220,5.5,g).plate(s,k,A2,8,3,t=.08,Y=Y,trim='b',w=.05,J=J)
 _ns=dict(globals()); exec(_src,_ns); build=_ns['build']
+def shieldfit(m):
+    """盾の持ち方：裏の取っ手を左手で握り、前腕は2本の帯で留める。姿勢のあとで手の向きを盾に合わせる"""
+    J,G,A2,B=MATS['joint'],MATS['steel'],MATS['c_blk2'],MATS['c_deep']
+    for ob in list(m.parts):       # 前の「ただの箱」を外す
+        if ob.parent==m.b['shield'] and ob.data.materials[0]==J and len(ob.data.vertices)==16 and abs(ob.location.y+.05)<1e-4: m.parts.remove(ob); D.objects.remove(ob)
+    m.loft('shield',B,[(-1.15,.95,.10),(1.05,1.05,.10)],loc=(0,-.52,0),line=.02); m.loft('shield',J,[(-.34,.46,.42),(.34,.46,.42)],loc=(0,-.30,0),line=.022,ch=.18)      # 裏の当て板と受け
+    for z in(-.9,.85): [m.cyl('shield',G,.05,.05,'y',10,loc=(x,-.45,z),line=.008,bevel=0) for x in(-.36,.36)]
+    for z in(-.50,-1.06): tube_s([(z+.075,.60,.62,.02,0),(z-.075,.60,.62,.02,0)],-179,179,3.6,1).plate(m,'faL',J,30,1,t=.05,J=J,line=.014,bevel=.01)                         # 前腕の帯
+    m.cyl('gpL',J,.095,1.06,'z',14,loc=(0,0,0),line=.016)                                                                                                                 # 取っ手
+    for z in(-.50,.50): m.loft('gpL',B,[(-.10,.17,.17),(1.02,.17,.20)],loc=(0,0,z),rot=(0,90,0),line=.016); m.loft('gpL',B,[(-.04,.30,.34),(.04,.30,.34)],loc=(1.02,0,z),rot=(0,90,0),line=.014); m.cyl('gpL',G,.045,.24,'y',10,loc=(0,0,z),line=.006,bevel=0)
+    old=m.pose
+    def pose(p,**k):
+        o=old(p,**k); C.view_layer.update(); S_=m.b['shield'].matrix_world.copy(); n=-S_.to_3x3().col[1].normalized(); S_.translation-=n*.34*m.sc; m.b['shield'].matrix_world=S_
+        F_=m.b['faL'].matrix_world; g=m.b['gpL'].matrix_world.copy(); fw=-F_.to_3x3().col[2].normalized(); x=(n-fw*n.dot(fw)).normalized(); y=-fw; z=x.cross(y)
+        q=M((x*m.sc,y*m.sc,z*m.sc)).transposed().to_4x4(); q.translation=g.translation; m.b['gpL'].matrix_world=q; return o
+    m.pose=pose; return m
 def make():
     """body.make('cal') と同じ体型にする"""
     import body,slim; o=cal_hd.build; cal_hd.build=build; h=slim.SH['sh']; slim.SH['sh']=[(-2.05,.74,.72),(-1.5,.74,.76),(-.85,.84,.90),(-.35,.88,.90),(.1,.90,.90),(.8,.80,.86)]
-    try: m=body.make('cal'); m.tip['rifle']=(0,-.80,4.8); m.base['rifle']=(0,-.80,2.5); m.noz=[(-.52,1.30,.32),(.52,1.30,.32)]; return m
+    try: m=body.make('cal'); m.tip['rifle']=(0,-.80,4.8); m.base['rifle']=(0,-.80,2.5); m.noz=[(-.52,1.30,.32),(.52,1.30,.32)]; return shieldfit(m)
     finally: cal_hd.build=o; slim.SH['sh']=h

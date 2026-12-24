@@ -94,7 +94,7 @@ def talk(o,who,name,line,e):
     n=int(max(0,e-.18)*26); s>.9 and (text(o,name,w-5,868,27,(233,184,72),'lm'),text(o,line[:n],w-5,914,31,(255,255,255),'lm'))
 def hud(o,who,v,mx):
     x=W-300 if who=='c' else 20; cv2.rectangle(o,(x,18),(x+280,72),(58,32,18),-1); cv2.rectangle(o,(x,18),(x+280,72),(205,150,110),1); text(o,'カラドリウス' if who=='c' else '盗賊のゼクト',x+12,36,21,(255,255,255),'lm'); text(o,str(int(v)),x+268,36,21,(255,255,255),'rm'); cv2.rectangle(o,(x+12,54),(x+268,62),(20,14,10),-1); cv2.rectangle(o,(x+12,54),(x+12+int(256*max(0,v)/mx),62),(70,195,245),-1)
-ff=sp.Popen(f'ffmpeg -y -loglevel error -f rawvideo -pix_fmt bgr24 -s {W}x{H} -r {FPS} -i - -c:v libx264 -crf 19 -pix_fmt yuv420p -movflags +faststart'.split()+['戦闘アニメ 見本3.mp4'],stdin=sp.PIPE)
+ff=sp.Popen(f'ffmpeg -y -loglevel error -f rawvideo -pix_fmt bgr24 -s {W}x{H} -r {FPS} -i - -c:v libx264 -crf 19 -pix_fmt yuv420p -movflags +faststart'.split()+['戦闘アニメ 見本4.mp4'],stdin=sp.PIPE)
 fx=FX(); dt=1/FPS; cnt=0; keep=[]
 def out(o,sh=0,z=1.,cx=W/2,cy=H/2,white=0,hp=None):
     global cnt
