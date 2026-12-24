@@ -2,7 +2,7 @@ import sys,os,time; sys.path.insert(0,'/home/claude/proto')
 from anim import *
 import hd; hd.on(); import cal_hd,zekt_hd
 W,H,smp,out=int(sys.argv[1]),int(sys.argv[2]),int(sys.argv[3]),sys.argv[4]; only=sys.argv[5].split(',') if len(sys.argv)>5 else None
-os.makedirs(out,exist_ok=True); reset(); MATS.clear(); cam=scene((W,H),20,0,smp); ZK=bool(only) and any(k[0] in 'zh' for k in only); HO=bool(only) and any(k[0]=='h' for k in only); import body; m=body.make('hound' if HO else 'zekt' if ZK else 'cal'); hd.lights(); I=dict(IDLE_Z if ZK else IDLE_C,kn=.25); C.scene.cycles.max_bounces=5
+os.makedirs(out,exist_ok=True); reset(); MATS.clear(); cam=scene((W,H),20,0,smp); ZK=bool(only) and any(k[0] in 'zh' for k in only); HO=bool(only) and any(k[0]=='h' for k in only); import body; m=body.make('hound') if HO else body.make('zekt') if ZK else __import__('cal_up').make(); hd.lights(); I=dict(IDLE_Z if ZK else IDLE_C,kn=.25); C.scene.cycles.max_bounces=5
 cam.data.type='PERSP'
 def view(h,z,cz,d=13,x=0): cam.data.lens=36*d/h; cam.location=V((x*.4,-d,cz)); cam.rotation_euler=(V((x,0,z))-cam.location).to_track_quat('-Z','Y').to_euler()
 w=lambda a,b,c,p:dict(wind=(a,b,c),ph=p)

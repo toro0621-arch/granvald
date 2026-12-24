@@ -25,7 +25,7 @@ class Srf:
     def ln(S,u0,v0,u1,v1): 
         q=[S.p(u0+(u1-u0)*i/6,v0+(v1-v0)*i/6) for i in range(7)]; return max(.05,sum((a-b).length for a,b in zip(q,q[1:])))
     def plate(S,s,k,m,nu=10,nv=6,t=.08,Y=None,trim='',w=.07,rv=(),lines=(),line=.026,bevel=.02,J=None,ang=32,th=.032):
-        J=J or MATS['joint']; S.slab(s,k,m,0,1,0,1,-t,0,nu,nv,line,bevel,ang)
+        import cal_hd; w=w*cal_hd.TW**.75; th=th*cal_hd.TW**.3; J=J or MATS['joint']; S.slab(s,k,m,0,1,0,1,-t,0,nu,nv,line,bevel,ang)
         for e in trim:
             if e in 'bt': d=w/S.ln(.5,0,.5,1); v0,v1=(1-d,1) if e=='b' else (0,d); S.slab(s,k,Y,0,1,v0,v1,-.01,th,nu*2,1,.012,.012,ang)
             else: d=w/S.ln(0,.5,1,.5); u0,u1=(0,d) if e=='l' else (1-d,1); S.slab(s,k,Y,u0,u1,0,1,-.01,th,1,nv*2,.012,.012,ang)
