@@ -18,6 +18,7 @@ FOE=(1.24,.84,.60)
 M=json.load(open('e2page/meta.json')); mi={}
 for n in('cal','zekt','hound','golm','truck'): mi[n]=sheet(f'e2page/{n}.webp',M[n]['at'].items(),f'e2page/{n}_s.webp')
 mi['foe']=sheet('e2page/zekt.webp',M['zekt']['at'].items(),'e2page/foe_s.webp',FOE)
+mi['gait']={n:sheet(f'e2page/{n}_g.webp',M[n]['gt'].items(),f'e2page/{n}_gs.webp',MW=3000) for n in('cal','zekt','hound')}
 o=sheet('e2page/occ.webp',[(i,o['r']) for i,o in enumerate(M['occ'])],'e2page/occ_s.webp'); mi['occ']=[o[i] for i in range(len(M['occ']))]
 g=Image.open('e2page/ground.webp').convert('RGB'); g.resize((int(g.width*.8),int(g.height*.8)),Image.LANCZOS).save('e2page/ground_s.webp',quality=82,method=5)
 M['mini']=mi; json.dump(M,open('e2page/meta.json','w'),separators=(',',':'))

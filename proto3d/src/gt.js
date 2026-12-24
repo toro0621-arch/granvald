@@ -1,0 +1,8 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});const p=await b.newPage({viewport:{width:400,height:760},deviceScaleFactor:2});const er=[];p.on('pageerror',e=>er.push(e.message));p.on('response',r=>r.status()>=400&&r.url().includes('8804')&&er.push(r.url()));
+await p.goto('http://localhost:8804/');await p.waitForFunction('window.__ok');let n=0;
+const mv=async(k,steps,lab)=>{await p.evaluate(k=>__t.pick(k),k);const r=await p.evaluate(async([k,N])=>{const u=__t.U[k],v=[...__t.range.values()].filter(n=>n.n==N||!N);let best=null;for(const n of v){let L=0;for(let q=n;q.p;q=q.p)L++;if(L==N){best=n;break;}}if(!best)return'なし';const fr=new Set,t=performance.now();window.__mv=1;const pos=[];const w=()=>{fr.add(u.fr);pos.push(u.x);if(window.__mv)requestAnimationFrame(w)};w();__t.walk(u,best).then(()=>{window.__mv=0;window.__ms=performance.now()-t;window.__fr=[...fr].join(' ');});return'ok '+best.i+','+best.j;},[k,steps]);
+ if(r[0]=='o'){for(let i=0;i<4;i++){await p.waitForTimeout(steps==1?160:330);await p.screenshot({path:`gt${n++}.png`,clip:{x:0,y:0,width:400,height:500}});}await p.waitForFunction('window.__mv===0');}
+ console.log(lab||k,steps,r,await p.evaluate(()=>[Math.round(window.__ms),window.__fr].join(' ')));};
+await mv('cal',5);await mv('cal',1);await mv('bru',4);await mv('mat',2);
+await p.click('[data-f=f4]');await p.waitForTimeout(900);await p.screenshot({path:`gt${n++}.png`,clip:{x:0,y:0,width:400,height:500}});await p.waitForTimeout(6000);console.log(await p.evaluate(()=>[__t.U.f4.d,__t.U.f4.fr]));
+await p.click('#dot');await p.waitForTimeout(4000);await mv('cal',3,'なめらか表示');console.log(er,n);await b.close()})()
