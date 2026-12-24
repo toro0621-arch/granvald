@@ -104,7 +104,12 @@ elif who=='golm':
     add('aim',dict(AI,cn=80),78,GG); add('rec',dict(AI,cn=72,hip=T(0,-.5,4.4),hr=T(-2,0,-6),tr=T(-2,0,-10)),78,GG)
     add('front',dict(AI,cn=78),18,dict(muz=(2.3,.10,-.50),lens=20,look=(-.02,.42,-.12)))
     S0=dict(I,hip=T(.25,.3,4.75),hr=T(10,4,-8),tr=T(12,-4,-16),hd=T(-16,0,14),hR=T(2.7,-.2,1.9),eR=T(1,-.7,-.3),wR=T(.15,-.72,.75),uR=T(0,1,.4),hL=T(2.8,1.5,.6))
-    add('s0',dict(S0,fR=T(1.5,2.0,.0,16,-4),fL=T(-1.5,-1.7,.12,18,26)),42,dict(d=13,z=2.4,h=16.5,t=6.0,x=.6)); add('s1',dict(S0,hip=T(0,.3,5.1),hr=T(8,-2,2),tr=T(9,2,-6),fR=T(1.5,-.3,0,16,0),fL=T(-1.5,.4,1.1,18,8)),42,dict(d=13,z=2.4,h=16.5,t=6.0,x=.6)); add('s2',dict(S0,hr=T(10,-4,8),tr=T(12,4,2),fR=T(1.5,-1.7,.12,16,26),fL=T(-1.5,2.0,0,18,-4)),42,dict(d=13,z=2.4,h=16.5,t=6.0,x=.6))
+    # 重い突進：左右の足で交互に踏み込む。ハンマーは肩にかつぐ
+    import gait3; GK=type('G',(),dict(kl=1.,sc=1.)); gait3.CF['golm']=dict(w=1.15,toe=12,hz=4.95,sink=.80,slow=.50,lift=1.25,lean=13,nod=9,sway=.50,arm=.95,roll=7)
+    S1=dict(I,hR=T(2.45,.35,2.0),eR=T(1,-.7,-.4),wR=T(.10,-.78,.72),uR=T(0,1,.4),hL=T(2.75,.9,.35),eL=T(1,-.6,.1)); wk,wd=gait3.make('golm',S1,GK); NW=20
+    for i in range(NW):
+        t_=2*i/NW; q=wk(t_); d=.5+.5*math.cos(2*math.pi*(t_%1-.24)); q.update(hR=T(2.45,.35+.12*d,2.05-.30*d),wR=T(.10,-.78,.72-.22*d),eR=S1['eR'],kn=.10,hd=T(q['hd'][0],0,q['hd'][2]+10)); add(f's{i:02d}',q,52,dict(d=13,z=2.4,h=16.5,t=6.0,x=.3))
+    json.dump(dict(A=3.1/((1+(GK.kl-1)*.8)*GK.sc),d=[round(wd(2*i/40),4) for i in range(41)]),open(f'{out}/walkg.json','w')) if os.path.isdir(out) else None
     LG=dict(fR=T(1.6,1.9,0,8,0),fL=T(-1.6,-1.7,.10,30,20),kn=.14,two=-.35)
     def X(hz,h,t,hd,hand,sh,ed): return dict(I,**{**LG,'hip':T(0,.3,hz),'hr':T(*h),'tr':T(*t),'hd':T(*hd),'hR':T(*hand),'eR':T(1,-.4,.1),'wR':T(*sh),'uR':T(*ed),'eL':T(1,-.4,.1)})
     ch=[X(5.0,(-4,0,-6),(-10,2,-18),(6,0,22),(.95,.4,4.7),(.22,-.42,1),(0,.6,1)),X(5.0,(0,0,-2),(-4,0,-6),(-2,0,8),(.55,1.5,4.7),(.03,-.35,1),(0,1,.3)),X(4.7,(8,0,2),(8,0,0),(-10,0,0),(.55,3.0,3.6),(0,.45,.95),(0,1,-.4)),
