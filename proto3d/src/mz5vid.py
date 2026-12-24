@@ -94,7 +94,7 @@ def talk(o,who,name,line,e):
     n=int(max(0,e-.18)*26); s>.9 and (text(o,name,w-5,868,27,(233,184,72),'lm'),text(o,line[:n],w-5,914,31,(255,255,255),'lm'))
 def hud(o,who,v,mx):
     x=W-300 if who=='c' else 20; cv2.rectangle(o,(x,18),(x+280,72),(58,32,18),-1); cv2.rectangle(o,(x,18),(x+280,72),(205,150,110),1); text(o,'カラドリウス' if who=='c' else '盗賊のゼクト',x+12,36,21,(255,255,255),'lm'); text(o,str(int(v)),x+268,36,21,(255,255,255),'rm'); cv2.rectangle(o,(x+12,54),(x+268,62),(20,14,10),-1); cv2.rectangle(o,(x+12,54),(x+12+int(256*max(0,v)/mx),62),(70,195,245),-1)
-ff=sp.Popen(f'ffmpeg -y -loglevel error -f rawvideo -pix_fmt bgr24 -s {W}x{H} -r {FPS} -i - -c:v libx264 -crf 19 -pix_fmt yuv420p -movflags +faststart'.split()+['戦闘アニメ 見本5.mp4'],stdin=sp.PIPE)
+ff=sp.Popen(f'ffmpeg -y -loglevel error -f rawvideo -pix_fmt bgr24 -s {W}x{H} -r {FPS} -i - -c:v libx264 -crf 19 -pix_fmt yuv420p -movflags +faststart'.split()+['戦闘アニメ 見本6.mp4'],stdin=sp.PIPE)
 fx=FX(); dt=1/FPS; cnt=0; keep=[]
 def out(o,sh=0,z=1.,cx=W/2,cy=H/2,white=0,hp=None):
     global cnt
@@ -111,6 +111,13 @@ def explode(x,y,R=1.):
 def slow(t): return 1-(1-t)**2
 
 def big(o,z,dy=0,x=W/2): return cv2.warpAffine(o,np.float32([[z,0,x*(1-z)],[0,z,HY*(1-z)+dy]]),(W,H),flags=cv2.INTER_LINEAR,borderMode=cv2.BORDER_REFLECT)
+def hor(d,z,h,t):   # 機体を描いたカメラの、地平線の高さ（画面の y）
+    return 500+1000*d/h*math.tan(math.atan2(t-z,d))
+def ground(o,cam,zoom): return big(o,zoom,hor(*cam)-HY)
+CGUN=(15,3.6,15.4,6.0); CDASH=(11.5,3.2,15,5.4); CCUT=(10.5,2.0,14.5,5.2)
+def shade(o,L,a=.62):   # 足の下の影
+    for x,y,rx,ry in L: q=np.clip((1-_r)*1.7,0,1); spr(o,q,(22,30,20),x,y,rx,ry,a,0); spr(o,q,(14,20,14),x,y,rx*.62,ry*.55,a,0)
+FGUN=[(640,985,190,44),(530,893,150,30)]
 def trail(o,J,t,ln,dx=0,a=1.,col=(255,190,110),inner=.35):
     """刃が実際に通った所だけを光らせる"""
     n=22; q=[]
@@ -135,7 +142,7 @@ for i in range(Fr(1.6)):
     e=i/FPS; o=bg(9-e*1.1,-.03); o=fig(o,'c_talkg',dx=30); talk(o,'cal','エルンスト','見定めさせてもらう。',e); out(o,z=1.0+.03*e,cy=560)
 AX_=tip('c_aim')
 for i in range(Fr(.6)):
-    e=i/FPS; o=big(bg(-4-e*.8,-.03),1.45,30); o=fig(o,'c_aim',dx=e*8); x,y=tip('c_aim',dx=e*8); q=min(1,e/.8); r=random.Random(i)
+    e=i/FPS; o=ground(bg(-1.0-e*.8,-.03),CGUN,1.5); shade(o,[(x+e*8,y,p,q) for x,y,p,q in FGUN]); o=fig(o,'c_aim',dx=e*8); x,y=tip('c_aim',dx=e*8); q=min(1,e/.8); r=random.Random(i)
     out(o,z=1.0+.06*slow(q),cx=420,cy=380)
 def tilt(o,a,z,cx=400,cy=600): return cv2.warpAffine(o,cv2.getRotationMatrix2D((cx,cy),a,z),(W,H),flags=cv2.INTER_LINEAR,borderMode=cv2.BORDER_REFLECT)
 for i in range(Fr(1.15)):      # 銃口のすぐ前から
@@ -147,11 +154,11 @@ for i in range(Fr(1.15)):      # 銃口のすぐ前から
     if e>1.05: f=(e-1.05)/.10; star(o,x,y,300+420*f,1.3,ang=i*9); w=.6*f
     out(o,z=z,cx=330,cy=330,sh=3*q,white=min(1,w))
 for i in range(Fr(.45)):
-    e=i/FPS; o=big(bg(-4.7),1.45,30); x,y=tip('c_aim')
+    e=i/FPS; o=ground(bg(-1.6),CGUN,1.5); shade(o,FGUN); x,y=tip('c_aim')
     if i==0:
         for k in range(12): a=random.uniform(-.9,.9); v=random.uniform(120,620); fx.add('smoke',x,y,random.uniform(.6,1.1),-math.cos(a)*v,math.sin(a)*v*.8,r=random.uniform(45,105),sd=k,dr=3.5,a=.75,c=(175,190,200))
         for k in range(40): a=random.gauss(0,.4); v=random.uniform(500,1700); fx.add('spark',x,y,random.uniform(.12,.4),-math.cos(a)*v,math.sin(a)*v,w=random.choice([2,3,5]))
-        for k in range(18): fx.add('smoke',430+random.uniform(-230,230),985,random.uniform(.6,1.0),random.uniform(-420,420),-random.uniform(10,120),r=random.uniform(50,110),sd=k,dr=3,sq=.5,a=.6,c=(120,160,185))
+        for k in range(18): fx.add('smoke',470+random.uniform(-230,230),915,random.uniform(.6,1.0),random.uniform(-420,420),-random.uniform(10,120),r=random.uniform(50,110),sd=k,dr=3,sq=.5,a=.6,c=(120,160,185))
         fx.add('ring',x-30,y,.35,r=250,sq=1.25); fx.add('deb',x+190,y+10,.9,300,-560,g=1500,r=11,a0=0,w0=18,c=(60,170,225))
     o=fig(o,'c_rec' if i>0 else 'c_aim',dx=20*math.exp(-e*7)); fx.step(o,dt); f=max(0,1-e/.20)
     if f: star(o,x-20,y,270*(.6+.6*f),f,ang=i*7); glow(o,x-120*f,y,260,(90,170,255),f,ry=80)
@@ -177,7 +184,7 @@ for i in range(Fr(1.95)):
 fx.p.clear()
 # ===== 剣 =====
 for i in range(Fr(1.0)):      # 突撃：手前へ迫ってくる
-    e=i/FPS; k=min(1,e/.18); o=big(bg(95-e*62*k,-2.1*k),1.25,20); speed(o,.75*k,i); b=math.sin(e*36)*5; s_=.90+.22*(e/1.0)**1.6
+    e=i/FPS; k=min(1,e/.18); o=ground(bg(95-e*62*k,-2.1*k),CDASH,1.5); speed(o,.75*k,i); b=math.sin(e*36)*5; s_=.90+.22*(e/1.0)**1.6
     for _ in range(3): fx.add('smoke',430+random.uniform(-60,60),935,.55,random.uniform(700,1200),-random.uniform(30,140),r=random.uniform(50,100),sd=random.randrange(8),sq=.6,a=.6,c=(120,160,185))
     for g in(0,1): X,Y=430+20*g,560+20*g+b; l=1+.25*random.random(); spr(o,GL,(50,130,255),X+170*l,Y,290*l*k,46,1.1); spr(o,GL,(170,220,255),X+70,Y,150*k,22,1.3)
     for n in(2,1): o=fig(o,'c_dash',dx=30*n,dy=b,a=.18,bl=60,s=s_)
@@ -217,11 +224,11 @@ def ringarc(o,ta,tb,a=1.,part='all',grow=0.,wd=1.):
     M_=cv2.GaussianBlur(M_,(0,0),1.1)*a; L=cv2.GaussianBlur(L,(0,0),.8); s_=cv2.resize(L*M_[...,None],(W//4,H//4),interpolation=cv2.INTER_AREA); g=cv2.resize(cv2.GaussianBlur(s_,(0,0),10),(W,H))+cv2.resize(cv2.GaussianBlur(s_,(0,0),3),(W,H))*.5; m=np.clip(M_,0,1)[...,None]; o[:]=o*(1-m*.92)+L*m*.95+g*1.15
 TT=[1.5,1.9,2.3,2.7,3.1,3.5,3.9,4.6,5.3,6]; SQ=[1,2,3,4,5,6,7,7,7,7,8,8]+[9]*25; RO=9
 def enemy(o,k,dx,s=.86):
-    q=FG[f'z_y{k:02d}']; M_=np.vstack([np.float32([[s,0,W/2*(1-s)+dx],[0,s,926*(1-s)-20]]),[0,0,1]]); R_=np.vstack([cv2.getRotationMatrix2D((400,600),RO,1),[0,0,1]]); q=cv2.warpAffine(q,(R_@M_)[:2].astype(np.float32),(W,H),flags=cv2.INTER_LINEAR); al=q[...,3:]; return o*(1-al)+q[...,:3]*al
+    q=FG[f'z_y{k:02d}']; M_=np.vstack([np.float32([[s,0,W/2*(1-s)+dx],[0,s,926*(1-s)-66]]),[0,0,1]]); R_=np.vstack([cv2.getRotationMatrix2D((400,600),RO,1),[0,0,1]]); q=cv2.warpAffine(q,(R_@M_)[:2].astype(np.float32),(W,H),flags=cv2.INTER_LINEAR); al=q[...,3:]; return o*(1-al)+q[...,:3]*al
 hit=6; te=0
 for i,k in enumerate(SQ):     # 斬る：腰から体ごと回す
     stop=hit<=i<hit+3; e=i/FPS; te+=0 if(i<hit or stop) else dt; cc=stcam(te,.35)
-    o=tilt(big(bg(27+cc*1.0-1.5,0),1.12,10),RO,1.16); dk=1*(1 if i<hit+4 else max(.45,1-(i-hit-4)*.05)); o=o*(1-dk*np.float32([.42,.55,.62])); ek=0 if i<hit else 1 if stop else min(19,1+int(te*15)); o=enemy(o,ek,-265+(STG[ek]*yS*.45 if i>=hit else 0))
+    o=tilt(big(bg(27+cc*1.0-1.5,0),1.34,(hor(*CCUT)-600)/1.16+600-HY),RO,1.16); dk=1*(1 if i<hit+4 else max(.45,1-(i-hit-4)*.05)); o=o*(1-dk*np.float32([.42,.55,.62])); ek=0 if i<hit else 1 if stop else min(19,1+int(te*15)); o=enemy(o,ek,-265+(STG[ek]*yS*.45 if i>=hit else 0))
     if i==hit:
         X0,Y0=185,430
         for q in range(110): a=random.gauss(3.0,.75); v_=random.uniform(300,1900)*random.choice([1,1,-1]); fx.add('spark',X0,Y0,random.uniform(.25,.8),math.cos(a)*v_,-math.sin(a)*v_,g=700,dr=1.5,w=random.choice([2,3,4,6]),c=random.choice([(190,235,255),(110,200,255),(255,250,240)]))
@@ -230,7 +237,7 @@ for i,k in enumerate(SQ):     # 斬る：腰から体ごと回す
     fx.step(o,dt*(.12 if stop else 1))
     if i<12 and k>=2: 
         q=FG[f'c_f{k-1}']; al=q[...,3:]*(.28 if i<9 else 0); o=o*(1-al)+q[...,:3]*al
-    t=TT[k]; age=max(0,i-12)/20
+    shade(o,[(290,915,170,34),(765,862,120,28)]); t=TT[k]; age=max(0,i-12)/20
     back=np.array(o); 
     if k>=2 and age<1: ringarc(o,min(5.5,age*4.2),t,a=(1-age)**1.1,part='back',grow=.06*age)
     o=fig(o,f'c_f{k}')
