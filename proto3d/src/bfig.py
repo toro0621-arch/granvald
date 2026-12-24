@@ -55,6 +55,9 @@ if who=='cal':
     WC=dict(WC,z=4.6,d=6.2,t=7.65,x=.1,roll=-10)
     for i,t in enumerate((0,.35,.70,1.)): add(f'w{i}',mix(WA,WB,t),-14,WC,1.35)
     WP=dict(WB); WP.update(tr=T(16,5,-17),hd=T(-16,-2,1),hR=T(1.10,1.60,3.65),wR=T(-.80,-.70,.36),ph=3.4); add('w4',WP,-14,WC,1.35)
+    ICG=dict(IC,wp='rifle')
+    for i,t in enumerate(YT): add(f'gy{i:02d}',dict(stag(t,ICG)[0]),-52)
+    add('gev',dict(ICG,hip=T(0,-.6,4.9),hr=T(-10,10,10),tr=T(-8,8,14),hd=T(4,0,-18),fR=T(1.7,-1.9,.5,20,30),fL=T(-1.3,.9,.15,10,-10),hR=T(2.0,1.55,.35),eR=T(.8,-1,0),wR=T(-.15,1,-.42),uR=T(0,.4,1)),-46)
     IS=dict(IC,wR=T(1,.10,-.58)); add('talk',IC,-34); ev=dict(IC,hip=T(0,-.6,4.9),hr=T(-10,10,10),tr=T(-8,8,14),hd=T(4,0,-18),fR=T(1.7,-1.9,.5,20,30),fL=T(-1.3,.9,.15,10,-10)); add('ev',ev,-46)
     for i,t in enumerate(YT): add(f'y{i:02d}',stag(t,IC)[0],-52)
     ed=dict(IC,hR=T(2.9,1.1,.2),wR=T(.75,.45,-.55),uR=T(.4,.3,.9),tr=T(2,2,-14),hd=T(-4,0,10),hL=T(2.45,.9,.0)); add('end',ed,-20,dict(d=9,z=2.2,h=11.5,t=6.6,x=-.2,roll=-5),1.15)
@@ -79,6 +82,9 @@ else:
     for i,t in enumerate((.6,1.2,1.8,2.4,3.0,3.6,4.2,5.0)): add(f'f{i}',chop(t),58,FZ,1.28)
     ev=dict(IZ,hip=T(0,-.6,4.7),hr=T(-10,10,10),tr=T(-8,8,14),hd=T(4,0,-18),fR=T(1.7,-1.9,.5,20,30),fL=T(-1.3,.9,.15,10,-10)); add('ev',ev,46)
     for i,t in enumerate(YT): add(f'y{i:02d}',stag(t,IZ)[0],52)
+    IZA=dict(IZ,wp='axe',hR=T(2.6,.5,.0),wR=T(.95,.25,-.45),uR=T(0,.3,-1))
+    for i,t in enumerate(YT): add(f'ay{i:02d}',(lambda q:dict(q,hR=T(q['hR'][0]+.12,q['hR'][1]-.2,q['hR'][2]),wR=T(.95,.25,q['wR'][2]+.1),uR=T(0,.3,-1)))(stag(t,IZA)[0]),52)
+    add('aev',dict(IZA,hip=T(0,-.6,4.7),hr=T(-10,10,10),tr=T(-8,8,14),hd=T(4,0,-18),fR=T(1.7,-1.9,.5,20,30),fL=T(-1.3,.9,.15,10,-10)),46); add('aidle',IZA,52)
 reset(); MATS.clear(); cam=scene((Wd,Wd*5//4),20,0,smp); m=cal_up.make() if who=='cal' else zekt_up.make(); hd.lights(); C.scene.cycles.max_bounces=5; catcher(); cam.data.type='PERSP'
 def setup(f):
     c=f['cam']
