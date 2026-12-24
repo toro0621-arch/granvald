@@ -1,9 +1,9 @@
 """戦闘アニメ用の絵：カットごとにカメラを変えて描く。python mz2fig.py cal|zekt 幅 サンプル 出力 [名前,...]"""
 import sys,json,os; sys.path.insert(0,'/home/claude/proto')
 from anim import *
-import hd; hd.on(); import cal_up,zekt_up,body
+import hd; hd.on(); import cal_up,zekt_up,cal_mg,body
 from bpy_extras.object_utils import world_to_camera_view as w2c
-who,Wd,smp,out=sys.argv[1],int(sys.argv[2]),int(sys.argv[3]),sys.argv[4]; ONLY=sys.argv[5].split(',') if len(sys.argv)>5 else None; os.makedirs(out,exist_ok=True)
+who,Wd,smp,out=sys.argv[1],int(sys.argv[2]),int(sys.argv[3]),sys.argv[4]; ONLY=sys.argv[5].split(',') if len(sys.argv)>5 else None; os.makedirs(out,exist_ok=True); MG=os.environ.get('MG')
 # カメラ：d=距離（近いほどパースが強い）、z=高さ、t=見る高さ、h=映る高さ、x=横のずれ
 SIDE=dict(d=26,z=2.6,h=15.5,shift=4.0); T=lambda *a:tuple(a)
 IC=dict(STAND_C,kn=.10); IZ=dict(STAND_Z,kn=.10)
@@ -85,7 +85,18 @@ else:
     IZA=dict(IZ,wp='axe',hR=T(2.6,.5,.0),wR=T(.95,.25,-.45),uR=T(0,.3,-1))
     for i,t in enumerate(YT): add(f'ay{i:02d}',(lambda q:dict(q,hR=T(q['hR'][0]+.12,q['hR'][1]-.2,q['hR'][2]),wR=T(.95,.25,q['wR'][2]+.1),uR=T(0,.3,-1)))(stag(t,IZA)[0]),52)
     add('aev',dict(IZA,hip=T(0,-.6,4.7),hr=T(-10,10,10),tr=T(-8,8,14),hd=T(4,0,-18),fR=T(1.7,-1.9,.5,20,30),fL=T(-1.3,.9,.15,10,-10)),46); add('aidle',IZA,52)
-reset(); MATS.clear(); cam=scene((Wd,Wd*5//4),20,0,smp); m=cal_up.make() if who=='cal' else zekt_up.make(); hd.lights(); C.scene.cycles.max_bounces=5; catcher(); cam.data.type='PERSP'
+if MG:
+    FIG.clear(); GM=dict(d=15,z=3.4,h=14.6,t=5.6,x=-1.6)
+    MA=dict(IC,wp='rifle',hR=T(.80,.95,.62),eR=T(1,-.7,-.1),wR=T(.42,1,.02),uR=T(0,0,1),eL=T(1,-.1,-.5),sn=T(-1,0,0))
+    ma=dict(MA,hR=T(.62,.42,.55),wR=T(.12,1,.03),hip=T(0,.1,4.35),hr=T(5,0,4),tr=T(8,0,-2),hd=T(-10,0,-2),fR=T(1.75,-2.5,0,44,0),fL=T(-1.7,2.2,0,4,0)); add('maim',ma,-56,GM,1.12)
+    mt=dict(MA,hR=T(.62,.42,.42),wR=T(.10,1,-.32),tr=T(3,0,-4),hd=T(-2,0,4)); add('mtalk',mt,-40,SIDE,1.1)
+    mk_=dict(ma); mk_.update(hip=T(0,-.12,4.32),tr=T(4,0,0),hR=T(.64,.20,.60),wR=T(.12,1,.07)); add('mrec',mk_,-56,GM,1.12)
+    mf=dict(ma); mf.update(hr=T(5,0,4),tr=T(8,0,8),hd=T(-10,0,-14),hR=T(.70,.45,.70),wR=T(.0,1,.02)); add('mfront',mf,-30,dict(muz=(2.3,-.75,.62),lens=21,look=(.05,.42,.30)),1.15)
+    hm=dict(eR=T(1,-.7,-.1),eL=T(1,-.1,-.5),wp='rifle',uR=T(0,0,1),sn=T(-1,0,0),su=T(0,0,1) if 'su' not in IC else IC['su'])
+    def stg(t): q=stag(t,IC)[0]; a=max(0,q['hR'][2]-.1)/2.1; return dict(q,**hm,hR=T(.62,.42,.40+.35*a),wR=T(.10,1,-.30+.75*a))
+    for i,t in enumerate(YT): add(f'my{i:02d}',stg(t),-52,SIDE,1.1)
+    add('mev',dict(mt,hip=T(0,-.6,4.9),hr=T(-10,10,10),tr=T(-8,8,8),hd=T(4,0,-12),fR=T(1.7,-1.9,.5,20,30),fL=T(-1.3,.9,.15,10,-10)),-46,SIDE,1.1)
+reset(); MATS.clear(); cam=scene((Wd,Wd*5//4),20,0,smp); m=cal_mg.make() if MG else cal_up.make() if who=='cal' else zekt_up.make(); hd.lights(); C.scene.cycles.max_bounces=5; catcher(); cam.data.type='PERSP'
 def setup(f):
     c=f['cam']
     if 'muz' in c:      # 銃口のすぐ前に置くカメラ：muz=(銃口からの前,右,上)
@@ -102,7 +113,7 @@ for n,f in FIG.items(): setup(f); MT[n]=put(f['p'],f['yaw'],f['sc'])
 json.dump([stag(t,IC)[1] for t in YT],open(f'{out}/stagx.json','w'))
 if 0:  # （本当の刃の位置）を細かく記録する
     for k,y,c in(('trail',-74,FIG['f0']),): setup(c); MT[k]=[put(swing(i/8),y,1.38) for i in range(49)]
-json.dump(MT,open(f'{out}/{who}.json','w'))
+json.dump(MT,open(f'{out}/{who}{"_mg" if MG else ""}.json','w'))
 for n,f in list(FIG.items())[::(-1 if os.environ.get('REV') else 1)]:
     if os.path.exists(f'{out}/{who[0]}_{n}.png') and not ONLY: continue
     if ONLY and n not in ONLY: continue

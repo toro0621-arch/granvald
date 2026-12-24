@@ -31,8 +31,8 @@ if 'fx' in sys.argv:
             al=np.clip(1-(w[1]-w[0]).mean(2)/255,0,1); al=np.maximum(al,w[0].max(2)/255); c=np.clip(w[0]/np.maximum(al,1/255)[...,None],0,255); q=cv2.resize(np.dstack([c[...,::-1]*al[...,None],al*255]),(400,500),interpolation=cv2.INTER_AREA); f=np.maximum(q[...,3:]/255,1/255); q[...,:3]/=f; A[n//7*500:n//7*500+500,n%7*400:n%7*400+400]=q
         save(A,f'ring_{part}.webp',80)
 if 'fig' in sys.argv:
-    exec(src); G=dict(c_base=['talk','ev']+[f'y{i:02d}' for i in range(12)],c_gun=['talkg','aim','rec','front'],c_sword=['dash']+[f'w{i}' for i in range(5)]+[f'f{i}' for i in range(10)],c_baseg=['gev']+[f'gy{i:02d}' for i in range(12)],z_basea=['aidle','aev']+[f'ay{i:02d}' for i in range(12)],z_base=['idle','ev']+[f'y{i:02d}' for i in range(12)],z_gun=['talkg','aim','rec','front'],z_axe=['dash','w1','w2','w3','w4']+[f'f{i}' for i in range(7)])
-    J=dict(cal=json.load(open('bt/cal.json')),zekt=json.load(open('bt/zekt.json'))); out={}; K=.8
+    exec(src); G=dict(c_base=['talk','ev']+[f'y{i:02d}' for i in range(12)],c_gun=['talkg','aim','rec','front'],c_sword=['dash']+[f'w{i}' for i in range(5)]+[f'f{i}' for i in range(10)],c_mg=['mtalk','maim','mrec','mfront'],c_basem=['mev']+[f'my{i:02d}' for i in range(12)],c_baseg=['gev']+[f'gy{i:02d}' for i in range(12)],z_basea=['aidle','aev']+[f'ay{i:02d}' for i in range(12)],z_base=['idle','ev']+[f'y{i:02d}' for i in range(12)],z_gun=['talkg','aim','rec','front'],z_axe=['dash','w1','w2','w3','w4']+[f'f{i}' for i in range(7)])
+    J=dict(cal={**json.load(open('bt/cal.json')),**json.load(open('bt/cal_mg.json'))},zekt=json.load(open('bt/zekt.json'))); out={}; K=.8
     for g,ns in G.items():
         P=[]; X=Y=R=0; WW=2400
         for n in ns:
