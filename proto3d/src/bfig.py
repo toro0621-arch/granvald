@@ -117,6 +117,12 @@ elif who=='golm':
     for i,t in enumerate(YT):
         q=stag(t,I)[0]; q.update(hip=T(0,0,q['hip'][2]*.93),tr=T(q['tr'][0]*.75+6,q['tr'][1],q['tr'][2]),hR=T(q['hR'][0]+.5,q['hR'][1],q['hR'][2]-.3),hL=T(q['hL'][0]+.5,q['hL'][1],q['hL'][2]-.2),wR=T(.35,.6+.2*q['wR'][2],min(.6,q['wR'][2]*.9-.3))); add(f'y{i:02d}',q,50,GS)
     add('win',dict(S0,hip=T(0,0,5.0),hr=T(0,0,-6),tr=T(4,0,-10),hd=T(-4,0,10),fR=T(1.7,-.6,0,24,0),fL=T(-1.6,.8,0,14,0),hL=T(2.9,.5,-.1)),10,dict(d=9,z=3.4,h=11.5,t=7.6,x=0,roll=-3))
+elif who=='truck':
+    TS=dict(d=26,z=2.7,h=16.0,shift=4.13,x=-.35); TG=dict(d=15,z=3.2,h=14.0,t=5.2,x=-1.9); N=dict(wp='none')
+    add('talkg',N,-50,TS); add('aim',dict(N,pitch=0),-72,TG); add('rec',dict(N,pitch=-1.6,bob=-.05,oy=.22),-72,TG)
+    add('front',N,-22,dict(muz=(1.5,-.62,.22),lens=20,look=(.10,.30,-.30)))
+    add('ev',dict(N,pitch=5,bob=.05,roll=1.2,rz=3),-44,TS)
+    for i,(pi,bo,rz) in enumerate(((-8,.38,-4),(-4.5,.20,3),(5,.0,2),(1.5,-.05,0))): add(f'y{i}',dict(N,pitch=pi,bob=bo,roll=i*.8,rz=rz),-54,TS)
 else:
     ax=dict(IZ,wp='axe'); GZ=dict(d=15,z=3.6,h=15.4,t=6.0,x=2.5)
     add('idle',dict(IZ,hR=T(2.0,1.35,.55),wR=T(-.15,1,-.25),uR=T(0,.3,1)),52); low=dict(IZ,hR=T(2.0,1.55,.35),eR=T(.8,-1,0),wR=T(-.05,1,-.42),uR=T(0,.4,1)); add('talkg',low,30)
@@ -150,18 +156,21 @@ if MG:
     def stg(t): q=stag(t,IC)[0]; a=max(0,q['hR'][2]-.1)/2.1; return dict(q,**hm,hR=T(.62,.42,.40+.35*a),wR=T(.10,1,-.30+.75*a))
     for i,t in enumerate(YT): add(f'my{i:02d}',stg(t),-52,SIDE,1.1)
     add('mev',dict(mt,hip=T(0,-.6,4.9),hr=T(-10,10,10),tr=T(-8,8,8),hd=T(4,0,-12),fR=T(1.7,-1.9,.5,20,30),fL=T(-1.3,.9,.15,10,-10)),-46,SIDE,1.1)
-reset(); MATS.clear(); cam=scene((Wd,Wd*5//4),20,0,smp); m=cal_mg.make() if MG else cal_up.make() if who=='cal' else __import__('golm_up').make() if who=='golm' else body.make('hound') if who=='hound' else zekt_up.make(); hd.lights(); C.scene.cycles.max_bounces=5; catcher(); cam.data.type='PERSP'
+reset(); MATS.clear(); cam=scene((Wd,Wd*5//4),20,0,smp); m=cal_mg.make() if MG else cal_up.make() if who=='cal' else __import__('variants').truck()[0] if who=='truck' else __import__('golm_up').make() if who=='golm' else body.make('hound') if who=='hound' else zekt_up.make(); hd.lights(); C.scene.cycles.max_bounces=5; catcher(); cam.data.type='PERSP'
 def gtip(o,drill=0):
+    if who=='truck': W_=m.b['body'].matrix_world; return W_@V((0,-5.6,4.34)),W_@V((0,-3.6,4.34))
     if who=='golm': return m.gun
     if who=='hound': k='faR' if drill else 'faL'; q=[V((0,0,-4.75)),V((0,0,-1.8))] if drill else [V((0,-.10,-3.25)),V((0,-.10,-1.6))]; return o[k]@q[0],o[k]@q[1]
     W_=m.b['rifle'].matrix_world; return W_@V(m.tip['rifle']),W_@V(m.base['rifle'])
 def setup(f):
     c=f['cam']
     if 'muz' in c:      # 銃口のすぐ前に置くカメラ：muz=(銃口からの前,右,上)
-        cam.data.shift_y=0; m.pose(f['p'],yaw=f['yaw']); C.view_layer.update(); a,b=gtip(m.out,'drill' in c); d=(a-b).normalized(); r=d.cross(V((0,0,1))).normalized(); u=r.cross(d); q=c['muz']; cam.location=a+d*q[0]+r*q[1]+u*q[2]; hd_=m.out['head'].translation; tg=a.lerp(M.Rotation(math.radians(f['yaw']),3,'Z')@hd_*m.sc,c['look'][1])+r*c['look'][0]+u*c['look'][2]; cam.data.lens=c['lens']; cam.data.clip_start=.05; cam.rotation_euler=(tg-V(cam.location)).to_track_quat('-Z','Y').to_euler(); C.view_layer.update(); return
+        cam.data.shift_y=0; put(f['p'],f['yaw'],1.); C.view_layer.update(); a,b=gtip(getattr(m,'out',None),'drill' in c); d=(a-b).normalized(); r=d.cross(V((0,0,1))).normalized(); u=r.cross(d); q=c['muz']; cam.location=a+d*q[0]+r*q[1]+u*q[2]; hd_=V((0,-3.8,3.2)) if who=='truck' else m.out['head'].translation; tg=a.lerp(M.Rotation(math.radians(f['yaw']),3,'Z')@hd_*m.sc,c['look'][1])+r*c['look'][0]+u*c['look'][2]; cam.data.lens=c['lens']; cam.data.clip_start=.05; cam.rotation_euler=(tg-V(cam.location)).to_track_quat('-Z','Y').to_euler(); C.view_layer.update(); return
     cam.data.lens=36*c['d']/c['h']; x=c.get('x',0); cam.location=(x,-c['d'],c['z']); cam.data.shift_y=c.get('shift',0)/c['h']; cam.rotation_euler=(V((x,0,c.get('t',c['z'])))-V(cam.location)).to_track_quat('-Z','Y').to_euler(); C.view_layer.update()
     if c.get('roll'): cam.rotation_euler=(cam.rotation_euler.to_matrix()@M.Rotation(math.radians(c['roll']),3,'Z')).to_euler(); C.view_layer.update()
 def put(p,yaw,sc):
+    if who=='truck':
+        import mech; mech.pose_truck(m,yaw+p.get('rz',0),p.get('roll',0),p.get('bob',0),p.get('pitch',0)); C.view_layer.update(); W_=m.b['body'].matrix_world; pr=lambda v:[round((q:=w2c(C.scene,cam,v)).x,4),round(1-q.y,4)]; return dict(head=pr(W_@V((-1.12,-4.95,1.9))),tip=pr(W_@V((0,-5.6,4.34))),base=pr(W_@V((0,-3.6,4.34))),chest=pr(W_@V((0,-.5,3.2))),noz=[])
     o=m.pose(p,yaw=yaw)
     if who=='cal': plume(m,M.Rotation(math.radians(yaw),3,'Z')@V(p['wind']),p['ph']); S_=M.Diagonal((1+(sc-1)*.7,1+(sc-1)*.7,sc,1)); e=m.b['sword']; e.matrix_world=e.matrix_world@S_; m.b['rifle'].matrix_world=m.b['rifle'].matrix_world@M.Diagonal((sc,sc,sc,1))
     C.view_layer.update(); w=p['wp']; pr=lambda v:[round((q:=w2c(C.scene,cam,v)).x,4),round(1-q.y,4)]
