@@ -76,6 +76,25 @@ if who=='cal':
     for i,t in enumerate((0,.6,1.1,1.6,2.1,2.7,3.4,4.2,5)): add(f'g{i}',rise(t),-74,FC,1.38)
     zn=dict(b9,hip=T(0,.2,3.95),hr=T(14,0,4),tr=T(12,0,-10),hd=T(-20,0,8),fL=T(-1.75,1.9,0,12,0),fR=T(1.75,-2.1,.14,40,26),hR=T(2.85,.7,.75),eR=T(.6,-1,.1),wR=T(.92,.34,.02),uR=T(.1,.1,-1),hL=T(2.3,-.9,.5),eL=T(1,-.6,.2),sn=T(-.6,-1,.1))
     add('zan',zn,-26,dict(d=11,z=2.2,h=16.5,t=5.6,x=-.9,roll=4),1.38)
+elif who=='hound':
+    from hound_anim import IDLE_H
+    I=dict(IDLE_H,kn=.12); HG=dict(d=15,z=3.2,h=14.0,t=5.2,x=1.6); HS=dict(d=26,z=2.6,h=14.0,shift=3.5); HD=dict(d=10.5,z=2.0,h=15.4,t=5.1,x=2.7,roll=6)
+    add('idle',I,46,HS)
+    tk=dict(I,hL=T(2.35,1.9,.75),eL=T(1,-.8,-.2),tr=T(12,0,-12),hr=T(5,0,-4)); add('talkg',tk,32,HS)
+    aim=dict(I,hip=T(0,-.1,4.55),hr=T(7,0,-8),tr=T(8,0,-16),fR=T(1.45,-1.6,0,42,0),fL=T(-1.45,1.6,0,6,0),hL=T(1.45,3.4,1.75),eL=T(1,-.5,-.5),hR=T(3.0,-.5,.5),eR=T(1,-.8,.2)); rec=dict(aim,hip=T(0,-.38,4.55),tr=T(2,0,-20),hL=T(1.55,2.95,2.05))
+    add('aim',aim,76,HG); add('rec',rec,76,HG)
+    add('front',dict(aim,hr=T(6,0,-4),tr=T(8,0,-8),hL=T(1.75,3.4,1.75)),24,dict(muz=(1.35,.50,-.42),lens=19,look=(-.02,.40,.05)))
+    dash=dict(I,hip=T(0,.6,4.45),hr=T(20,0,-6),tr=T(14,0,-10),fR=T(1.1,-2.0,.5,14,46),fL=T(-1.15,2.0,.5,8,-14),hR=T(2.35,2.3,2.0),eR=T(.6,-.6,-1),hL=T(2.9,-.3,.9),eL=T(1,-.8,.2))
+    for k in range(3): add(f'dash{k}',dict(dash,spin=k*2.094),36,dict(d=11.5,z=3.0,h=13.8,t=4.9,x=.6))
+    df=dict(I,hip=T(0,.2,4.6),hr=T(8,0,6),tr=T(10,0,14),fR=T(1.3,1.4,0,8,0),fL=T(-1.3,-1.5,.1,30,20),hR=T(1.95,3.0,2.05),eR=T(1,-.6,-.2),hL=T(2.9,-.2,.6))
+    for k in range(4): add(f'w{k}',dict(df,spin=k*1.571),-22,dict(muz=(1.0,-.62,-.42),lens=18,look=(.05,.36,.10),drill=1))
+    F_=dict(fR=T(1.2,2.0,0,6,0),fL=T(-1.35,-2.3,.12,34,26),kn=.12)
+    pull=dict(I,**{**F_,'hip':T(0,-.2,4.6),'hr':T(4,0,-14),'tr':T(4,0,-30),'hR':T(2.6,.3,1.6),'eR':T(.4,-1,-.1),'hL':T(2.3,1.6,1.0)}); mid=dict(pull,hip=T(0,.6,4.3),hr=T(9,0,2),tr=T(8,0,-2),hR=T(1.95,2.6,2.45),eR=T(.6,-.5,-1),hL=T(2.7,.6,.7)); end=dict(pull,hip=T(0,1.1,4.05),hr=T(12,0,10),tr=T(9,0,20),hR=T(1.45,3.6,2.75),eR=T(.6,-.2,-1),hL=T(2.9,-.5,.6))
+    for n,p_,sp in(('f0',pull,0),('f1',mix(pull,mid,.55),1.6),('f2',mid,3.0),('f3',mix(mid,end,.6),4.4)): add(n,dict(p_,spin=sp),58,HD)
+    for k in range(4): j=.06*(-1)**k; add(f'gr{k}',dict(end,spin=5+k*1.571,tr=T(9+j*20,j*14,20),hip=T(j,1.1,4.05+j*.4),hR=T(1.45+j,3.6,2.75-j)),58,HD)
+    ev=dict(I,hip=T(0,-.6,4.5),hr=T(-8,8,10),tr=T(-4,8,14),fR=T(1.7,-1.9,.5,20,30),fL=T(-1.3,.9,.15,10,-10),hR=T(3.0,.2,.9),hL=T(2.9,.5,.8)); add('ev',ev,46,HS)
+    for i,t in enumerate(YT):
+        q=stag(t,I)[0]; q.update(hip=T(0,0,q['hip'][2]*.93),tr=T(q['tr'][0]*.7+8*(t>.8),q['tr'][1],q['tr'][2]),hR=T(q['hR'][0]+.45,q['hR'][1],q['hR'][2]),hL=T(q['hL'][0]+.35,q['hL'][1],q['hL'][2])); add(f'y{i:02d}',q,50,HS)
 else:
     ax=dict(IZ,wp='axe'); GZ=dict(d=15,z=3.6,h=15.4,t=6.0,x=2.5)
     add('idle',dict(IZ,hR=T(2.0,1.35,.55),wR=T(-.15,1,-.25),uR=T(0,.3,1)),52); low=dict(IZ,hR=T(2.0,1.55,.35),eR=T(.8,-1,0),wR=T(-.05,1,-.42),uR=T(0,.4,1)); add('talkg',low,30)
@@ -109,20 +128,26 @@ if MG:
     def stg(t): q=stag(t,IC)[0]; a=max(0,q['hR'][2]-.1)/2.1; return dict(q,**hm,hR=T(.62,.42,.40+.35*a),wR=T(.10,1,-.30+.75*a))
     for i,t in enumerate(YT): add(f'my{i:02d}',stg(t),-52,SIDE,1.1)
     add('mev',dict(mt,hip=T(0,-.6,4.9),hr=T(-10,10,10),tr=T(-8,8,8),hd=T(4,0,-12),fR=T(1.7,-1.9,.5,20,30),fL=T(-1.3,.9,.15,10,-10)),-46,SIDE,1.1)
-reset(); MATS.clear(); cam=scene((Wd,Wd*5//4),20,0,smp); m=cal_mg.make() if MG else cal_up.make() if who=='cal' else zekt_up.make(); hd.lights(); C.scene.cycles.max_bounces=5; catcher(); cam.data.type='PERSP'
+reset(); MATS.clear(); cam=scene((Wd,Wd*5//4),20,0,smp); m=cal_mg.make() if MG else cal_up.make() if who=='cal' else body.make('hound') if who=='hound' else zekt_up.make(); hd.lights(); C.scene.cycles.max_bounces=5; catcher(); cam.data.type='PERSP'
+def gtip(o,drill=0):
+    if who=='hound': k='faR' if drill else 'faL'; q=[V((0,0,-4.75)),V((0,0,-1.8))] if drill else [V((0,-.10,-3.25)),V((0,-.10,-1.6))]; return o[k]@q[0],o[k]@q[1]
+    W_=m.b['rifle'].matrix_world; return W_@V(m.tip['rifle']),W_@V(m.base['rifle'])
 def setup(f):
     c=f['cam']
     if 'muz' in c:      # 銃口のすぐ前に置くカメラ：muz=(銃口からの前,右,上)
-        cam.data.shift_y=0; m.pose(f['p'],yaw=f['yaw']); C.view_layer.update(); W_=m.b['rifle'].matrix_world; a=W_@V(m.tip['rifle']); b=W_@V(m.base['rifle']); d=(a-b).normalized(); r=d.cross(V((0,0,1))).normalized(); u=r.cross(d); q=c['muz']; cam.location=a+d*q[0]+r*q[1]+u*q[2]; hd_=m.out['head'].translation; tg=a.lerp(M.Rotation(math.radians(f['yaw']),3,'Z')@hd_*m.sc,c['look'][1])+r*c['look'][0]+u*c['look'][2]; cam.data.lens=c['lens']; cam.data.clip_start=.05; cam.rotation_euler=(tg-V(cam.location)).to_track_quat('-Z','Y').to_euler(); C.view_layer.update(); return
+        cam.data.shift_y=0; m.pose(f['p'],yaw=f['yaw']); C.view_layer.update(); a,b=gtip(m.out,'drill' in c); d=(a-b).normalized(); r=d.cross(V((0,0,1))).normalized(); u=r.cross(d); q=c['muz']; cam.location=a+d*q[0]+r*q[1]+u*q[2]; hd_=m.out['head'].translation; tg=a.lerp(M.Rotation(math.radians(f['yaw']),3,'Z')@hd_*m.sc,c['look'][1])+r*c['look'][0]+u*c['look'][2]; cam.data.lens=c['lens']; cam.data.clip_start=.05; cam.rotation_euler=(tg-V(cam.location)).to_track_quat('-Z','Y').to_euler(); C.view_layer.update(); return
     cam.data.lens=36*c['d']/c['h']; x=c.get('x',0); cam.location=(x,-c['d'],c['z']); cam.data.shift_y=c.get('shift',0)/c['h']; cam.rotation_euler=(V((x,0,c.get('t',c['z'])))-V(cam.location)).to_track_quat('-Z','Y').to_euler(); C.view_layer.update()
     if c.get('roll'): cam.rotation_euler=(cam.rotation_euler.to_matrix()@M.Rotation(math.radians(c['roll']),3,'Z')).to_euler(); C.view_layer.update()
 def put(p,yaw,sc):
     o=m.pose(p,yaw=yaw)
     if who=='cal': plume(m,M.Rotation(math.radians(yaw),3,'Z')@V(p['wind']),p['ph']); S_=M.Diagonal((1+(sc-1)*.7,1+(sc-1)*.7,sc,1)); e=m.b['sword']; e.matrix_world=e.matrix_world@S_; m.b['rifle'].matrix_world=m.b['rifle'].matrix_world@M.Diagonal((sc,sc,sc,1))
-    C.view_layer.update(); w=p['wp']; h=(m.b[w].matrix_world if w in m.b else o['hnR']); pr=lambda v:[round((q:=w2c(C.scene,cam,v)).x,4),round(1-q.y,4)]
+    C.view_layer.update(); w=p['wp']; pr=lambda v:[round((q:=w2c(C.scene,cam,v)).x,4),round(1-q.y,4)]
+    if who=='hound': a,b=gtip(o,p.get('spin',0)>0 or (CUR[0][0] in 'wdf' and CUR[0]!='front')); return dict(head=pr(o['tor']@V((.56,-1.05,3.74))),tip=pr(a),base=pr(b),chest=pr(o['tor']@V((0,-1.3,1.7))),noz=[pr(o['tor']@V(n)) for n in m.noz])
+    h=(m.b[w].matrix_world if w in m.b else o['hnR']); pr=lambda v:[round((q:=w2c(C.scene,cam,v)).x,4),round(1-q.y,4)]
     return dict(head=pr(o['head']@V((0,-.75,.58))),tip=pr(h@V(m.tip[w])),base=pr(h@V(m.base[w])),chest=pr(o['tor']@V((0,-.9,1.5))),noz=[pr(o['tor']@V(n)) for n in m.noz])
 MT={}
-for n,f in FIG.items(): setup(f); MT[n]=put(f['p'],f['yaw'],f['sc'])
+CUR=['']
+for n,f in FIG.items(): CUR[0]=n; setup(f); MT[n]=put(f['p'],f['yaw'],f['sc'])
 json.dump([stag(t,IC)[1] for t in YT],open(f'{out}/stagx.json','w'))
 if 0:  # （本当の刃の位置）を細かく記録する
     for k,y,c in(('trail',-74,FIG['f0']),): setup(c); MT[k]=[put(swing(i/8),y,1.38) for i in range(49)]
@@ -130,4 +155,4 @@ json.dump(MT,open(f'{out}/{who}{"_mg" if MG else ""}.json','w'))
 for n,f in list(FIG.items())[::(-1 if os.environ.get('REV') else 1)]:
     if os.path.exists(f'{out}/{who[0]}_{n}.png') and not ONLY: continue
     if ONLY and n not in ONLY: continue
-    setup(f); put(f['p'],f['yaw'],f['sc']); C.scene.render.filepath=f'/home/claude/proto/{out}/{who[0]}_{n}.png'; bpy.ops.render.render(write_still=True)
+    CUR[0]=n; setup(f); put(f['p'],f['yaw'],f['sc']); C.scene.render.filepath=f'/home/claude/proto/{out}/{who[0]}_{n}.png'; bpy.ops.render.render(write_still=True)

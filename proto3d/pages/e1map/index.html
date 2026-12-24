@@ -89,9 +89,9 @@ const dist=(a,b)=>Math.abs(a.i-b.i)+Math.abs(a.j-b.j);
 function calcHit(a,d,w){const A=PI[a.k],D=PI[d.k],t=TE[TY.get(key(d.i,d.j))];return{rate:Math.round(Math.max(5,Math.min(100,80+(A.hit-D.ev)*.5-(D.mob-70)*.4-t[1]))),dmg:Math.max(10,Math.round((w.p*((/melee|cross/.test(w.w)?A.me:A.sh)+100)/200-D.ar*.5)*(1-t[0])))};}
 let inB=false,tgt=null,onMsg={};
 const got=t=>new Promise(r=>onMsg[t]=r);
-// 戦闘画面は2つ：bt＝新しい横からの画面（ゼクト）、bh＝前の画面（ハウンドと、見比べ用）。bh は使うときに初めて読む
+// 戦闘画面は2つ：bt＝新しい横からの画面、bh＝前の画面（見比べ用）。bh は使うときに初めて読む
 const RD={bt:false,bh:false},BSRC={bt:'battle2/index.html',bh:'battle/index.html'};let oldB=false;
-const bfr=o=>{const k=o.k=='zekt'&&!oldB?'bt':'bh';if(!$(k).getAttribute('src'))$(k).src=BSRC[k];return k;};
+const bfr=o=>{const k=oldB?'bh':'bt';if(!$(k).getAttribute('src'))$(k).src=BSRC[k];return k;};
 addEventListener('message',e=>{const k=['bt','bh'].find(k=>e.source==$(k).contentWindow);if(!k)return;const t=e.data?.t;if(t=='ready'||t=='fail'){RD[k]=t=='ready'||null;if(tgt)aim(tgt);if(k=='bh')return;}onMsg[t]?.();delete onMsg[t];});
 function war(o){tgt=o;$('war').hidden=!o;if(!o)$('wb').innerHTML='';}
 const face4=(a,b)=>{const x=b.i-a.i,y=b.j-a.j;return Math.abs(x)>=Math.abs(y)?(x>0?3:7):(y>0?5:1);};
