@@ -31,4 +31,4 @@ def make():
     m.tip['rifle']=(0,-.78,4.3); m.base['rifle']=(0,-.78,2.3); MATS.setdefault('c_blk2',MATS['z_drk2']); MATS.setdefault('c_deep',MATS['z_dark'])
     for ob in list(m.parts):
         if ob.parent==m.b['shield'] and ob.data.materials[0]==MATS['joint'] and abs(ob.location.y-.2)<1e-4: m.parts.remove(ob); D.objects.remove(ob)
-    return cal_up.shieldfit(m)
+    import shieldgrip; return shieldgrip.shieldfit(m,-.04,.95,1.1,.14)
