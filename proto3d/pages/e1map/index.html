@@ -31,7 +31,7 @@ button[aria-pressed=true]{background:var(--gd);color:#1b1505;border-color:var(--
 <div id="ctl">
 <div id="war" hidden><h2 id="wt"></h2><div class="r" id="wb"></div></div>
 <h2>動かす機体</h2><div class="r"><button data-u="cal" aria-pressed="true">エルンスト</button><button data-u="bru" aria-pressed="false">ブルーノ</button><button data-u="otto" aria-pressed="false">オットー</button><button data-u="mat" aria-pressed="false">マティアス</button></div>
-<h2>戦闘を試す（赤い▼の敵をタップしてもOK）</h2><div class="r"><button id="nr">敵のとなりへ行く</button><button id="rs">最初からやり直す</button></div>
+<h2>戦闘を試す（赤い▼の敵をタップしてもOK）</h2><div class="r"><button id="nr">敵のとなりへ（剣）</button><button id="nr2">2マス離れて（銃）</button><button id="rs">最初に戻す</button></div>
 <h2>盗賊団の動きを見る</h2><div class="r"><button data-f="f4">ハウンド</button><button data-f="f0">ゴルム改</button></div>
 <h2>その場で向きを変える</h2><div class="d"><button data-d="5">↖ 左上</button><button data-d="3">↗ 右上</button><button data-d="7">↙ 左下</button><button data-d="1">↘ 右下</button></div>
 <h2>カメラの距離（指でなぞると地図が動きます）</h2><div class="r"><button data-z="1.1" aria-pressed="false">近め</button><button data-z=".72" aria-pressed="true">ふつう</button><button data-z=".5" aria-pressed="false">引き</button><button data-z=".37" aria-pressed="false">最大</button></div>
@@ -107,8 +107,8 @@ async function fight(a,d,w){if(inB||Object.values(U).some(u=>u.busy))return;inB=
  await Promise.race([f,sleep(45000)]);$('wipe').classList.add('on');await sleep(230);$('bt').classList.remove('on');a.hp=Math.max(0,ah);d.hp=Math.max(0,dh);cam.tz=cam.z=z0;$('wipe').classList.remove('on');
  let m=d.hp<=0?`${d.name}を倒しました！`:(turns[0].hit?`${turns[0].dmg}のダメージを与えました。`:'攻撃は外れました。')+(turns[1]?(turns[1].hit?`反撃で${turns[1].dmg}のダメージを受けました。`:'反撃はかわしました。'):'敵の反撃は届きません。');
  if(d.hp<=0)delete U[d.id];if(a.hp<=0){a.hp=a.max;m+='カラドリウスがやられました（試作なので、HPを元に戻しました）。';}inB=false;calc();say(m);}
-function near(){if(inB||Object.values(U).some(u=>u.busy))return;if(sel!='cal')pick('cal');const u=U.cal,f=Object.values(U).filter(o=>WP[o.k]&&o.foe).sort((a,b)=>dist(u,a)-dist(u,b))[0];if(!f){say('戦える敵は全部倒しました。「最初からやり直す」で戻せます。');return;}
- if(dist(u,f)>1){for(const[x,y]of[[0,-1],[1,0],[-1,0],[0,1]]){const i=f.i+x,j=f.j+y,t=TY.get(key(i,j));if(!t||t=='H'||Object.values(U).some(o=>o.i==i&&o.j==j))continue;Object.assign(u,{i,j,x:wx(i,j),y:wy(i,j),ky:wy(i,j),h:cells.get(key(i,j))});u.d=face4(u,f);break;}}
+function near(R=1){if(inB||Object.values(U).some(u=>u.busy))return;if(sel!='cal')pick('cal');const u=U.cal,f=Object.values(U).filter(o=>WP[o.k]&&o.foe).sort((a,b)=>dist(u,a)-dist(u,b))[0];if(!f){say('戦える敵は全部倒しました。「最初に戻す」で戻せます。');return;}
+ if(dist(u,f)!=R){for(const[x,y]of R==1?[[0,-1],[1,0],[-1,0],[0,1]]:[[0,-2],[2,0],[-2,0],[0,2],[1,-1],[-1,-1],[1,1],[-1,1]]){const i=f.i+x,j=f.j+y,t=TY.get(key(i,j));if(!t||t=='H'||Object.values(U).some(o=>o.i==i&&o.j==j))continue;Object.assign(u,{i,j,x:wx(i,j),y:wy(i,j),ky:wy(i,j),h:cells.get(key(i,j))});u.d=face4(u,f);break;}}
  calc();const[x,y]=scr(u.x,u.y,u.h);goal=[x,y-42];aim(f);}
 function say(t){$('who').textContent=U[sel].name;$('face').src=U[sel].face;$('say').textContent=t;}
 function pick(k){if(U[sel].busy||inB)return;war(null);sel=k;document.querySelectorAll('[data-u]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.u==k));calc();say('青いマスをタップすると、そこまで歩きます。');const[x,y]=scr(U[k].x,U[k].y,U[k].h);goal=[x,y-42];}
@@ -165,7 +165,7 @@ cv.onpointerup=()=>{const d=pd;pd=null;if(!d||d.m||U[sel].busy)return;const x=(d
 document.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>pick(b.dataset.u));
 document.querySelectorAll('[data-d]').forEach(b=>b.onclick=async()=>{const u=U[sel];if(u.busy||inB)return;war(null);u.busy=true;await turn(u,+b.dataset.d);u.busy=false;calc();});
 document.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>{cam.tz=+b.dataset.z;document.querySelectorAll('[data-z]').forEach(c=>c.setAttribute('aria-pressed',c==b));const u=U[sel],[x,y]=scr(u.x,u.y,u.h);goal=[x,y-42];});
-$('nr').onclick=near;$('rs').onclick=()=>{if(!inB&&!Object.values(U).some(u=>u.busy))location.reload();};
+$('nr').onclick=()=>near(1);$('nr2').onclick=()=>near(2);$('rs').onclick=()=>{if(!inB&&!Object.values(U).some(u=>u.busy))location.reload();};
 let wait=false;document.querySelectorAll('[data-f]').forEach(b=>b.onclick=async()=>{if(inB||Object.values(U).some(u=>u.busy))return;war(null);scrollTo({top:0,behavior:'smooth'});const o=sel,u=U[b.dataset.f];sel=u.id;u.mv=6;calc();const v=[...range.values()].filter(n=>n.n>=3),n=v[Math.random()*v.length|0];u.mv=0;if(!n){sel=o;calc();return;}
  $('who').textContent=u.name;$('face').src=u.face;await walk(u,n);$('who').textContent=u.name;$('face').src=u.face;$('say').textContent=here(u)+'まで動きました。';await sleep(900);sel=o;calc();});
 let wait0=0;$('dot').onclick=async e=>{if(wait)return;wait=true;const d=SC==2;if(Object.values(U).some(u=>u.busy)){wait=false;return;}await build(d);wait=false;SC=d?1:2;for(const k of GK)delete GP[k];pre();cv.width=W*SC;cv.height=H*SC;cv.className=d?'dot':'';e.target.setAttribute('aria-pressed',d);};
