@@ -94,7 +94,7 @@ def talk(o,who,name,line,e):
     n=int(max(0,e-.18)*26); s>.9 and (text(o,name,w-5,868,27,(233,184,72),'lm'),text(o,line[:n],w-5,914,31,(255,255,255),'lm'))
 def hud(o,who,v,mx):
     x=W-300 if who=='c' else 20; cv2.rectangle(o,(x,18),(x+280,72),(58,32,18),-1); cv2.rectangle(o,(x,18),(x+280,72),(205,150,110),1); text(o,'カラドリウス' if who=='c' else '盗賊のゼクト',x+12,36,21,(255,255,255),'lm'); text(o,str(int(v)),x+268,36,21,(255,255,255),'rm'); cv2.rectangle(o,(x+12,54),(x+268,62),(20,14,10),-1); cv2.rectangle(o,(x+12,54),(x+12+int(256*max(0,v)/mx),62),(70,195,245),-1)
-ff=sp.Popen(f'ffmpeg -y -loglevel error -f rawvideo -pix_fmt bgr24 -s {W}x{H} -r {FPS} -i - -c:v libx264 -crf 19 -pix_fmt yuv420p -movflags +faststart'.split()+['戦闘アニメ 見本4.mp4'],stdin=sp.PIPE)
+ff=sp.Popen(f'ffmpeg -y -loglevel error -f rawvideo -pix_fmt bgr24 -s {W}x{H} -r {FPS} -i - -c:v libx264 -crf 19 -pix_fmt yuv420p -movflags +faststart'.split()+['戦闘アニメ 見本5.mp4'],stdin=sp.PIPE)
 fx=FX(); dt=1/FPS; cnt=0; keep=[]
 def out(o,sh=0,z=1.,cx=W/2,cy=H/2,white=0,hp=None):
     global cnt
@@ -183,11 +183,19 @@ for i in range(Fr(1.0)):      # 突撃：手前へ迫ってくる
     for n in(2,1): o=fig(o,'c_dash',dx=30*n,dy=b,a=.18,bl=60,s=s_)
     o=fig(o,'c_dash',dy=b,s=s_); fx.step(o,dt); e<.88 and talk(o,'cal','エルンスト','確実に、一機ずつだ。',e+.05); out(o,sh=5*k)
 fx.p.clear()
-for i in range(Fr(.50)):      # 飛び上がって振りかぶる
-    e=i/FPS; u=slow(min(1,e/.42)); o=big(bg(32-e*8,-.4),1.15,60+260*u); o=fig(o,'c_leap',dy=150*(1-u)-20*u,s=.95+.12*u)
-    for y0 in range(16): xq=random.uniform(0,W); L=random.uniform(120,420); yq=random.uniform(-100,H); o[max(0,int(yq)):int(yq+L),int(xq):int(xq)+2]+=70*(1-u*.6)
-    if e>.33: x,y=tip('c_leap'); f=1-abs(e-.42)/.1; f>0 and star(o,x,y+(-20*u),150,f*.8,ang=20)
-    out(o,sh=3)
+WQ=[0,1,2,3]+[4]*15
+for i,k in enumerate(WQ):     # タメのアップ：剣を担いで、肩越しににらむ
+    e=i/FPS; u=min(1,i/5); h=max(0,(i-4)/14); o=tilt(big(bg(36-e*30,-1.0),1.55,260),-10,1.25)*np.float32([.62,.48,.42]); speed(o,.55,i)
+    glow(o,470,420,560,(150,75,25),.55)
+    if k and i<6: q=FG[f'c_w{k-1}']; al=q[...,3:]*.30; o=o*(1-al)+q[...,:3]*al
+    o=fig(o,f'c_w{k}')
+    b,t_=[np.array(JC[f'w{k}'][q])*(W,H) for q in('base','tip')]
+    if h>0:      # 刃を根もとから先へ光が走る
+        p=b+(t_-b)*min(1.1,h*1.25); d=(t_-b)/np.linalg.norm(t_-b); star(o,p[0],p[1],70+60*h,.9,ang=math.degrees(math.atan2(d[1],d[0]))); 
+        r=random.Random(i)
+        for _ in range(10): f=r.random()*min(1,h*1.25); a=b+(t_-b)*f; glow(o,a[0]+r.uniform(-26,26),a[1]+r.uniform(-60,6),r.uniform(5,12),(255,220,90),.9)
+    if 7<=i<=13: hx,hy=JC['w4']['head'][0]*W,JC['w4']['head'][1]*H; f=1-abs(i-10)/3.5; star(o,hx+20,hy+8,95*f+15,f*.9,col=(90,200,255),ang=-10)
+    out(o,sh=1.5+2.5*h,z=1.0+.02*u+.09*h*h,cx=430,cy=340,white=(.35 if i==len(WQ)-1 else 0))
 rs=np.random.default_rng(8); NV,NU=30,60; TXV=np.clip(rs.random(NV)*1.25-.15,0,1); TXV[-3:]=1; TXU=cv2.resize(rs.random((NV,9),dtype=np.float32),(NU,NV),interpolation=cv2.INTER_CUBIC)
 ANG=lambda t:float(np.interp(t,[0,1.5,2.7,3.3,3.9,4.6,6],[-28,-92,-150,-182,-215,-272,-352]))
 def ringarc(o,ta,tb,a=1.,part='all',grow=0.,wd=1.):
@@ -207,29 +215,29 @@ def ringarc(o,ta,tb,a=1.,part='all',grow=0.,wd=1.):
             if k<.04: continue
             wh=np.clip((e0-.62)*2.2,0,1)*h+(.35 if TXV[j]>.8 else 0)*h; c=np.float32([255,205,30])*(1-min(1,wh))+np.float32([255,255,245])*min(1,wh); q=np.int32([pt(d0,w0),pt(d1,w0),pt(d1,w1),pt(d0,w1)]); cv2.fillConvexPoly(L,q,[float(z) for z in c],cv2.LINE_AA); cv2.fillConvexPoly(M_,q,float(k),cv2.LINE_AA)
     M_=cv2.GaussianBlur(M_,(0,0),1.1)*a; L=cv2.GaussianBlur(L,(0,0),.8); s_=cv2.resize(L*M_[...,None],(W//4,H//4),interpolation=cv2.INTER_AREA); g=cv2.resize(cv2.GaussianBlur(s_,(0,0),10),(W,H))+cv2.resize(cv2.GaussianBlur(s_,(0,0),3),(W,H))*.5; m=np.clip(M_,0,1)[...,None]; o[:]=o*(1-m*.92)+L*m*.95+g*1.15
-TT=[0,.8,1.5,2.1,2.7,3.3,3.9,4.6,5.3,6]; SQ=[0]*6+[1,2,3,4,5,6,7,7,7,8,8]+[9]*24; RO=9
+TT=[1.5,1.9,2.3,2.7,3.1,3.5,3.9,4.6,5.3,6]; SQ=[1,2,3,4,5,6,7,7,7,7,8,8]+[9]*25; RO=9
 def enemy(o,k,dx,s=.86):
     q=FG[f'z_y{k:02d}']; M_=np.vstack([np.float32([[s,0,W/2*(1-s)+dx],[0,s,926*(1-s)-20]]),[0,0,1]]); R_=np.vstack([cv2.getRotationMatrix2D((400,600),RO,1),[0,0,1]]); q=cv2.warpAffine(q,(R_@M_)[:2].astype(np.float32),(W,H),flags=cv2.INTER_LINEAR); al=q[...,3:]; return o*(1-al)+q[...,:3]*al
-hit=12; te=0
+hit=6; te=0
 for i,k in enumerate(SQ):     # 斬る：腰から体ごと回す
     stop=hit<=i<hit+3; e=i/FPS; te+=0 if(i<hit or stop) else dt; cc=stcam(te,.35)
-    o=tilt(big(bg(27+cc*1.0-(.25*i if i<6 else 1.5),-.3 if i<6 else 0),1.12,10),RO,1.16); dk=min(1,i/5)*(1 if i<hit+4 else max(.45,1-(i-hit-4)*.05)); o=o*(1-dk*np.float32([.42,.55,.62])); ek=0 if i<hit else 1 if stop else min(19,1+int(te*15)); o=enemy(o,ek,-265+(STG[ek]*yS*.45 if i>=hit else 0))
+    o=tilt(big(bg(27+cc*1.0-1.5,0),1.12,10),RO,1.16); dk=1*(1 if i<hit+4 else max(.45,1-(i-hit-4)*.05)); o=o*(1-dk*np.float32([.42,.55,.62])); ek=0 if i<hit else 1 if stop else min(19,1+int(te*15)); o=enemy(o,ek,-265+(STG[ek]*yS*.45 if i>=hit else 0))
     if i==hit:
         X0,Y0=185,430
         for q in range(110): a=random.gauss(3.0,.75); v_=random.uniform(300,1900)*random.choice([1,1,-1]); fx.add('spark',X0,Y0,random.uniform(.25,.8),math.cos(a)*v_,-math.sin(a)*v_,g=700,dr=1.5,w=random.choice([2,3,4,6]),c=random.choice([(190,235,255),(110,200,255),(255,250,240)]))
         fx.add('ring',X0,Y0,.45,r=420); fx.add('glow',X0,Y0,.4,r=460,c=(230,205,150))
     if i==hit+4: explode(170,440,1.25); fx.p=[p for p in fx.p if p['k']!='ring' or p['t']>0]
     fx.step(o,dt*(.12 if stop else 1))
-    if i>=7 and i<18 and k: 
-        q=FG[f'c_f{k-1}']; al=q[...,3:]*(.28 if i<15 else 0); o=o*(1-al)+q[...,:3]*al
-    t=TT[k]; age=max(0,i-17)/20
+    if i<12 and k>=2: 
+        q=FG[f'c_f{k-1}']; al=q[...,3:]*(.28 if i<9 else 0); o=o*(1-al)+q[...,:3]*al
+    t=TT[k]; age=max(0,i-12)/20
     back=np.array(o); 
     if k>=2 and age<1: ringarc(o,min(5.5,age*4.2),t,a=(1-age)**1.1,part='back',grow=.06*age)
     o=fig(o,f'c_f{k}')
     if k>=4 and age<1: ringarc(o,min(5.5,age*4.2),t,a=(1-age)**1.1,part='front',grow=.06*age)
     if i==hit: star(o,185,430,330,1.1,ang=25)
     if stop: x,y=JC[f'f{k}']['tip']; star(o,min(760,max(40,x*W)),min(960,max(40,y*H)),200,.8,ang=30)
-    out(o,sh=(0 if i<6 else 4 if i<hit else 24 if stop else 18*math.exp(-(i-hit-3)*.16)),z=1.0+(.03*min(1,i/6) if i<hit else .07*math.exp(-(i-hit)*.12)),cx=330,cy=520,white=(.75 if i==hit else 0))
+    out(o,sh=(4 if i<hit else 24 if stop else 18*math.exp(-(i-hit-3)*.16)),z=1.0+(.03 if i<hit else .07*math.exp(-(i-hit)*.12)),cx=330,cy=520,white=(.75 if i==hit else 0))
 fx.p.clear()
 for i in range(Fr(1.45)):     # 斬られた敵がよろける
     e=i/FPS; t=.10+e; cc=stcam(t); pc=stcam(t-dt); o=bg(22+cc,cc-pc); o,k=stagger(o,t,20)
@@ -243,4 +251,4 @@ for i in range(Fr(1.45)):     # 斬られた敵がよろける
     fx.step(o,dt,sx=-(cc-pc)*PX*.8)
     q=min(1,e/.16); text(o,'1400',430,215-30*slow(q),92*(1.5-.5*slow(q)),(255,240,190),st=6,sc=(120,20,10)); out(o,sh=10*math.exp(-e*5)+10*math.exp(-abs(t-.68)*20),hp=2200-1400*min(1,e/.45))
 fx.p.clear()
-SL=[k for k in range(cnt)][-(Fr(1.45)+len(SQ)):]; cv2.imwrite('z2.png',np.vstack([np.hstack([keep[k] for k in SL[4+r*7:11+r*7]]) for r in range(3)])); ff.stdin.close(); ff.wait(); print(cnt/FPS,'秒'); idx=np.linspace(int(.9*FPS),cnt-4,40).astype(int); cv2.imwrite('z1.png',np.vstack([np.hstack([cv2.resize(keep[k],(256,320),interpolation=cv2.INTER_AREA) for k in idx[r*10:r*10+10]]) for r in range(4)]))
+SL=[k for k in range(cnt)][-(Fr(1.45)+len(SQ)+len(WQ)):]; cv2.imwrite('z2.png',np.vstack([np.hstack([keep[k] for k in SL[r*11:11+r*11]]) for r in range(3)])); ff.stdin.close(); ff.wait(); print(cnt/FPS,'秒'); idx=np.linspace(int(.9*FPS),cnt-4,40).astype(int); cv2.imwrite('z1.png',np.vstack([np.hstack([cv2.resize(keep[k],(256,320),interpolation=cv2.INTER_AREA) for k in idx[r*10:r*10+10]]) for r in range(4)]))
