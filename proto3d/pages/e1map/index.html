@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="data:,"><title>グランヴァルド 第1話 立体マップの試作</title>
-<meta name="claude:search" content="機甲戦線グランヴァルド第1話「辺境の火」の立体マップの試作。16×18マスの村や湖のあるマップで、青いマスをタップするとロボットが歩く。敵のゼクトを選んで武器を決めると戦闘アニメの画面に切り替わり、攻撃と反撃のあとマップに戻ってHPが減る。">
+<meta name="claude:search" content="機甲戦線グランヴァルド第1話「辺境の火」の立体マップの試作。24×28マスの村や湖のあるマップで、青いマスをタップするとロボットが歩く。敵のゼクトを選んで武器を決めると戦闘アニメの画面に切り替わり、攻撃と反撃のあとマップに戻ってHPが減る。">
 <style>
 :root{color-scheme:dark;--bg:#10141f;--ink:#f1f3f8;--pl:#1c2a4d;--ln:#8fa6d8;--gd:#e2b23e}
 *{box-sizing:border-box;min-width:0}
@@ -23,10 +23,11 @@ canvas{display:block;width:100%;height:100%;touch-action:none}canvas.dot{image-r
 button{min-height:48px;border:1px solid var(--ln);background:#24386c;color:var(--ink);font-weight:600;font-size:16px;line-height:1.2;font-family:inherit;border-radius:3px;cursor:pointer}
 button:active{background:#35508f}button:focus-visible{outline:3px solid var(--gd);outline-offset:2px}
 button[aria-pressed=true]{background:var(--gd);color:#1b1505;border-color:var(--gd)}
+#mm{position:absolute;right:6px;top:6px;width:35%;aspect-ratio:4800/2650;height:auto;border:1px solid var(--ln);touch-action:none;opacity:.92}
 #load{position:absolute;inset:0;display:grid;place-content:center;text-align:center;background:var(--bg)}
 #load div{width:220px;height:6px;background:#000;margin-top:10px}#load i{display:block;height:100%;width:0;background:var(--gd)}
 </style></head><body><main>
-<div id="top"><div id="stage"><canvas id="cv" width="400" height="500" class="dot"></canvas><div id="load">絵を読み込んでいます<div><i id="lb"></i></div></div></div>
+<div id="top"><div id="stage"><canvas id="cv" width="400" height="500" class="dot"></canvas><canvas id="mm" width="280" height="155" role="img" aria-label="全体の地図。タップした場所へ画面が動きます"></canvas><div id="load">絵を読み込んでいます<div><i id="lb"></i></div></div></div>
 <div id="msg"><img id="face" alt="" src="ernst.png"><div><b id="who">カラドリウス（エルンスト）</b><p id="say">青いマスをタップすると、そこまで歩きます。</p></div></div>
 <iframe id="bt" title="戦闘アニメ" allow="autoplay" tabindex="-1"></iframe><iframe id="bh" title="戦闘アニメ（前の画面）" allow="autoplay" tabindex="-1"></iframe><div id="wipe"></div></div>
 <div id="ctl">
@@ -41,21 +42,21 @@ button[aria-pressed=true]{background:var(--gd);color:#1b1505;border-color:var(--
 <h2>戦闘を試す（赤い▼の敵をタップしてもOK）</h2><div class="r"><button id="nr">ゼクトの隣へ（剣）</button><button id="nr2">2マス離れて（銃）</button><button id="rs">最初に戻す</button><button id="ob" aria-pressed="false">前の戦闘画面で見る</button></div>
 <h2>盗賊団の動きを見る</h2><div class="r"><button data-f="f4">ハウンド</button><button data-f="f0">ゴルム改</button></div>
 <h2>その場で向きを変える</h2><div class="d"><button data-d="5">↖ 左上</button><button data-d="3">↗ 右上</button><button data-d="7">↙ 左下</button><button data-d="1">↘ 右下</button></div>
-<h2>カメラの距離（指でなぞると地図が動きます）</h2><div class="r"><button data-z="1.1" aria-pressed="false">近め</button><button data-z=".72" aria-pressed="true">ふつう</button><button data-z=".5" aria-pressed="false">引き</button><button data-z=".37" aria-pressed="false">最大</button></div>
+<h2>カメラの距離（指でなぞると地図が動きます）</h2><div class="r"><button data-z=".95" aria-pressed="false">大きく</button><button data-z=".6" aria-pressed="false">近め</button><button data-z=".42" aria-pressed="true">ふつう</button><button data-z=".3" aria-pressed="false">引き</button></div>
 <h2>表示</h2><div class="r"><button id="dot" aria-pressed="true">ドット風</button><button id="snd" aria-pressed="true">音</button></div>
 </div></main>
 <script>{
 const $=i=>document.getElementById(i),cv=$('cv'),g=cv.getContext('2d'),W=400,H=500,PX=640/17.5/2,SN=Math.sin(22*Math.PI/180),CS=Math.cos(22*Math.PI/180),S=6.2,R=Math.SQRT1_2,RS=.7;
-let SC=1,M,snd=true,AC,sel='cal',range=new Map(),T=0;const IM={},cells=new Map(),fx=[],cam={x:300,y:500,z:.72,tz:.72};
+let SC=1,M,snd=true,AC,sel='cal',range=new Map(),T=0;const IM={},cells=new Map(),fx=[],cam={x:300,y:500,z:.42,tz:.42};
 const key=(i,j)=>i+','+j,wx=(i,j)=>(i-j+1)*S*R,wy=(i,j)=>(i+j-16)*S*R,scr=(x,y,h)=>[300+x*PX,403-y*SN*PX-h*CS*PX];
 const DIR={3:[1,0],5:[0,1],7:[-1,0],1:[0,-1]};       // 向きの番号 → マスの進み方
 const mk=(k,name,face,i,j,d)=>({k,name,face,i,j,d,fr:'i'+d+'_00',x:wx(i,j),y:wy(i,j),h:0,ky:wy(i,j),busy:false});
-// 第1話の配置（i＝東へ、j＝11−南へ）。foe は盗賊団
+// 第1話の配置（i＝東へ、j＝27−南へ）。foe は盗賊団
 const TERN={P:['平地',1],F:['森',2],M:['山',3],W:['湖',2],C:['村の通り',1],H:['家',99]},TY=new Map();
-// [機体, 名前, 顔, 東, 南, 向き, 移動力（ゲームの値＋2）]
-const RO={cal:['cal','カラドリウス（エルンスト）','ernst.png',7,15,5,7],bru:['zekt','ゼクト（ブルーノ）','bruno.png',5,15,5,7],otto:['zekt','ゼクト（オットー）','otto.png',9,15,5,7],mat:['truck','整備車両（マティアス）','mattias.png',7,17,5,6],
- f0:['golm','ゴルム改（赤髭のボルツ）','boltz.png',7,1,1,0],f1:['zekt','盗賊のゼクト','bandit.png',8,3,1,0],f2:['zekt','盗賊のゼクト','bandit.png',4,4,1,0],f3:['zekt','盗賊のゼクト','bandit.png',11,4,1,0],f4:['hound','ハウンド（盗賊兵）','bandit.png',9,6,1,0],f5:['hound','ハウンド（盗賊兵）','bandit.png',5,7,1,0],f6:['hound','ハウンド（盗賊兵）','bandit.png',11,9,1,0]};
-const HP={cal:4000,zekt:2200,truck:3000,golm:5000,hound:1500},U=Object.fromEntries(Object.entries(RO).map(([k,[m,n,f,x,y,d,mv]])=>[k,Object.assign(mk(m,n,f,x,17-y,d),{mv,hp:HP[m],max:HP[m]})]));
+// [機体, 名前, 顔, 東, 南, 向き, 移動力（ゲームの値＋3）]
+const RO={cal:['cal','カラドリウス（エルンスト）','ernst.png',11,22,5,8],bru:['zekt','ゼクト（ブルーノ）','bruno.png',9,22,5,8],otto:['zekt','ゼクト（オットー）','otto.png',13,22,5,8],mat:['truck','整備車両（マティアス）','mattias.png',11,24,5,7],
+ f0:['golm','ゴルム改（赤髭のボルツ）','boltz.png',11,6,1,0],f1:['zekt','盗賊のゼクト','bandit.png',12,11,1,0],f2:['zekt','盗賊のゼクト','bandit.png',6,11,1,0],f3:['zekt','盗賊のゼクト','bandit.png',17,11,1,0],f4:['hound','ハウンド（盗賊兵）','bandit.png',10,15,1,0],f5:['hound','ハウンド（盗賊兵）','bandit.png',7,14,1,0],f6:['hound','ハウンド（盗賊兵）','bandit.png',16,16,1,0]};
+const HP={cal:4000,zekt:2200,truck:3000,golm:5000,hound:1500},U=Object.fromEntries(Object.entries(RO).map(([k,[m,n,f,x,y,d,mv]])=>[k,Object.assign(mk(m,n,f,x,27-y,d),{mv,hp:HP[m],max:HP[m]})]));
 for(const[k,u]of Object.entries(U)){u.id=k;u.foe=k[0]=='f';}
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const noise=(d,f0,f1,v)=>{if(!snd||!AC)return;const n=AC.sampleRate*d|0,b=AC.createBuffer(1,n,AC.sampleRate),c=b.getChannelData(0);for(let i=0;i<n;i++)c[i]=Math.random()*2-1;const s=AC.createBufferSource(),f=AC.createBiquadFilter(),a=AC.createGain(),t=AC.currentTime;s.buffer=b;f.type='lowpass';f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(f1,t+d);a.gain.setValueAtTime(v,t);a.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(f).connect(a).connect(AC.destination);s.start();};
@@ -132,14 +133,15 @@ function pick(k){if(U[sel].busy||inB)return;war(null);sel=k;document.querySelect
 let ok=null;const BM={},pic=k=>new Promise((r,x)=>{const i=new Image;i.onload=()=>r(i);i.onerror=()=>x(k);i.src=F[k];const ok_=i.onload;i.onload=()=>{ok&&ok();ok_();};});
 const big=async k=>{const i=await pic(k);const c=document.createElement('canvas');c.width=i.naturalWidth;c.height=i.naturalHeight;c.getContext('2d',{willReadFrequently:true}).drawImage(i,0,0);return c;};
 const copy=(im,[x,y,w,h])=>{const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,x,y,w,h,0,0,w,h);return c;};
+// 地面の絵を 640px ずつに切る（隣と1px重ねて、すき間が見えないように）
+const tiles=im=>{const w=im.naturalWidth||im.width,h=im.naturalHeight||im.height,k=M.img[2]/w,o=[];for(let y=0;y<h;y+=640)for(let x=0;x<w;x+=640){const a=Math.min(641,w-x),b=Math.min(641,h-y);o.push({c:copy(im,[x,y,a,b]),x:M.img[0]+x*k,y:M.img[1]+y*k,w:a*k,h:b*k});}return o;};
 async function build(dot){
  // ドット風：先に縮めて色も塗ってある絵（_s）を切り分けるだけ
- if(dot){const N={},I=M.mini;await Promise.all(['cal','zekt','foe','hound','golm','truck'].map(async k=>{const im=await pic(k+'_s');N[k]={};for(const a in I[k])N[k][a]=copy(im,I[k][a]);}).concat([pic('occ_s').then(im=>{N.occ=I.occ.map(q=>copy(im,q));}),pic('g_s').then(im=>{N.g=copy(im,[0,0,im.naturalWidth,im.naturalHeight]);}),pic('top').then(im=>{N.top=im;})]));Object.assign(BM,N);return;}
+ if(dot){const N={},I=M.mini;await Promise.all(['cal','zekt','foe','hound','golm','truck'].map(async k=>{const im=await pic(k+'_s');N[k]={};for(const a in I[k])N[k][a]=copy(im,I[k][a]);}).concat([pic('occ_s').then(im=>{N.occ=I.occ.map(q=>copy(im,q));}),pic('g_s').then(im=>{N.g=tiles(im);})]));Object.assign(BM,N);return;}
  const q=dot?.62:1,cut=async(im,x,y,w,h)=>{const W=Math.max(1,Math.round(w*q)),H=Math.max(1,Math.round(h*q)),c=document.createElement('canvas');c.width=W;c.height=H;const t=c.getContext('2d');t.imageSmoothingQuality='high';t.drawImage(im,x,y,w,h,0,0,W,H);return c;};
  const N={};for(const k of['cal','zekt','hound','golm','truck']){const im=await big(k);N[k]={};for(const[a,r]of Object.entries(M[k].at))N[k][a]=await cut(im,r[0],r[1],r[2],r[3]);}
  {const im=await big('occ');N.occ=[];for(const o of M.occ)N.occ.push(await cut(im,o.r[0],o.r[1],o.r[2],o.r[3]));}
- {const im=await big('g');const v=dot?.8:1,c=document.createElement('canvas');c.width=im.width*v|0;c.height=im.height*v|0;const t=c.getContext('2d');t.imageSmoothingQuality='high';t.drawImage(im,0,0,c.width,c.height);N.g=c;}
- N.top=await big('top');
+ N.g=tiles(await pic('g'));
  N.foe={};for(const[a,c0]of Object.entries(N.zekt)){const c=document.createElement('canvas');c.width=c0.width;c.height=c0.height;const t=c.getContext('2d');t.drawImage(c0,0,0);const d=t.getImageData(0,0,c.width,c.height),p=d.data;for(let i=0;i<p.length;i+=4){p[i]*=1.24;p[i+1]*=.84;p[i+2]*=.60;}t.putImageData(d,0,0);N.foe[a]=c;}Object.assign(BM,N);}
 // ---- 描く ----
 let goal=null;
@@ -149,13 +151,13 @@ function smoke(s){const N=26;{const[x,y]=scr(...s);for(let i=0;i<N;i++){const q=
   g.globalCompositeOperation='lighter';for(let i=0;i<7;i++){const q=(T*(1.1+i*.13)+i*.37)%1,r=7*(1-q)+2,xx=x+Math.sin(i*2.4)*15,yy=y+4-q*20+Math.cos(i*1.7)*5;g.globalAlpha=(1-q)*.75;g.drawImage(FIRE,xx-r,yy-r,r*2,r*2);}g.globalCompositeOperation='source-over';}g.globalAlpha=1;}
 function unit(u){const m=M[u.k],r=m.at[u.fr]||m.gt[u.fr],q=PX*2/(m.s||PX*2)/2*RS,[x,y]=scr(u.x,u.y,u.h);g.drawImage(BM[u.foe&&u.k=='zekt'?'foe':u.k][u.fr],x+r[4]*q-m.org[0]*PX*RS,y+r[5]*q-m.org[1]*PX*RS,r[2]*q,r[3]*q);}
 function idle(){let n=0;for(const u of Object.values(U)){n++;if(!u.busy)u.fr='i'+u.d+(u.d%2?'_0'+(Math.floor(T*1.5+n*.37)%2):'_00');}}
-function draw(){idle();g.setTransform(SC,0,0,SC,0,0);g.imageSmoothingQuality=SC>1?'medium':'low';const z=cam.z;const vt=cam.y-H/2/z;if(vt<-560){const k=g.createLinearGradient(0,0,0,H);k.addColorStop(0,'#86aed4');k.addColorStop(1,'#d5e2ea');g.fillStyle=k;g.fillRect(0,0,W,H);g.globalAlpha=.75;g.drawImage(IM.sky,0,0,1320,330,W/2-420-(cam.x-300)*.12*z,-20,840,Math.max(260,H*.6));g.globalAlpha=1;}
- g.setTransform(SC*z,0,0,SC*z,SC*(W/2-cam.x*z),SC*(H/2-cam.y*z+(CALM?0:shk*Math.exp(-shT*13)*Math.cos(shT*62))));if(vt<-315)g.drawImage(BM.top,...M.top);g.drawImage(BM.g,...M.img);
+function draw(){idle();g.setTransform(SC,0,0,SC,0,0);g.imageSmoothingQuality=SC>1?'medium':'low';const z=cam.z;const vt=cam.y-H/2/z;
+ g.setTransform(SC*z,0,0,SC*z,SC*(W/2-cam.x*z),SC*(H/2-cam.y*z+(CALM?0:shk*Math.exp(-shT*13)*Math.cos(shT*62))));for(const t of BM.g){if(t.x>cam.x+W/2/z||t.x+t.w<cam.x-W/2/z||t.y>cam.y+H/2/z+4||t.y+t.h<vt-4)continue;g.drawImage(t.c,t.x,t.y,t.w,t.h);}
  const L=[],hw=W/2/z+60,hh=H/2/z+60;
  const box=[];for(const u of Object.values(U)){const[a,b]=scr(u.x,u.y,u.h);box.push([a-68,b-146,a+68,b+22,u.ky-.1]);}for(const n of [...range.values(),U[sel],...Object.values(U).filter(u=>u.foe)]){const[a,b]=scr(wx(n.i,n.j),wy(n.i,n.j),cells.get(key(n.i,n.j)));box.push([a-81,b-32,a+81,b+32,wy(n.i,n.j)-.01]);}
  const bx=box.filter(b=>b[0]<cam.x+hw&&b[2]>cam.x-hw&&b[1]<cam.y+hh&&b[3]>cam.y-hh);
  for(let n=0;n<M.occ.length;n++){const o=M.occ[n],r=o.r,x=r[4]/M.q+M.img[0],y=r[5]/M.q+M.img[1],X2=x+r[2]/M.q,Y2=y+r[3]/M.q;if(x>cam.x+hw||X2<cam.x-hw||y>cam.y+hh||Y2<cam.y-hh)continue;if(!bx.some(b=>x<b[2]&&X2>b[0]&&y<b[3]&&Y2>b[1]))continue;L.push([o.y+(o.k=='b'?4.2:0),()=>g.drawImage(BM.occ[n],x,y,r[2]/M.q,r[3]/M.q)]);}
- const pu=.32+.1*Math.sin(T*4);for(const[k,n]of range){const h=cells.get(k);const[tx,ty]=scr(wx(n.i,n.j),wy(n.i,n.j),h);if(Math.abs(tx-cam.x)>hw+40||Math.abs(ty-cam.y)>hh)continue;L.push([wy(n.i,n.j)+4.15,()=>tile(n.i,n.j,h,`rgba(60,140,255,${pu})`,'#bfe0ff')]);}
+ const pu=.2+.07*Math.sin(T*4);for(const[k,n]of range){const h=cells.get(k);const[tx,ty]=scr(wx(n.i,n.j),wy(n.i,n.j),h);if(Math.abs(tx-cam.x)>hw+40||Math.abs(ty-cam.y)>hh)continue;L.push([wy(n.i,n.j)+4.15,()=>tile(n.i,n.j,h,`rgba(60,140,255,${pu})`,'#bfe0ff')]);}
  const s=U[sel];if(!s.busy)L.push([s.y+4.15,()=>tile(s.i,s.j,s.h,'rgba(255,205,70,.38)','#ffe9a0')]);
  for(const u of Object.values(U)){if(u.foe)L.push([u.y+4.15,()=>tile(u.i,u.j,u.h,'rgba(230,50,40,.34)','#ff9a8a')]);L.push([u.ky-.1,()=>{unit(u);if(TY.get(key(u.i,u.j))=='W'&&u.h<-.5)water(u);}]);}
  for(const e of fx)L.push([e.y-.2,()=>{if(e.lf){const q=e.t/e.d,[x,y]=scr(e.x+e.v*q+Math.sin(q*9+e.a)*.4,e.y,e.h*(1-q*.9));g.save();g.translate(x,y);g.rotate(e.a+q*7);g.globalAlpha=Math.min(1,(1-q)*2.5);g.fillStyle=e.lf;g.fillRect(-2.4,-1.2,4.8,2.4);g.restore();return;}const q=e.t/e.d,[x,y]=scr(e.x+e.v*q,e.y,e.h+q*.5),r=3+e.r*.75*Math.sqrt(q);g.globalAlpha=1-q;g.drawImage(DUST,x-r,y-r,r*2,r*2);g.globalAlpha=1;}]);
@@ -164,9 +166,13 @@ function draw(){idle();g.setTransform(SC,0,0,SC,0,0);g.imageSmoothingQuality=SC>
  g.globalAlpha=.30;for(const u of Object.values(U))unit(u);g.globalAlpha=1;
  for(const u of Object.values(U)){const[x,y]=scr(u.x,u.y,u.h),w=40;g.fillStyle='#0b1020';g.fillRect(x-w/2-1,y+9,w+2,6);g.fillStyle=u.foe?'#ff6a4d':'#5fd0ff';g.fillRect(x-w/2,y+10,w*u.hp/u.max,4);
   if(!inB&&U[sel].k=='cal'&&!U[sel].busy&&u.foe&&WP[u.k]&&dist(U[sel],u)<=5){const t=y-118-Math.abs(Math.sin(T*4))*6;g.beginPath();g.moveTo(x-9,t-12);g.lineTo(x+9,t-12);g.lineTo(x,t);g.closePath();g.fillStyle='#ff4a36';g.fill();g.strokeStyle='#fff';g.lineWidth=1.8;g.stroke();}}}
-function clamp(){const a=W/2/cam.z,b=H/2/cam.z;const[x,y,w,hh]=M.img;cam.x=Math.max(x+a+4,Math.min(x+w-a-4,cam.x));cam.y=Math.max(M.top[1]+b+4,Math.min(y+hh-b-6,cam.y));}
+const mc=$('mm'),mg=mc.getContext('2d'),mi=new Image;mi.src='mini.jpg';let mt=0;
+function mini(){const[x0,y0,w,h]=M.img,k=280/w;if(mi.naturalWidth)mg.drawImage(mi,0,0,280,155);for(const u of Object.values(U)){const[x,y]=scr(u.x,u.y,u.h);mg.fillStyle='#0b1020';mg.beginPath();mg.arc((x-x0)*k,(y-y0)*k,u.id==sel?8:6,0,7);mg.fill();mg.fillStyle=u.id==sel?'#ffd34d':u.foe?'#ff5a40':'#5fd0ff';mg.beginPath();mg.arc((x-x0)*k,(y-y0)*k,u.id==sel?6:4.4,0,7);mg.fill();}
+ mg.strokeStyle='#fff';mg.lineWidth=2.4;mg.strokeRect((cam.x-W/2/cam.z-x0)*k,(cam.y-H/2/cam.z-y0)*k,W/cam.z*k,H/cam.z*k);}
+{let on=false;const f=e=>{const r=mc.getBoundingClientRect(),[x0,y0,w,h]=M.img;goal=[x0+(e.clientX-r.left)/r.width*w,y0+(e.clientY-r.top)/r.height*h];};mc.onpointerdown=e=>{if(inB||U[sel].busy)return;on=true;mc.setPointerCapture(e.pointerId);f(e);};mc.onpointermove=e=>on&&f(e);mc.onpointerup=mc.onpointercancel=()=>on=false;}
+function clamp(){const a=W/2/cam.z,b=H/2/cam.z;const[x,y,w,hh]=M.img;cam.x=Math.max(x+a+4,Math.min(x+w-a-4,cam.x));cam.y=Math.max(y+b+6,Math.min(y+hh-b-6,cam.y));}
 let last=0;function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;T+=dt;shT+=dt;for(const e of[...fx]){e.t+=dt;if(e.t>=e.d)fx.splice(fx.indexOf(e),1);}
- const u=U[sel];if(u.follow){const[x,y]=scr(u.x,u.y,u.h);goal=[x,y-42];}if(goal){const k=1-Math.exp(-dt*5);cam.x+=(goal[0]-cam.x)*k;cam.y+=(goal[1]-cam.y)*k;}cam.z+=(cam.tz-cam.z)*(1-Math.exp(-dt*8));clamp();if(!$('bt').classList.contains('on')&&!$('bh').classList.contains('on'))draw();requestAnimationFrame(loop);}
+ const u=U[sel];if(u.follow){const[x,y]=scr(u.x,u.y,u.h);goal=[x,y-42];}if(goal){const k=1-Math.exp(-dt*5);cam.x+=(goal[0]-cam.x)*k;cam.y+=(goal[1]-cam.y)*k;}cam.z+=(cam.tz-cam.z)*(1-Math.exp(-dt*8));clamp();if(!$('bt').classList.contains('on')&&!$('bh').classList.contains('on')){draw();if(mt++%4==0)mini();}requestAnimationFrame(loop);}
 // ---- さわる ----
 let pd=null;const pt=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H];};
 cv.onpointerdown=e=>{AC??=new(window.AudioContext||window.webkitAudioContext)();AC.resume();if(inB)return;cv.setPointerCapture(e.pointerId);const p=pt(e);pd={p,c:[cam.x,cam.y],m:false};};
@@ -187,6 +193,6 @@ let wait=false;document.querySelectorAll('[data-f]').forEach(b=>b.onclick=async(
 let wait0=0;$('dot').onclick=async e=>{if(wait)return;wait=true;const d=SC==2;if(Object.values(U).some(u=>u.busy)){wait=false;return;}await build(d);wait=false;SC=d?1:2;for(const k of GK)delete GP[k];pre();cv.width=W*SC;cv.height=H*SC;cv.className=d?'dot':'';e.target.setAttribute('aria-pressed',d);};
 $('ob').onclick=e=>{if(inB)return;oldB=!oldB;e.target.setAttribute('aria-pressed',oldB);if(tgt)aim(tgt);};vdraw();$('snd').onclick=e=>{snd=!snd;e.target.setAttribute('aria-pressed',snd);};
 window.__t={get inB(){return inB;},aim,calc,still(){goal=null;},near,U,cells,TY,scr,cam,wx,wy,get range(){return range;},pick,walk};
-const F={cal:'cal.webp',zekt:'zekt.webp',hound:'hound.webp',golm:'golm.webp',truck:'truck.webp',occ:'occ.webp',g:'ground.webp',cal_s:'cal_s.webp',zekt_s:'zekt_s.webp',foe_s:'foe_s.webp',hound_s:'hound_s.webp',golm_s:'golm_s.webp',truck_s:'truck_s.webp',occ_s:'occ_s.webp',g_s:'ground_s.webp',top:'top.webp',sky:'sky.jpg',...Object.fromEntries(GK.flatMap(k=>[[k+'_g',k+'_g.webp'],[k+'_gs',k+'_gs.webp']]))},pre=async()=>{for(const k of[U[sel]?.k,...GK])if(GK.includes(k))await gait(k).catch(()=>0);};let n=0;ok=()=>{const b=$('lb');if(b)b.style.width=Math.min(100,++n/11*100)+'%';};
-Promise.all([fetch('meta.json').then(r=>r.json()).then(j=>{M=j;for(const[i,k,h,t]of j.cells){cells.set(key(i,k),h);TY.set(key(i,k),t);}ok();}),pic('sky').then(i=>{IM.sky=i;})]).then(()=>build(true)).then(()=>{$('load').remove();for(const u of Object.values(U))u.h=cells.get(key(u.i,u.j));{const u=U.cal,[x,y]=scr(wx(7,3),wy(7,3),0);cam.x=x;cam.y=y-60;}calc();window.__ok=1;requestAnimationFrame(loop);gait('cal').catch(()=>0).then(()=>{$('bt').src=BSRC.bt;return got('ready');}).then(pre);}).catch(e=>{$('load').textContent='絵を読み込めませんでした。ページを開き直してください。';console.error(e);});
+const F={cal:'cal.webp',zekt:'zekt.webp',hound:'hound.webp',golm:'golm.webp',truck:'truck.webp',occ:'occ.webp',g:'ground.webp',cal_s:'cal_s.webp',zekt_s:'zekt_s.webp',foe_s:'foe_s.webp',hound_s:'hound_s.webp',golm_s:'golm_s.webp',truck_s:'truck_s.webp',occ_s:'occ_s.webp',g_s:'ground_s.webp',...Object.fromEntries(GK.flatMap(k=>[[k+'_g',k+'_g.webp'],[k+'_gs',k+'_gs.webp']]))},pre=async()=>{for(const k of[U[sel]?.k,...GK])if(GK.includes(k))await gait(k).catch(()=>0);};let n=0;ok=()=>{const b=$('lb');if(b)b.style.width=Math.min(100,++n/9*100)+'%';};
+Promise.all([fetch('meta.json').then(r=>r.json()).then(j=>{M=j;for(const[i,k,h,t]of j.cells){cells.set(key(i,k),h);TY.set(key(i,k),t);}ok();})]).then(()=>build(true)).then(()=>{$('load').remove();for(const u of Object.values(U))u.h=cells.get(key(u.i,u.j));{const u=U.cal,[x,y]=scr(u.x,u.y,u.h);cam.x=x;cam.y=y-90;}calc();window.__ok=1;requestAnimationFrame(loop);gait('cal').catch(()=>0).then(()=>{$('bt').src=BSRC.bt;return got('ready');}).then(pre);}).catch(e=>{$('load').textContent='絵を読み込めませんでした。ページを開き直してください。';console.error(e);});
 }</script></body></html>
