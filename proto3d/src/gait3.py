@@ -71,3 +71,33 @@ def run(name,I,m):
           'fR':foot(T,1),'fL':foot(T+1,-1),'hR':(h['hR'][0],h['hR'][1]-c['arm']*s,h['hR'][2]+.18*abs(s)-.24*d),'hL':(h['hL'][0],h['hL'][1]+c['arm']*.5*s,h['hL'][2]+.1-.20*d),
           'spin':math.pi*T*2/3,'ph':2*math.pi*T,'wind':(0,1.35+.2*spd(u)-.2*d,.25+.25*d)})
     return pose,dist
+_run0=run
+def run(name,I,m): return run_cal(I,m) if name=='cal' else _run0(name,I,m)
+def run_cal(I,m):
+    """騎士の突撃：1歩で1マスの大股。後ろ脚を伸ばし切って蹴り、ひざを高く振り出し、盾を前に構える。1まわり＝2歩＝2マス"""
+    ft=(1+(m.kl-1)*.8)*m.sc; ST=6.2; OFF=.42; Y0=1.05; hz=5.72
+    spd=lambda u:1-.30*(math.exp(-((u-.15)/.12)**2)+math.exp(-((u-1.15)/.12)**2))
+    acc=[0.]; [acc.append(acc[-1]+spd((i+.5)/400)) for i in range(400)]
+    def dist(T): k=math.floor(T); u=(T-k)*400; i=int(u); return k+(acc[i]+(acc[min(400,i+1)]-acc[i])*(u-i))/acc[-1]
+    z=curve([(0,-.20),(.15,-.62),(.28,-.35),(.44,.25),(.70,.80)]); nod=curve([(0,-.2),(.20,1.),(.42,.2),(.72,-.4)]); drop=curve([(.04,0.),(.25,1.),(.50,-.1),(.78,-.5)]); side=curve([(0,-.2),(.22,1.),(.60,.2)])
+    Y1=Y0-dist(OFF)*ST
+    KEY=[(OFF,Y1,.0,46),(.68,Y1-.75,1.15,78),(1.02,-1.15,2.35,80),(1.26,.55,2.25,42),(1.50,1.95,1.65,4),(1.76,2.25,.75,-14),(2.,Y0,0,-9)]
+    def key(T,j):
+        P=[(k[0],k[j]) for k in KEY]; n=len(P)
+        for i in range(n-1):
+            if T<=P[i+1][0]:
+                h=P[i+1][0]-P[i][0]; t=(T-P[i][0])/h; s=lambda q:0 if q in(0,n-1) else (P[q+1][1]-P[q-1][1])/(P[q+1][0]-P[q-1][0])
+                return P[i][1]*(2*t**3-3*t*t+1)+h*s(i)*(t**3-2*t*t+t)+P[i+1][1]*(3*t*t-2*t**3)+h*s(i+1)*(t**3-t*t)
+        return P[-1][1]
+    def foot(T,sd):
+        T%=2
+        if T<OFF:
+            p=46*max(0,(T-.20)/(OFF-.20))**1.4 if T>.20 else -9*(1-T/.07) if T<.07 else 0
+            return (sd*.40,(Y0-dist(T)*ST)/ft,max(0,p)*.0128,3,p)
+        return (sd*.42,key(T,1)/ft,max(0,key(T,2))+max(0,46*(1-(T-OFF)/.2))*.0128,3,key(T,3))
+    def pose(T):
+        T%=2; u=T%1; sg=1 if T<1 else -1; s=math.cos(math.pi*(T-.03)); n=nod(u); d=drop(u); sw=side(u)*sg
+        return dict(I,kn=.03,hip=(.12*sw,.05,hz+z(u)),hr=(17,-1.5*sw,11*s),tr=(14+4*n,2.5*sw,-15*s+5),hd=(-30-2*n+4*drop(u-.06),0,8*s-4),fR=foot(T,1),fL=foot(T+1,-1),
+          hR=(2.35,-.45-.55*s,.25-.16*d),eR=(.5,-1,.3),wR=(.50,-.72,-.72),uR=(.5,.2,.8),hL=(.30,2.55+.12*s,1.95-.14*d),eL=(1,.1,-.6),sn=(-.05,1,.36),
+          spin=0,ph=2*math.pi*T,wind=(0,1.7+.2*spd(u),.30+.25*d))
+    return pose,dist

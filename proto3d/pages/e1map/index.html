@@ -67,7 +67,7 @@ async function turn(u,d){while(u.d!=d){const f=(d-u.d+8)%8,s=f<=4?1:7;u.d=(u.d+s
 const GK=['cal','zekt','hound'],GP={},CALM=matchMedia('(prefers-reduced-motion:reduce)').matches;let shk=0,shT=9;
 const gait=k=>GP[k]??=(async()=>{const d=SC==1,B=BM[k],im=await pic(k+(d?'_gs':'_g')),at=d?M.mini.gait[k]:M[k].gt;let n=0;for(const a in at){B[a]=copy(im,at[a]);if(++n%8==0)await sleep(0);}})().catch(e=>{delete GP[k];throw e;});
 function stomp(u,v,t){step(v);for(let i=0;i<2;i++)dust(u);if(t=='F')leaves(u);if(u.id==sel){shk=1.7*v;shT=0;}}
-async function go(u,path){const L=path.length,md=L>1?'r':'w',per=md=='r'?4/3:1,cyc=md=='r'?667:1000,gd=M[u.k].gd[md],v=(u.k=='cal'?.9:u.k=='hound'?1.35:1.15)*(md=='r'?1:.85);if(u.d!=path[0].d)await turn(u,path[0].d);
+async function go(u,path){const L=path.length,md=L>1?'r':'w',[per,cyc]=md=='r'?(M[u.k].run||[4/3,667]):[1,1000],gd=M[u.k].gd[md],v=(u.k=='cal'?.9:u.k=='hound'?1.35:1.15)*(md=='r'?1:.85);if(u.d!=path[0].d)await turn(u,path[0].d);
  const P=[{i:u.i,j:u.j,x:u.x,y:u.y,h:u.h},...path.map(n=>({i:n.i,j:n.j,d:n.d,x:wx(n.i,n.j),y:wy(n.i,n.j),h:cells.get(key(n.i,n.j))}))],t0=performance.now();let foot=-1;
  await new Promise(r=>{const f=t=>{const k=Math.max(0,(t-t0)/cyc*12|0),D=((k/12|0)+gd[k%12])*per;if(D>=L)return r();const s=D|0,q=D-s,a=P[s],b=P[s+1],e=Math.min(1,Math.max(0,(q-.3)/.3));
   u.d=b.d;u.x=a.x+(b.x-a.x)*q;u.y=a.y+(b.y-a.y)*q;u.h=a.h+(b.h-a.h)*e*e*(3-2*e);u.ky=Math.min(a.y,b.y);u.fr=md+u.d+'_'+String(k%12).padStart(2,'0');
