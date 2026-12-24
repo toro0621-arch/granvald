@@ -67,11 +67,11 @@ async function turn(u,d){while(u.d!=d){const f=(d-u.d+8)%8,s=f<=4?1:7;u.d=(u.d+s
 const GK=['cal','zekt','hound'],GP={},CALM=matchMedia('(prefers-reduced-motion:reduce)').matches;let shk=0,shT=9;
 const gait=k=>GP[k]??=(async()=>{const d=SC==1,B=BM[k],im=await pic(k+(d?'_gs':'_g')),at=d?M.mini.gait[k]:M[k].gt;let n=0;for(const a in at){B[a]=copy(im,at[a]);if(++n%8==0)await sleep(0);}})().catch(e=>{delete GP[k];throw e;});
 function stomp(u,v,t){step(v);for(let i=0;i<2;i++)dust(u);if(t=='F')leaves(u);if(u.id==sel){shk=1.7*v;shT=0;}}
-async function go(u,path){const L=path.length,md=L>1?'r':'w',[per,cyc]=md=='r'?(M[u.k].run||[4/3,667]):[1,1000],gd=M[u.k].gd[md],v=(u.k=='cal'?.9:u.k=='hound'?1.35:1.15)*(md=='r'?1:.85);if(u.d!=path[0].d)await turn(u,path[0].d);
+async function go(u,path){const L=path.length,md=L>1?'r':'w',[per,cyc]=md=='r'?(M[u.k].run||[4/3,667]):[1,1000],gd=M[u.k].gd[md],nf=gd.length,v=(u.k=='cal'?.9:u.k=='hound'?1.35:1.15)*(md=='r'?1:.85);if(u.d!=path[0].d)await turn(u,path[0].d);
  const P=[{i:u.i,j:u.j,x:u.x,y:u.y,h:u.h},...path.map(n=>({i:n.i,j:n.j,d:n.d,x:wx(n.i,n.j),y:wy(n.i,n.j),h:cells.get(key(n.i,n.j))}))],t0=performance.now();let foot=-1;
- await new Promise(r=>{const f=t=>{const k=Math.max(0,(t-t0)/cyc*12|0),D=((k/12|0)+gd[k%12])*per;if(D>=L)return r();const s=D|0,q=D-s,a=P[s],b=P[s+1],e=Math.min(1,Math.max(0,(q-.3)/.3));
-  u.d=b.d;u.x=a.x+(b.x-a.x)*q;u.y=a.y+(b.y-a.y)*q;u.h=a.h+(b.h-a.h)*e*e*(3-2*e);u.ky=Math.min(a.y,b.y);u.fr=md+u.d+'_'+String(k%12).padStart(2,'0');
-  const st=k/6|0;if(st!=foot){foot=st;stomp(u,v,TY.get(key(b.i,b.j)));}requestAnimationFrame(f);};requestAnimationFrame(f);});
+ await new Promise(r=>{const f=t=>{const K=Math.max(0,(t-t0)/cyc*nf),k=K|0,at=i=>(i/nf|0)+gd[i%nf],D=(nf>12?at(k)+(at(k+1)-at(k))*(K-k):at(k))*per;if(D>=L)return r();const s=D|0,q=D-s,a=P[s],b=P[s+1],e=Math.min(1,Math.max(0,(q-.3)/.3));
+  u.d=b.d;u.x=a.x+(b.x-a.x)*q;u.y=a.y+(b.y-a.y)*q;u.h=a.h+(b.h-a.h)*e*e*(3-2*e);u.ky=Math.min(a.y,b.y);u.fr=md+u.d+'_'+String(k%nf).padStart(2,'0');
+  const st=k/(nf/2)|0;if(st!=foot){foot=st;stomp(u,v,TY.get(key(b.i,b.j)));}requestAnimationFrame(f);};requestAnimationFrame(f);});
  const z=P[L];u.i=z.i;u.j=z.j;u.x=z.x;u.y=z.y;u.h=z.h;u.ky=z.y;u.fr='i'+u.d+'_00';stomp(u,v);}
 async function walk(u,node){if(u.busy||inB)return;war(null);u.busy=true;const path=[];for(let n=node;n.p;n=n.p)path.unshift(n);range=new Map();say('移動中……');let fol=true;u.follow=true;
  if(GK.includes(u.k)){let g=1;await gait(u.k).catch(()=>g=0);if(g)await go(u,path);else{const n=path.at(-1);u.d=n.d;u.i=n.i;u.j=n.j;u.x=wx(n.i,n.j);u.y=u.ky=wy(n.i,n.j);u.h=cells.get(key(n.i,n.j));}u.busy=false;u.follow=false;calc();say(here(u)+'にいます。次に進むマスをタップするか、向きを変えられます。');return;}
@@ -98,7 +98,7 @@ function aim(o){if(U[sel].busy||inB)return;const me=U[sel];$('who').textContent=
  $('say').textContent=at+`ここから${D}マスです。`;war(o);$('wt').textContent='どの武器で攻撃しますか';$('wb').innerHTML='';
  for(const w of WP.cal){const b=document.createElement('button'),ok=D>=w.r[0]&&D<=w.r[1],c=calcHit(me,o,w);b.innerHTML=`${w.n}<small>${btReady===null?'読み込めませんでした':!btReady?'準備中……':ok?`命中${c.rate}％　威力${c.dmg}`:`射程 ${w.r[0]==w.r[1]?w.r[0]:w.r.join('〜')}　届きません`}</small>`;b.disabled=!ok||!btReady;b.onclick=()=>fight(me,o,w);$('wb').append(b);}
  const x=document.createElement('button');x.id='wx';x.textContent='やめる';x.onclick=()=>{war(null);say('青いマスをタップすると、そこまで歩きます。');};$('wb').append(x);}
-async function fight(a,d,w){if(inB||Object.values(U).some(u=>u.busy))return;inB=true;war(null);range=new Map();const roll=(x,y,q)=>{const c=calcHit(x,y,q),hit=Math.random()*100<c.rate;return{k:x.k=='cal'?'cal':'zekt',w:q.w,hit,dmg:Math.max(10,Math.round(c.dmg*(.9+Math.random()*.2)))};};
+async function fight(a,d,w){if(inB||Object.values(U).some(u=>u.busy))return;inB=true;war(null);scrollTo({top:0,behavior:'smooth'});range=new Map();const roll=(x,y,q)=>{const c=calcHit(x,y,q),hit=Math.random()*100<c.rate;return{k:x.k=='cal'?'cal':'zekt',w:q.w,hit,dmg:Math.max(10,Math.round(c.dmg*(.9+Math.random()*.2)))};};
  a.busy=d.busy=true;await turn(a,face4(a,d));await turn(d,face4(d,a));a.busy=d.busy=false;
  const D=dist(a,d),turns=[roll(a,d,w)],e0=a.hp;let dh=d.hp-(turns[0].hit?turns[0].dmg:0),ah=a.hp;
  if(dh>0){const c=WP[d.k].find(q=>D>=q.r[0]&&D<=q.r[1]);if(c){const t=roll(d,a,c);turns.push(t);if(t.hit)ah-=t.dmg;}}
@@ -166,7 +166,7 @@ document.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>pick(b.dataset.u)
 document.querySelectorAll('[data-d]').forEach(b=>b.onclick=async()=>{const u=U[sel];if(u.busy||inB)return;war(null);u.busy=true;await turn(u,+b.dataset.d);u.busy=false;calc();});
 document.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>{cam.tz=+b.dataset.z;document.querySelectorAll('[data-z]').forEach(c=>c.setAttribute('aria-pressed',c==b));const u=U[sel],[x,y]=scr(u.x,u.y,u.h);goal=[x,y-42];});
 $('nr').onclick=near;$('rs').onclick=()=>{if(!inB&&!Object.values(U).some(u=>u.busy))location.reload();};
-let wait=false;document.querySelectorAll('[data-f]').forEach(b=>b.onclick=async()=>{if(inB||Object.values(U).some(u=>u.busy))return;war(null);const o=sel,u=U[b.dataset.f];sel=u.id;u.mv=6;calc();const v=[...range.values()].filter(n=>n.n>=3),n=v[Math.random()*v.length|0];u.mv=0;if(!n){sel=o;calc();return;}
+let wait=false;document.querySelectorAll('[data-f]').forEach(b=>b.onclick=async()=>{if(inB||Object.values(U).some(u=>u.busy))return;war(null);scrollTo({top:0,behavior:'smooth'});const o=sel,u=U[b.dataset.f];sel=u.id;u.mv=6;calc();const v=[...range.values()].filter(n=>n.n>=3),n=v[Math.random()*v.length|0];u.mv=0;if(!n){sel=o;calc();return;}
  $('who').textContent=u.name;$('face').src=u.face;await walk(u,n);$('who').textContent=u.name;$('face').src=u.face;$('say').textContent=here(u)+'まで動きました。';await sleep(900);sel=o;calc();});
 let wait0=0;$('dot').onclick=async e=>{if(wait)return;wait=true;const d=SC==2;if(Object.values(U).some(u=>u.busy)){wait=false;return;}await build(d);wait=false;SC=d?1:2;for(const k of GK)delete GP[k];pre();cv.width=W*SC;cv.height=H*SC;cv.className=d?'dot':'';e.target.setAttribute('aria-pressed',d);};
 $('snd').onclick=e=>{snd=!snd;e.target.setAttribute('aria-pressed',snd);};

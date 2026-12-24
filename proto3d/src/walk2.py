@@ -6,7 +6,7 @@ from bpy_extras.object_utils import world_to_camera_view as w2c
 name=sys.argv[1]; res=int(sys.argv[2]); smp=int(sys.argv[3]); out=sys.argv[4]; pv=len(sys.argv)>5
 os.makedirs(out,exist_ok=True); reset(); MATS.clear(); cam=scene((res,res),17.5,22,smp,(0,0,4.6)); catcher()
 C.scene.cycles.max_bounces=2; C.scene.cycles.diffuse_bounces=1; C.scene.cycles.glossy_bounces=1
-import body; m=body.make(name)
+import body; m=__import__('cal_up').make() if name=='cal' else body.make(name)
 for o_ in D.objects:
     for q_ in o_.modifiers:
         if q_.type=='SOLIDIFY': q_.thickness*=1.35
@@ -56,7 +56,7 @@ for d in range(8):
     elif not pv: jobs.append((f'i{d}_00',idle(0),d))
 t0=time.time()
 for n,p,d in jobs:
-    if d not in ON or (WO and n[0]!='w'): continue
+    if d not in ON or (WO and n[0]!='w') or (os.environ.get('IONLY') and n[0]!='i'): continue
     if name=='truck':
         f=int(n[3:]) if n[0]=='w' else 0; mv=n[0]=='w'; pose_truck(m,45*d,roll=f/8*2*math.pi/3 if mv else 0,bob=(.05*math.sin(f*math.pi/2) if mv else -.03*f if n.endswith('01') else 0),pitch=(1.0*math.sin(f*math.pi/4) if mv else 0))
     else: m.pose(p,yaw=45*d)

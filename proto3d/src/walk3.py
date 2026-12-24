@@ -5,7 +5,7 @@ hd.GAIN=1.55; cal_hd.TW=1.7
 from bpy_extras.object_utils import world_to_camera_view as w2c
 name=sys.argv[1]; res=int(sys.argv[2]); smp=int(sys.argv[3]); out=sys.argv[4]; N=int(sys.argv[5]); DS=[int(x) for x in sys.argv[6].split(',')]; side='side' in sys.argv
 os.makedirs(out,exist_ok=True); reset(); MATS.clear(); cam=scene((res,res),17.5,4 if side else 22,smp,(0,0,4.6)); catcher()
-C.scene.cycles.max_bounces=2; C.scene.cycles.diffuse_bounces=1; C.scene.cycles.glossy_bounces=1; m=body.make(name)
+C.scene.cycles.max_bounces=2; C.scene.cycles.diffuse_bounces=1; C.scene.cycles.glossy_bounces=1; m=__import__('cal_up').make() if name=='cal' else body.make(name)
 for o_ in D.objects:
     for q_ in o_.modifiers:
         if q_.type=='SOLIDIFY': q_.thickness*=1.35
