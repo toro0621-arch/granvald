@@ -95,6 +95,28 @@ elif who=='hound':
     ev=dict(I,hip=T(0,-.6,4.5),hr=T(-8,8,10),tr=T(-4,8,14),fR=T(1.7,-1.9,.5,20,30),fL=T(-1.3,.9,.15,10,-10),hR=T(3.0,.2,.9),hL=T(2.9,.5,.8)); add('ev',ev,46,HS)
     for i,t in enumerate(YT):
         q=stag(t,I)[0]; q.update(hip=T(0,0,q['hip'][2]*.93),tr=T(q['tr'][0]*.7+8*(t>.8),q['tr'][1],q['tr'][2]),hR=T(q['hR'][0]+.45,q['hR'][1],q['hR'][2]),hL=T(q['hL'][0]+.35,q['hL'][1],q['hL'][2])); add(f'y{i:02d}',q,50,HS)
+elif who=='golm':
+    from mech import IDLE_G
+    I=dict(IDLE_G,kn=.14); GS=dict(d=26,z=2.6,h=15.5,shift=4.0); GG=dict(d=15,z=3.0,h=16.8,t=6.1,x=1.0); GF=dict(d=11.5,z=2.0,h=19.5,t=6.6,x=2.7,roll=5)
+    add('idle',I,46,GS); add('talkg',dict(I,hL=T(2.9,1.6,.5),tr=T(8,0,-12)),32,GS)
+    AI=dict(I,hip=T(0,-.1,4.55),hr=T(5,0,-4),tr=T(6,0,-6),hd=T(-8,0,8),fR=T(1.7,-1.6,0,42,0),fL=T(-1.7,1.6,0,8,0),hR=T(3.0,.2,-.2),hL=T(2.7,1.3,.5))
+    for i,(c,t_) in enumerate(((-8,0),(30,.4),(66,.8))): add(f'k{i}',dict(AI,cn=c,hip=T(0,-.1,4.95-.4*t_)),64+12*t_,GG)
+    add('aim',dict(AI,cn=80),78,GG); add('rec',dict(AI,cn=72,hip=T(0,-.5,4.4),hr=T(-2,0,-6),tr=T(-2,0,-10)),78,GG)
+    add('front',dict(AI,cn=78),18,dict(muz=(2.3,.10,-.50),lens=20,look=(-.02,.42,-.12)))
+    S0=dict(I,hip=T(.25,.3,4.75),hr=T(10,4,-8),tr=T(12,-4,-16),hd=T(-16,0,14),hR=T(2.7,-.2,1.9),eR=T(1,-.7,-.3),wR=T(.15,-.72,.75),uR=T(0,1,.4),hL=T(2.8,1.5,.6))
+    add('s0',dict(S0,fR=T(1.5,2.0,.0,16,-4),fL=T(-1.5,-1.7,.12,18,26)),42,dict(d=13,z=2.4,h=16.5,t=6.0,x=.6)); add('s1',dict(S0,hip=T(0,.3,5.1),hr=T(8,-2,2),tr=T(9,2,-6),fR=T(1.5,-.3,0,16,0),fL=T(-1.5,.4,1.1,18,8)),42,dict(d=13,z=2.4,h=16.5,t=6.0,x=.6)); add('s2',dict(S0,hr=T(10,-4,8),tr=T(12,4,2),fR=T(1.5,-1.7,.12,16,26),fL=T(-1.5,2.0,0,18,-4)),42,dict(d=13,z=2.4,h=16.5,t=6.0,x=.6))
+    LG=dict(fR=T(1.6,1.9,0,8,0),fL=T(-1.6,-1.7,.10,30,20),kn=.14,two=-.35)
+    def X(hz,h,t,hd,hand,sh,ed): return dict(I,**{**LG,'hip':T(0,.3,hz),'hr':T(*h),'tr':T(*t),'hd':T(*hd),'hR':T(*hand),'eR':T(1,-.4,.1),'wR':T(*sh),'uR':T(*ed),'eL':T(1,-.4,.1)})
+    ch=[X(5.0,(-4,0,-6),(-10,2,-18),(6,0,22),(.95,.4,4.7),(.22,-.42,1),(0,.6,1)),X(5.0,(0,0,-2),(-4,0,-6),(-2,0,8),(.55,1.5,4.7),(.03,-.35,1),(0,1,.3)),X(4.7,(8,0,2),(8,0,0),(-10,0,0),(.55,3.0,3.6),(0,.45,.95),(0,1,-.4)),
+        X(4.3,(14,0,4),(18,0,6),(-20,0,-8),(.50,3.4,2.0),(0,.95,.30),(0,.3,-1)),X(4.05,(18,0,6),(26,0,10),(-28,0,-14),(.45,3.2,.7),(0,1,-.12),(0,-.1,-1)),X(3.95,(20,0,6),(30,0,10),(-32,0,-14),(.45,3.0,.2),(0,.97,-.25),(0,-.2,-1))]
+    chop=lambda t:(lambda i:mix(ch[i],ch[i+1],t-i))(min(4,int(t)))
+    for i,t in enumerate((0,.8,1.5,2.2,3.0,4.0,5.0)): add(f'f{i}',chop(t),56,GF)
+    w0=X(4.6,(6,0,2),(14,0,4),(-14,0,-4),(.7,2.4,.9),(.35,.45,-.8),(0,1,.4)); w1=X(5.1,(-4,0,-8),(-6,2,-14),(-6,0,16),(1.25,.3,4.6),(.30,-.16,1),(0,.4,1))
+    for i,t in enumerate((0,.24,.42,.50)): add(f'w{i}',mix(w0,w1,t),14,dict(d=9.5,z=2.0,h=17.5,t=9.0,x=-.2,roll=7))
+    ev=dict(I,hip=T(0,-.6,4.6),hr=T(-8,8,8),tr=T(-4,6,12),hd=T(4,0,-14),fR=T(1.8,-1.8,.5,24,28),fL=T(-1.5,.9,.15,14,-10)); add('ev',ev,46,GS)
+    for i,t in enumerate(YT):
+        q=stag(t,I)[0]; q.update(hip=T(0,0,q['hip'][2]*.93),tr=T(q['tr'][0]*.75+6,q['tr'][1],q['tr'][2]),hR=T(q['hR'][0]+.5,q['hR'][1],q['hR'][2]-.3),hL=T(q['hL'][0]+.5,q['hL'][1],q['hL'][2]-.2),wR=T(.35,.6+.2*q['wR'][2],min(.6,q['wR'][2]*.9-.3))); add(f'y{i:02d}',q,50,GS)
+    add('win',dict(S0,hip=T(0,0,5.0),hr=T(0,0,-6),tr=T(4,0,-10),hd=T(-4,0,10),fR=T(1.7,-.6,0,24,0),fL=T(-1.6,.8,0,14,0),hL=T(2.9,.5,-.1)),10,dict(d=9,z=3.4,h=11.5,t=7.6,x=0,roll=-3))
 else:
     ax=dict(IZ,wp='axe'); GZ=dict(d=15,z=3.6,h=15.4,t=6.0,x=2.5)
     add('idle',dict(IZ,hR=T(2.0,1.35,.55),wR=T(-.15,1,-.25),uR=T(0,.3,1)),52); low=dict(IZ,hR=T(2.0,1.55,.35),eR=T(.8,-1,0),wR=T(-.05,1,-.42),uR=T(0,.4,1)); add('talkg',low,30)
@@ -128,8 +150,9 @@ if MG:
     def stg(t): q=stag(t,IC)[0]; a=max(0,q['hR'][2]-.1)/2.1; return dict(q,**hm,hR=T(.62,.42,.40+.35*a),wR=T(.10,1,-.30+.75*a))
     for i,t in enumerate(YT): add(f'my{i:02d}',stg(t),-52,SIDE,1.1)
     add('mev',dict(mt,hip=T(0,-.6,4.9),hr=T(-10,10,10),tr=T(-8,8,8),hd=T(4,0,-12),fR=T(1.7,-1.9,.5,20,30),fL=T(-1.3,.9,.15,10,-10)),-46,SIDE,1.1)
-reset(); MATS.clear(); cam=scene((Wd,Wd*5//4),20,0,smp); m=cal_mg.make() if MG else cal_up.make() if who=='cal' else body.make('hound') if who=='hound' else zekt_up.make(); hd.lights(); C.scene.cycles.max_bounces=5; catcher(); cam.data.type='PERSP'
+reset(); MATS.clear(); cam=scene((Wd,Wd*5//4),20,0,smp); m=cal_mg.make() if MG else cal_up.make() if who=='cal' else __import__('golm_up').make() if who=='golm' else body.make('hound') if who=='hound' else zekt_up.make(); hd.lights(); C.scene.cycles.max_bounces=5; catcher(); cam.data.type='PERSP'
 def gtip(o,drill=0):
+    if who=='golm': return m.gun
     if who=='hound': k='faR' if drill else 'faL'; q=[V((0,0,-4.75)),V((0,0,-1.8))] if drill else [V((0,-.10,-3.25)),V((0,-.10,-1.6))]; return o[k]@q[0],o[k]@q[1]
     W_=m.b['rifle'].matrix_world; return W_@V(m.tip['rifle']),W_@V(m.base['rifle'])
 def setup(f):
@@ -143,8 +166,9 @@ def put(p,yaw,sc):
     if who=='cal': plume(m,M.Rotation(math.radians(yaw),3,'Z')@V(p['wind']),p['ph']); S_=M.Diagonal((1+(sc-1)*.7,1+(sc-1)*.7,sc,1)); e=m.b['sword']; e.matrix_world=e.matrix_world@S_; m.b['rifle'].matrix_world=m.b['rifle'].matrix_world@M.Diagonal((sc,sc,sc,1))
     C.view_layer.update(); w=p['wp']; pr=lambda v:[round((q:=w2c(C.scene,cam,v)).x,4),round(1-q.y,4)]
     if who=='hound': a,b=gtip(o,p.get('spin',0)>0 or (CUR[0][0] in 'wdf' and CUR[0]!='front')); return dict(head=pr(o['tor']@V((.56,-1.05,3.74))),tip=pr(a),base=pr(b),chest=pr(o['tor']@V((0,-1.3,1.7))),noz=[pr(o['tor']@V(n)) for n in m.noz])
+    if who=='golm' and CUR[0] in('aim','rec','front','k2'): return dict(head=pr(o['head']@V((0,-.85,.22))),tip=pr(m.gun[0]),base=pr(m.gun[1]),chest=pr(o['tor']@V((0,-1.2,1.6))),noz=[])
     h=(m.b[w].matrix_world if w in m.b else o['hnR']); pr=lambda v:[round((q:=w2c(C.scene,cam,v)).x,4),round(1-q.y,4)]
-    return dict(head=pr(o['head']@V((0,-.75,.58))),tip=pr(h@V(m.tip[w])),base=pr(h@V(m.base[w])),chest=pr(o['tor']@V((0,-.9,1.5))),noz=[pr(o['tor']@V(n)) for n in m.noz])
+    return dict(head=pr(o['head']@(V((0,-.85,.22)) if who=='golm' else V((0,-.75,.58)))),tip=pr(h@V(m.tip[w])),base=pr(h@V(m.base[w])),chest=pr(o['tor']@V((0,-.9,1.5))),noz=[pr(o['tor']@V(n)) for n in m.noz])
 MT={}
 CUR=['']
 for n,f in FIG.items(): CUR[0]=n; setup(f); MT[n]=put(f['p'],f['yaw'],f['sc'])

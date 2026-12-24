@@ -32,7 +32,7 @@ button[aria-pressed=true]{background:var(--gd);color:#1b1505;border-color:var(--
 <div id="ctl">
 <div id="war" hidden><h2 id="wt"></h2><div class="r" id="wb"></div></div>
 <section id="vw"><h2>戦闘を自由に見る（技をタップするとすぐ始まります）</h2>
-<div class="vr"><span>相手</span><div class="r"><button data-e="zekt" aria-pressed="true">ゼクト</button><button data-e="hound" aria-pressed="false">ハウンド</button></div></div>
+<div class="vr"><span>相手</span><div class="r"><button data-e="zekt" aria-pressed="true">ゼクト</button><button data-e="hound" aria-pressed="false">ハウンド</button><button data-e="golm" aria-pressed="false">ゴルム改</button></div></div>
 <div class="vr"><span>結果</span><div class="r"><button data-o="hit" aria-pressed="true">当たり</button><button data-o="miss" aria-pressed="false">外れ</button><button data-o="kill" aria-pressed="false">撃破</button></div></div>
 <div class="vr"><span>速さ</span><div class="r"><button data-s="1" aria-pressed="true">ふつう</button><button data-s=".5" aria-pressed="false">スロー</button></div></div>
 <h2>カラドリウスの技</h2><div class="d" id="va"></div><h2 id="vh"></h2><div class="d" id="vb"></div></section>
@@ -89,15 +89,15 @@ async function walk(u,node){if(u.busy||inB)return;war(null);u.busy=true;const pa
 const here=u=>TERN[TY.get(key(u.i,u.j))][0];
 // ---- 戦闘：計算式は今のゲームと同じ（気力は100で固定。クリティカル・防御・回避の選択はまだなし）----
 const TE={P:[0,0],F:[.10,10],M:[.20,15],W:[0,-10],C:[.15,5]};
-const PI={cal:{ar:1100,mob:100,me:160,sh:160,hit:155,ev:125},zekt:{ar:800,mob:80,me:110,sh:105,hit:110,ev:100},hound:{ar:600,mob:70,me:110,sh:105,hit:110,ev:100}};
-const WP={cal:[{n:'ショートブレード',w:'melee',p:1400,r:[1,1]},{n:'マシンガン',w:'mg',p:1300,r:[1,3]},{n:'ライフル',w:'shot',p:1700,r:[2,5]},{n:'二段斬り',w:'cross',p:2800,r:[1,1]}],zekt:[{n:'バトルアックス',w:'melee',p:1300,r:[1,1]},{n:'ライフル',w:'shot',p:1400,r:[1,3]}],hound:[{n:'ドリルアーム',w:'melee',p:1100,r:[1,1]},{n:'溶接機銃',w:'shot',p:1000,r:[1,2]}]};
+const PI={cal:{ar:1100,mob:100,me:160,sh:160,hit:155,ev:125},zekt:{ar:800,mob:80,me:110,sh:105,hit:110,ev:100},hound:{ar:600,mob:70,me:110,sh:105,hit:110,ev:100},golm:{ar:1300,mob:60,me:150,sh:125,hit:135,ev:105}};
+const WP={cal:[{n:'ショートブレード',w:'melee',p:1400,r:[1,1]},{n:'マシンガン',w:'mg',p:1300,r:[1,3]},{n:'ライフル',w:'shot',p:1700,r:[2,5]},{n:'二段斬り',w:'cross',p:2800,r:[1,1]}],zekt:[{n:'バトルアックス',w:'melee',p:1300,r:[1,1]},{n:'ライフル',w:'shot',p:1400,r:[1,3]}],hound:[{n:'ドリルアーム',w:'melee',p:1100,r:[1,1]},{n:'溶接機銃',w:'shot',p:1000,r:[1,2]}],golm:[{n:'ヘビーハンマー',w:'melee',p:2100,r:[1,1]},{n:'拡散砲',w:'shot',p:1500,r:[2,4]}]};
 const dist=(a,b)=>Math.abs(a.i-b.i)+Math.abs(a.j-b.j);
 function calcHit(a,d,w){const A=PI[a.k],D=PI[d.k],t=TE[TY.get(key(d.i,d.j))];return{rate:Math.round(Math.max(5,Math.min(100,80+(A.hit-D.ev)*.5-(D.mob-70)*.4-t[1]))),dmg:Math.max(10,Math.round((w.p*((/melee|cross/.test(w.w)?A.me:A.sh)+100)/200-D.ar*.5)*(1-t[0])))};}
 let inB=false,tgt=null,onMsg={};
 const got=t=>new Promise(r=>onMsg[t]=r);
 // 戦闘画面は2つ：bt＝新しい横からの画面、bh＝前の画面（見比べ用）。bh は使うときに初めて読む
 const RD={bt:false,bh:false},BSRC={bt:'battle2/index.html',bh:'battle/index.html'};let oldB=false;
-const bfr=o=>{const k=oldB?'bh':'bt';if(!$(k).getAttribute('src'))$(k).src=BSRC[k];return k;};
+const bfr=o=>{const k=oldB&&o.k!='golm'?'bh':'bt';if(!$(k).getAttribute('src'))$(k).src=BSRC[k];return k;};
 addEventListener('message',e=>{const k=['bt','bh'].find(k=>e.source==$(k).contentWindow);if(!k)return;const t=e.data?.t;if(t=='ready'||t=='fail'){RD[k]=t=='ready'||null;vdraw();if(tgt)aim(tgt);if(k=='bh')return;}onMsg[t]?.();delete onMsg[t];});
 function war(o){tgt=o;$('war').hidden=!o;if(!o)$('wb').innerHTML='';}
 const face4=(a,b)=>{const x=b.i-a.i,y=b.j-a.j;return Math.abs(x)>=Math.abs(y)?(x>0?3:7):(y>0?5:1);};
@@ -108,8 +108,8 @@ function aim(o){if(U[sel].busy||inB)return;const me=U[sel];$('who').textContent=
  const btReady=RD[bfr(o)];for(const w of WP.cal){const b=document.createElement('button'),ok=D>=w.r[0]&&D<=w.r[1],c=calcHit(me,o,w);b.innerHTML=`${w.n}<small>${btReady===null?'読み込めませんでした':!btReady?'準備中……':ok?`命中${c.rate}％　威力${c.dmg}`:`射程 ${w.r[0]==w.r[1]?w.r[0]:w.r.join('〜')}　届きません`}</small>`;b.disabled=!ok||!btReady;b.onclick=()=>fight(me,o,w);$('wb').append(b);}
  const x=document.createElement('button');x.id='wx';x.textContent='やめる';x.onclick=()=>{war(null);say('青いマスをタップすると、そこまで歩きます。');};$('wb').append(x);}
 // ---- 戦闘を自由に見る：マップの位置やHPに関係なく、選んだ技だけを流す ----
-const VW={e:'zekt',o:'hit',s:'1'},FN2={zekt:'盗賊のゼクト',hound:'ハウンド'},MH={zekt:2200,hound:1500};
-function vdraw(){const st=RD.bt;$('vh').textContent=(VW.e=='zekt'?'ゼクト':'ハウンド')+'の技';for(const[id,k]of[['va','cal'],['vb',VW.e]])$(id).replaceChildren(...WP[k].map(w=>{const b=document.createElement('button');b.textContent=w.n;b.disabled=!st;b.onclick=()=>view(k,w);return b;}));if(!st)$('vh').textContent+=st===null?'（読み込めませんでした。開き直してください）':'（絵を準備中……）';}
+const VW={e:'zekt',o:'hit',s:'1'},FN2={zekt:'盗賊のゼクト',hound:'ハウンド',golm:'ゴルム改'},MH={zekt:2200,hound:1500,golm:5000};
+function vdraw(){const st=RD.bt;$('vh').textContent=({zekt:'ゼクト',hound:'ハウンド',golm:'ゴルム改'})[VW.e]+'の技';for(const[id,k]of[['va','cal'],['vb',VW.e]])$(id).replaceChildren(...WP[k].map(w=>{const b=document.createElement('button');b.textContent=w.n;b.disabled=!st;b.onclick=()=>view(k,w);return b;}));if(!st)$('vh').textContent+=st===null?'（読み込めませんでした。開き直してください）':'（絵を準備中……）';}
 document.querySelectorAll('#vw .vr button').forEach(b=>b.onclick=()=>{const[k,v]=Object.entries(b.dataset)[0];VW[k]=v;b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x==b));vdraw();});
 async function view(k,w){if(inB||Object.values(U).some(u=>u.busy))return;inB=true;war(null);const y0=scrollY,bt=$('bt'),me=k=='cal',hit=VW.o!='miss',D=me?VW.e:'cal',hp=D=='cal'?4000:MH[VW.e],c=calcHit({k,i:0,j:0},{k:D,i:0,j:0},w),dmg=VW.o=='kill'?Math.max(hp,c.dmg):Math.min(c.dmg,Math.round(hp*.8));scrollTo({top:0,behavior:'smooth'});
  const o=got('open'),f=got('done');$('wipe').classList.add('on');await sleep(230);bt.contentWindow.postMessage({t:'battle',cal:{hp:4000,max:4000},zekt:{hp:MH[VW.e],max:MH[VW.e]},turns:[{k:me?'cal':'zekt',w:w.w,hit,dmg:hit?dmg:0}],snd,solo:1,rate:+VW.s,foe:{m:VW.e,name:FN2[VW.e]}},'*');await Promise.race([o,sleep(9000)]);bt.classList.add('on');await sleep(40);$('wipe').classList.remove('on');
