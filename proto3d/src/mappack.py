@@ -4,6 +4,7 @@ from PIL import Image,ImageFilter
 Image.MAX_IMAGE_PIXELS=None
 LW,LH,CX,CY=4800,2650,-4.4,75.4; PX=640/17.5/2; SN=math.sin(math.radians(22)); CS=math.cos(math.radians(22)); W,H=5760,3180; Q=W/LW
 HAZE={'day':(176,197,216),'evening':(214,170,140),'night':(38,52,96)}
+FL_=lambda n:f'f6/{1 if n==9 else n}'
 PX_=lambda n:'m9' if n==9 else f'n{n}'      # なだらか版の絵（fmap5.py・e4.py）
 A=lambda k,n,x,y,d,mv:[k,n,x,y,d,mv]
 INFO={
@@ -16,7 +17,7 @@ INFO={
 8:dict(t='night',ro=dict(cal=(10,10),bru=(8,12),otto=(15,12),mat=(12,9),d=1,foe=[]),n=dict(B='穀物倉庫',D='穀物倉庫',C='倉庫街',W='運河',R='運河',X='城壁',G='城門'))}
 INFO[9]=dict(t='day',ro=None,n={})      # 第1話のなだらか版（e4.py）
 # 天幕・見張り台などが立っているマスは通れない（絵を描き直さずに、ここで決める）
-OVR={2:{'D':[(8,1),(9,1),(8,3),(15,1),(15,3),(10,0),(11,0),(13,0),(15,5)]},4:{'D':[(9,23),(9,24),(14,24),(14,21)]}}
+OVR={2:{'D':[(9,1),(9,2),(9,3),(14,1),(15,1),(15,3),(11,1),(13,1),(15,5),(10,4)]},4:{'D':[(9,23),(9,24),(13,23),(14,24),(14,21)]}}
 INFO[2]['n']['D']='天幕'; INFO[4]['n']['D']='倉庫・天幕'
 def pack(ims,MW,out,q):
     x=y=h=0; pos=[]
@@ -30,7 +31,16 @@ for n in map(int,sys.argv[1:]):
     I=INFO[n]; o=f'e2page/maps/{n}'; os.makedirs(o,exist_ok=True); G=np.zeros((H,W,4),'uint8')
     for ty in range(2):
         for tx in range(3):
-            a=np.asarray(Image.open(f'{PX_(n)}_full_{tx}{ty}.png').convert('RGBA')); X,Y=tx*W//3,ty*H//2; w,h=W//3,H//2; ox=a.shape[1]-w if tx==2 else X-max(0,X-24); oy=a.shape[0]-h if ty else 0; G[Y:Y+h,X:X+w]=a[oy:oy+h,ox:ox+w]
+            a=np.asarray(Image.open(f'{FL_(n)}_full_{tx}{ty}.png').convert('RGBA')); X,Y=tx*W//3,ty*H//2; w,h=W//3,H//2; ox=a.shape[1]-w if tx==2 else X-max(0,X-24); oy=a.shape[0]-h if ty else 0; G[Y:Y+h,X:X+w]=a[oy:oy+h,ox:ox+w]
+    fp=f'f6/fl{1 if n==9 else n}.png'
+    if os.path.exists(fp):      # 花の所だけ、すぐ横の草の模様で埋める
+        import cv2
+        m=np.asarray(Image.open(fp).convert('RGB'))[...,0]; m=cv2.dilate((m>6).astype('u1'),np.ones((5,5),'u1')); left=m.astype(bool); hard=left.copy(); src=G[...,:3].copy(); fill=src.copy()
+        for dx,dy in((9,3),(-9,-3),(14,-5),(-14,5),(20,8),(-20,-8),(30,-6),(-30,6),(44,10),(-44,-10),(64,4),(-64,-4)):
+            sh=np.roll(src,(dy,dx),(0,1)); ok=left&~np.roll(hard,(dy,dx),(0,1)); d=np.abs(sh[ok].astype('i2')-0); g_=(sh[...,1].astype('i2')-sh[...,2])>25; ok&=g_; fill[ok]=sh[ok]; left&=~ok
+        w=cv2.GaussianBlur(m.astype('f4'),(0,0),.8)[...,None]; ys=np.where(m.any(1))[0]; y0_,y1_=ys[0],ys[-1]+1
+        for a0 in range(max(0,y0_-4),min(H,y1_+4),200): b0=min(a0+200,H); G[a0:b0,:,:3]=np.rint(src[a0:b0]*(1-w[a0:b0])+fill[a0:b0]*w[a0:b0]).astype('uint8')
+        print('花を消した',int(hard.sum()),'残り',int(left.sum())); del src,fill,m,w,left,hard
     BT=json.load(open(f'bt{n}.json')) if os.path.exists(f'bt{n}.json') else []; SP=[]      # 舟：下の水を描いたもので置きかえ、舟は別の絵にする
     for k,b in enumerate(BT):
         c=np.asarray(Image.open(f'bt{n}_{k}_c.png').convert('RGB')).astype('f4'); s=np.asarray(Image.open(f'bt{n}_{k}_s.png').convert('RGBA')); x0,y0=b['r'][:2]; h,w=c.shape[:2]; m=Image.new('L',(w,h),0); m.paste(255,(10,10,w-10,h-10)); m=np.asarray(m.filter(ImageFilter.GaussianBlur(4))).astype('f4')[...,None]/255; g_=G[y0:y0+h,x0:x0+w,:3]; G[y0:y0+h,x0:x0+w,:3]=np.rint(g_*(1-m)+c*m).astype('uint8'); SP.append(s.copy())
@@ -61,4 +71,4 @@ for n in map(int,sys.argv[1:]):
             f_=np.array(HAZE[I['t']],'f4'); hz=f[b['r'][1]:b['r'][1]+s.shape[0],None,None]; s[...,:3]=(s[...,:3]*(1-hz)+f_*hz).astype('uint8'); im=Image.fromarray(s); q=im.getbbox(); assert q; q=(max(0,q[0]-2),max(0,q[1]-2),min(im.width,q[2]+2),min(im.height,q[3]+2)); cr.append((im.crop(q),b['r'][0]+q[0],b['r'][1]+q[1],b))
         ps=pack([c[0] for c in cr],1200,o+'/boats.webp',90); bt=[dict(r=p+[x,y],y=b['y'],c=[round(v,1) for v in b['c']],s=round(1.3+k*2.17,2)) for k,(p,(im,x,y,b)) in enumerate(zip(ps,cr))]
     ty={(c[0],27-c[1]):c[3] for c in J['cells']}; R=I['ro']; bad=[] if not R else [(k,R[k],ty[R[k]]) for k in('cal','bru','otto','mat') if ty[R[k]] in 'XDHR']+[(f,ty[f[1:]]) for f in R['foe'] if ty[f[1:]] in 'XDHR']; print('置けない',bad)
-    json.dump(dict(occ=[dict(r=p+[x0,y0],y=y,k=k[0]) for p,(im,x0,y0,k,y) in zip(P,it)],occs=PS,cells=J['cells'],smoke=J['smoke'],q=Q,img=[round(X0,2),round(Y0,2),LW,LH],ro=R,n=I['n'],t=I['t'],hm=J.get('hm'),fl=J.get('fl',''),**({'bt':bt} if bt else {})),open(o+'/map.json','w'),separators=(',',':'),ensure_ascii=False); print(n,'部品',len(it))
+    json.dump(dict(occ=[dict(r=p+[x0,y0],y=y,k=k[0]) for p,(im,x0,y0,k,y) in zip(P,it)],occs=PS,cells=J['cells'],smoke=J['smoke'],chim=J.get('chim',[]),q=Q,img=[round(X0,2),round(Y0,2),LW,LH],ro=R,n=I['n'],t=I['t'],hm=J.get('hm'),fl=J.get('fl',''),**({'bt':bt} if bt else {})),open(o+'/map.json','w'),separators=(',',':'),ensure_ascii=False); print(n,'部品',len(it))
