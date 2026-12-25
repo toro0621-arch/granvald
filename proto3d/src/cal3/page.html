@@ -54,7 +54,7 @@ const VIEWS={ '斜め':[[.60,.10,1],[.12,3.02,0],15.5],'正面':[[0,.02,1],[0,3.
 let go=null,named='斜め';
 const TOP=()=>{const r=$('#ref');return !r.hidden&&innerWidth<=700?r.offsetTop+r.offsetHeight+6:innerHeight<480?8:62},UIH=()=>$('#ui').offsetHeight,fit=k=>k*Math.max(innerHeight/(innerHeight-UIH()-TOP()),.60/cam.aspect);
 function view(n,now){const[d,t,k]=VIEWS[n],T1=new T.Vector3(...t),P=new T.Vector3(...d).normalize().multiplyScalar(fit(k)).add(T1);named=n;for(const b of $('#views').children)b.setAttribute('aria-pressed',b.textContent===n);
- if(now||matchMedia('(prefers-reduced-motion:reduce)').matches){cam.position.copy(P);oc.target.copy(T1);oc.update();return}
+ if(now||matchMedia('(prefers-reduced-motion:reduce)').matches){go=null;cam.position.copy(P);oc.target.copy(T1);oc.update();return}
  go={t:0,a:new T.Spherical().setFromVector3(cam.position.clone().sub(oc.target)),b:new T.Spherical().setFromVector3(P.clone().sub(T1)),c:oc.target.clone(),d:T1};let e=go.b.theta-go.a.theta;e=((e+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;go.b.theta=go.a.theta+e}
 $('#views').innerHTML=Object.keys(VIEWS).map(n=>`<button aria-pressed="false">${n}</button>`).join('');
 $('#views').onclick=e=>{if(e.target.tagName==='BUTTON'){spin(false);view(e.target.textContent)}};
