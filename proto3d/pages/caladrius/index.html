@@ -28,7 +28,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
 <div id="ref" hidden><img width="1344" height="756" src="ref.jpg" alt="元の設定画（正面・横・背面・斜め）"></div>
 <div id="ui">
  <div class="row" id="views"></div>
- <div class="row" id="mo"><button id="stand" aria-pressed="true">立つ</button><button id="run" aria-pressed="false">走る</button><button id="slow" aria-pressed="false" hidden>スロー</button><button id="spin" aria-pressed="true">自動で回す</button><button id="cel" aria-pressed="false">アニメ塗り</button><button id="cmp" aria-pressed="false">設定画</button><button data-part="shield" aria-pressed="true">盾</button><button data-part="rifle" aria-pressed="true">銃</button><button data-part="mg" aria-pressed="true">背中の銃</button><button data-part="sword" aria-pressed="true">剣</button></div>
+ <div class="row" id="mo"><button data-mode="stand" aria-pressed="true">立つ</button><button data-mode="run" aria-pressed="false">走る</button><button id="slow" aria-pressed="false" hidden>スロー</button><button data-mode="rifle" aria-pressed="false">ライフル</button><button data-mode="mg" aria-pressed="false">マシンガン</button><button data-mode="sword" aria-pressed="false">剣</button><button id="spin" aria-pressed="true">自動で回す</button><button id="cel" aria-pressed="false">アニメ塗り</button><button id="cmp" aria-pressed="false">設定画</button><button data-part="shield" aria-pressed="true">盾</button></div>
 </div>
 <div id="load"><div id="msg">読み込み中</div><div id="bar"><i></i></div></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
@@ -49,10 +49,11 @@ S.environment=env();
 const key=new T.DirectionalLight('#fff6ea',4.3);key.position.set(-5,13,8);key.castShadow=true;key.shadow.mapSize.set(2048,2048);Object.assign(key.shadow.camera,{left:-4,right:4,top:5,bottom:-4,near:1,far:26});key.shadow.bias=-.0004;key.shadow.normalBias=.012;key.shadow.radius=1.6;key.target.position.set(0,2.6,0);S.add(key,key.target);
 const rim=new T.DirectionalLight('#dbe7ff',.9);rim.position.set(6,6,-8);S.add(rim);
 const fl=new T.Mesh(new T.CircleGeometry(40,64),new T.MeshLambertMaterial({color:'#b4bcc3',emissive:'#5f666d',emissiveIntensity:0}));fl.rotation.x=-Math.PI/2;fl.receiveShadow=true;S.add(fl);
-const VIEWS={ '斜め':[[.60,.10,1],[.12,3.02,0],15.5],'マップ風':[[-.9,.62,1.1],[0,2.6,.2],19],'正面':[[0,.02,1],[0,3.02,0],15.5],'横':[[-1,.02,0],[0,3.02,0],15.5],'背面':[[0,.02,-1],[0,3.02,0],15.5],'顔':[[.55,.02,1],[.1,5.38,.1],3.9],'上半身':[[.45,.12,1],[.1,4.5,.1],8],'右手':[[-.75,.05,1],[-1.2,3.1,.2],5],'盾':[[.89,.05,.5],[1.4,3.2,.4],8.5],'背中':[[-.35,.2,-1],[0,4.4,-.2],7.5],'腰':[[-.35,.12,1],[0,3.5,.3],4.6],'ひじ':[[-.45,.05,1],[-.95,4.0,0],2.6],'ひざ':[[-.14,.05,1],[-.66,2.0,.4],3],'剣':[[.75,.08,-1],[.75,3.4,-.5],4],'足もと':[[-.6,.25,1],[0,1.1,0],8]};
+const VIEWS={ '斜め':[[.60,.10,1],[.12,3.02,0],15.5],'マップ風':[[-.9,.62,1.1],[0,2.6,.2],19],'正面':[[0,.02,1],[0,3.02,0],15.5],'横':[[-1,.02,0],[0,3.02,0],15.5],'背面':[[0,.02,-1],[0,3.02,0],15.5],'顔':[[.55,.02,1],[.1,5.38,.1],3.9],'上半身':[[.45,.12,1],[.1,4.5,.1],8],'右手':[[-.75,.05,1],[-1.2,3.1,.2],5],'盾':[[.89,.05,.5],[1.4,3.2,.4],8.5],'背中':[[-.35,.2,-1],[0,4.4,-.2],7.5],'腰':[[-.35,.12,1],[0,3.5,.3],4.6],'ひじ':[[-.45,.05,1],[-.95,4.0,0],2.6],'ひざ':[[-.14,.05,1],[-.66,2.0,.4],3],'盾の裏':[[-1,.05,.66],[1.12,3.75,.7],5.6],'腰の後ろ':[[-.3,.12,-1],[0,3.6,-.6],5],'足首':[[-.75,.15,1],[-.95,.7,.2],2.6],'足もと':[[-.6,.25,1],[0,1.1,0],8]};
+const POSED=()=>['rifle','mg','sword'].includes(document.querySelector('[data-mode][aria-pressed=true]')?.dataset.mode);
 let go=null,named='斜め';
 const TOP=()=>{const r=$('#ref');return !r.hidden&&innerWidth<=700?r.offsetTop+r.offsetHeight+6:innerHeight<480?8:62},UIH=()=>$('#ui').offsetHeight,fit=k=>k*Math.max(innerHeight/(innerHeight-UIH()-TOP()),.60/cam.aspect);
-function view(n,now){const[d,t,k]=VIEWS[n],T1=new T.Vector3(...t),P=new T.Vector3(...d).normalize().multiplyScalar(fit(k)).add(T1);named=n;for(const b of $('#views').children)b.setAttribute('aria-pressed',b.textContent===n);
+function view(n,now){const[d,t,k]=VIEWS[n],T1=new T.Vector3(...t),P=new T.Vector3(...d).normalize().multiplyScalar(fit(k)*(k>14&&POSED()?1.3:1)).add(T1);named=n;for(const b of $('#views').children)b.setAttribute('aria-pressed',b.textContent===n);
  if(now||matchMedia('(prefers-reduced-motion:reduce)').matches){go=null;cam.position.copy(P);oc.target.copy(T1);oc.update();return}
  go={t:0,a:new T.Spherical().setFromVector3(cam.position.clone().sub(oc.target)),b:new T.Spherical().setFromVector3(P.clone().sub(T1)),c:oc.target.clone(),d:T1};let e=go.b.theta-go.a.theta;e=((e+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;go.b.theta=go.a.theta+e}
 $('#views').innerHTML=Object.keys(VIEWS).map(n=>`<button aria-pressed="false">${n}</button>`).join('');
@@ -63,7 +64,7 @@ oc.addEventListener('start',()=>{go=null;named=null;for(const b of $('#views').c
 function size(){const w=innerWidth,h=innerHeight;R.setSize(w,h);cam.aspect=w/h;cam.setViewOffset(w,h,0,(UIH()-TOP())/2,w,h);cam.updateProjectionMatrix()}
 addEventListener('resize',()=>{size();if(named&&!go)view(named,1)});size();view('斜め',1);
 const spinOK=!matchMedia('(prefers-reduced-motion:reduce)').matches;spin(spinOK);
-let got=0;const TOTAL=9448018;
+let got=0;const TOTAL=9431852;
 async function get(u){const r=await fetch(u);if(!r.ok)throw Error(u+' '+r.status);const rd=r.body.getReader(),a=[];for(;;){const{done,value}=await rd.read();if(done)break;a.push(value);got+=value.length;$('#bar i').style.width=Math.min(100,got/TOTAL*100)+'%'}return new Blob(a)}
 // アニメ塗り：明るい面・中間・影をはっきり分ける。金属の部分だけ、するどい光を1つのせる
 const GR=(()=>{const n=256,d=new Uint8Array(n*4),st=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};for(let i=0;i<n;i++){const x=i/(n-1)*2-1,v=.52*st(.02,.09,x)+.48*st(.60,.67,x);d.set([v*255,v*255,v*255,255],i*4)}const t=new T.DataTexture(d,n,1);t.minFilter=t.magFilter=T.LinearFilter;t.needsUpdate=true;return t})();
@@ -91,19 +92,28 @@ const ink=inkM(0),inkH=inkM(1);
 function plain(o){const g=o.geometry;o.updateMatrix();for(const k of['position','normal']){const a=g.attributes[k],f=new Float32Array(a.count*3);for(let i=0;i<a.count;i++){f[i*3]=a.getX(i);f[i*3+1]=a.getY(i);f[i*3+2]=a.getZ(i)}g.setAttribute(k,new T.BufferAttribute(f,3))}g.applyMatrix4(o.matrix);o.position.set(0,0,0);o.quaternion.identity();o.scale.set(1,1,1);g.computeBoundingSphere()}
 function smooth(g,h,k){const p=g.attributes.position,n=g.attributes.normal,c=g.attributes.color,N=p.count,M=new Map(),id=new Uint32Array(N),A=[];for(let i=0;i<N;i++){const k=Math.round(p.getX(i)*5e3)+'_'+Math.round(p.getY(i)*5e3)+'_'+Math.round(p.getZ(i)*5e3);let q=M.get(k);if(q===undefined){q=A.length/3;M.set(k,q);A.push(0,0,0)}id[i]=q;A[q*3]+=n.getX(i);A[q*3+1]+=n.getY(i);A[q*3+2]+=n.getZ(i)}
  const s=new Float32Array(N*3),t=new Float32Array(N);for(let i=0;i<N;i++){const q=id[i]*3,l=Math.hypot(A[q],A[q+1],A[q+2])||1;s[i*3]=A[q]/l;s[i*3+1]=A[q+1]/l;s[i*3+2]=A[q+2]/l;t[i]=h?.18:(c?c.getX(i):.6)*k}g.setAttribute('sn',new T.BufferAttribute(s,3));g.setAttribute('th',new T.BufferAttribute(t,1))}
-// 走り
-let RUN=null,on=0,w=0,ph=0,slow=1,trav=0;
-async function setupRun(m){const d=JSON.parse(await(await get('run.json')).text());RUN={d,hip:m.getObjectByName('hip'),b:Object.keys(d.q).map(n=>[m.getObjectByName(n),d.q[n]])};RUN.h0=RUN.hip.position.clone()}
-const qa=new T.Quaternion(),qb=new T.Quaternion(),q0=new T.Quaternion(),va=new T.Vector3(),vb=new T.Vector3();
-function runStep(dt){if(!RUN)return;const d=RUN.d;w=Math.min(1,Math.max(0,w+(on?dt/.30:-dt/.35)));const e=w*w*(3-2*w);
- const di=x=>{const f=(x%1)*d.n,i=Math.floor(f);return Math.floor(x)*2+d.dist[i]+(d.dist[i+1]-d.dist[i])*(f-i)},a=di(ph);if(w>0)ph+=dt*slow/d.time;trav+=(di(ph)-a)*d.step*e;gt.offset.y=(trav/7)%1;grid.material.opacity=e*.55;grid.visible=e>0;
- const f=(ph%1)*d.n,i=Math.floor(f)%d.n,j=(i+1)%d.n,t=f-Math.floor(f);for(const[o,q]of RUN.b){qa.fromArray(q,i*4);qb.fromArray(q,j*4);if(qa.dot(qb)<0)qb.set(-qb.x,-qb.y,-qb.z,-qb.w);o.quaternion.copy(q0).slerp(qa.slerp(qb,t),e)}
- va.fromArray(d.hip,i*3).lerp(vb.fromArray(d.hip,j*3),t);RUN.hip.position.lerpVectors(RUN.h0,va,e);wind.uW.value=.18+e*.95;wind.uT.value+=dt*(on?slow:1)*(.25+.75*e)}
+// 走りとポーズ。切りかえるときは、今の姿勢から次の姿勢へなめらかにつなぐ
+let RUN=null,now='stand',k=1,w=0,ph=0,slow=1,trav=0,held=null;
+const HOLD={stand:null,run:'rifle',rifle:'rifle',mg:'mg',sword:'sword'};
+async function setupRun(m){const d=JSON.parse(await(await get('run.json')).text()),b=Object.keys(d.q).map(n=>({n,o:m.getObjectByName(n),q:d.q[n],from:new T.Quaternion()}));
+ RUN={d,b,hip:m.getObjectByName('hip'),hand:m.getObjectByName('hand_R'),arms:{}};RUN.h0=RUN.hip.position.clone();RUN.hf=RUN.h0.clone();
+ for(const n of['rifle','mg','sword']){const o=m.getObjectByName(n);RUN.arms[n]={o,home:o.parent,p:o.position.clone(),q:o.quaternion.clone()}}}
+// 武器を持ちかえる：手に持つ物は手の子に、ほかはしまう場所の子にする
+function take(n){held=n;for(const k in RUN.arms){const a=RUN.arms[k];if(k===n){const s=RUN.d.slot[k];RUN.hand.add(a.o);a.o.position.fromArray(s,0);a.o.quaternion.fromArray(s,3)}else{a.home.add(a.o);a.o.position.copy(a.p);a.o.quaternion.copy(a.q)}}}
+const qa=new T.Quaternion(),qb=new T.Quaternion(),va=new T.Vector3(),vb=new T.Vector3();
+function runStep(dt){if(!RUN)return;const d=RUN.d,on=now==='run';k=Math.min(1,k+dt/.45);w=Math.min(1,Math.max(0,w+(on?dt/.35:-dt/.35)));const e=k*k*(3-2*k),g=w*w*(3-2*w);
+ if(k>.45&&held!==HOLD[now])take(HOLD[now]);
+ const di=x=>{const f=(x%1)*d.n,i=Math.floor(f);return Math.floor(x)*2+d.dist[i]+(d.dist[i+1]-d.dist[i])*(f-i)},a=di(ph);if(w>0)ph+=dt*slow/d.time;trav+=(di(ph)-a)*d.step*g;gt.offset.y=(trav/7)%1;grid.material.opacity=g*.55;grid.visible=g>0;
+ const f=(ph%1)*d.n,i=Math.floor(f)%d.n,j=(i+1)%d.n,t=f-Math.floor(f),P=d.pose[now];
+ for(const b of RUN.b){if(on){qa.fromArray(b.q,i*4);qb.fromArray(b.q,j*4);qa.slerp(qb,t)}else if(P)qa.fromArray(P.q[b.n]);else qa.identity();b.o.quaternion.copy(b.from).slerp(qa,e)}
+ if(on)va.fromArray(d.hip,i*3).lerp(vb.fromArray(d.hip,j*3),t);else if(P)va.fromArray(P.hip);else va.copy(RUN.h0);
+ RUN.hip.position.lerpVectors(RUN.hf,va,e);wind.uW.value=.18+g*.95;wind.uT.value+=dt*(on?slow:1)*(.25+.75*g)}
 // 走るときだけ出る、マス目の地面
 const gc=document.createElement('canvas');gc.width=gc.height=512;{const x=gc.getContext('2d');x.strokeStyle='#5d6874';x.lineWidth=5;x.strokeRect(0,0,256,256);x.strokeRect(256,0,256,256);x.strokeRect(0,256,256,256);x.strokeRect(256,256,256,256)}
 const gt=new T.CanvasTexture(gc);gt.wrapS=gt.wrapT=T.RepeatWrapping;gt.repeat.set(8,8);gt.anisotropy=8;const grid=new T.Mesh(new T.PlaneGeometry(56,56),new T.MeshBasicMaterial({map:gt,transparent:true,opacity:0,depthWrite:false}));grid.rotation.x=-Math.PI/2;grid.position.y=.006;grid.visible=false;S.add(grid);
-function mode(v){on=v;$('#run').setAttribute('aria-pressed',!!v);$('#stand').setAttribute('aria-pressed',!v);$('#slow').hidden=!v}
-$('#run').onclick=()=>mode(1);$('#stand').onclick=()=>mode(0);$('#slow').onclick=e=>{slow=slow===1?.3:1;e.currentTarget.setAttribute('aria-pressed',slow<1)};
+function mode(n){if(RUN)for(const b of RUN.b)b.from.copy(b.o.quaternion);if(RUN)RUN.hf.copy(RUN.hip.position);now=n;k=0;for(const b of document.querySelectorAll('[data-mode]'))b.setAttribute('aria-pressed',b.dataset.mode===n);$('#slow').hidden=n!=='run';if(named)view(named)}
+for(const b of document.querySelectorAll('[data-mode]'))b.onclick=()=>mode(b.dataset.mode);
+$('#slow').onclick=e=>{slow=slow===1?.3:1;e.currentTarget.setAttribute('aria-pressed',slow<1)};
 $('#cel').onclick=()=>look(LOOK?0:1);
 async function tex(u,c){const b=await get(u),i=await createImageBitmap(b,{colorSpaceConversion:'none',imageOrientation:'none'}),t=new T.Texture(i);t.flipY=false;t.colorSpace=c?T.SRGBColorSpace:T.NoColorSpace;t.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy());t.wrapS=t.wrapT=T.RepeatWrapping;t.needsUpdate=true;return t}
 try{
@@ -117,6 +127,6 @@ try{
 }catch(e){console.error(e);$('#msg').textContent='読み込めなかったよ。ページを開き直してみてね。'}
 const ck=new T.Clock();
 function frame(fx){const dt=typeof fx==='number'&&fx<1?fx:Math.min(.05,ck.getDelta());if(go){go.t=Math.min(1,go.t+dt/.8);const e=1-(1-go.t)**3,a=go.a,b=go.b,s=new T.Spherical(a.radius+(b.radius-a.radius)*e,a.phi+(b.phi-a.phi)*e,a.theta+(b.theta-a.theta)*e);oc.target.lerpVectors(go.c,go.d,e);cam.position.setFromSpherical(s).add(oc.target);if(go.t>=1)go=null}runStep(dt);oc.update(dt);KD.value.copy(key.position).sub(key.target.position).transformDirection(cam.matrixWorldInverse);R.render(S,cam)}
-window.__v={view,spin,frame,R,mode,set:(a,b)=>{ph=a;w=b},links:()=>{const o={};for(const n of['shin_R','foot_R','shin_L','foot_L','hand_R','shield']){const q=S.getObjectByName(n),v=new T.Vector3(.3,.2,.3);q.updateWorldMatrix(true,false);o[n]=v.applyMatrix4(q.matrixWorld).toArray()}return o}};
+window.__v={view,spin,frame,R,mode,set:(a,b)=>{ph=a;w=b;k=1},held:()=>[held,...['rifle','mg','sword'].map(n=>S.getObjectByName(n).parent.name)],links:()=>{const o={};for(const n of['shin_R','foot_R','shin_L','foot_L','hand_R','shield']){const q=S.getObjectByName(n),v=new T.Vector3(.3,.2,.3);q.updateWorldMatrix(true,false);o[n]=v.applyMatrix4(q.matrixWorld).toArray()}return o}};
 if(!location.hash.includes('still'))R.setAnimationLoop(frame);
 </script></body></html>

@@ -1,5 +1,5 @@
 """走りを画面で1まわり連続で撮って、部位の位置が飛んでいないか調べる"""
-s=open('pv.py').read();i=s.index("    for v in vs:");s=s[:i]+"""    r=g.evaluate('''()=>{__v.spin(false);__v.view('斜め',1);__v.mode(1);const o=[],N=240;const L=__v.links();for(let i=0;i<=N;i++){__v.set(i/N*2,1);__v.frame(.00001);o.push(__v.links())}return o}''')
+s=open('pv.py').read();i=s.index("    for v in vs:");s=s[:i]+"""    r=g.evaluate('''()=>{__v.spin(false);__v.view('斜め',1);__v.mode('run');const o=[],N=240;const L=__v.links();for(let i=0;i<=N;i++){__v.set(i/N*2,1);__v.frame(.00001);o.push(__v.links())}return o}''')
     m={}
     for a,b_ in zip(r,r[1:]):
         for k in a:

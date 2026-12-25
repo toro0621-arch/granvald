@@ -10,10 +10,14 @@ def test(W,pos):
         if n not in T:R,p=X[n];T[n]=BVHTree.FromPolygons([R@v+p for v in G[n][0]],G[n][1])
         return T[n]
     return {pr:len(tr(pr[0]).overlap(tr(pr[1]))) for pr in dict.fromkeys(PAIR)}
-I0={n:M.Identity(3) for n in PIV};base=test(I0,{'hip':J['hip']});H={}
-N=12
-for i in range(N):
-    for k,v in test(*pose(2*i/N)).items():
+EX=[(a,b) for a in('rifle','mg','sword') for b in('hand_L','fore_L','fore_R','hand_R','shoulder_L','shoulder_R','shield','rifle','mg')if a!=b]+[('shield','body'),('shield','arm_L'),('shield','shoulder_L')]
+PAIR+=[p for p in EX if p not in PAIR and p[::-1] not in PAIR]
+base=test(*hold(*rest(),None));H={}
+for i in range(12):
+    for k,v in test(*pose(2*i/12)).items():
         if v>base[k]*1.5+8:H.setdefault(k,{})[i]=v
+for n in POSE:
+    for k,v in test(*stance(POSE[n])).items():
+        if v>base[k]*1.5+8:H.setdefault(k,{})[n]=v
 print('BASE',{'-'.join(k):v for k,v in base.items() if v})
 for k,v in H.items():print('HIT',k,v)

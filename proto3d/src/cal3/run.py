@@ -58,10 +58,54 @@ def pose(T):
         f=max(0,lift[q]*1.32+8);W['fskirt_'+q]=hip@Rx(-min(118,f));b=max(0,-lift[q]-4);W['rskirt_'+q]=hip@Rx(min(45,b*.9));W['sskirt_'+q]=hip@Ry(g*(8+5*max(0,-d)+min(19,f*.20)))@Rx(-min(14,f*.18))
     W['cskirt']=hip@Rx(-(4+.6*max(0,max(lift.values()))))
     # 右腕：銃を低く構えて、足と逆に振る
-    x=-s;W['shoulder_R']=bd@R3((-8*x-3,-4,0));ua=bd@Ry(13)@Rx(-1-15*x+3*d);W['arm_R']=ua;W['fore_R']=bd@Ry(7)@Rz(-6)@Rx(-50-18*x+5*d);W['hand_R']=W['fore_R'];W['rifle']=W['hand_R']
+    x=-s;W['shoulder_R']=bd@R3((-8*x-3,-4,0));ua=bd@Ry(13)@Rx(-1-15*x+3*d);W['arm_R']=ua;W['fore_R']=bd@Ry(7)@Rz(-6)@Rx(-50-18*x+5*d);W['hand_R']=W['fore_R']
     # 左腕：盾を前に。上半身の揺れは少しだけ受ける
     yb=Rz(math.degrees(bd.to_euler('XYZ').z)*.35);W['shoulder_L']=bd@R3((-22,6,0));W['arm_L']=yb@Rz(-6)@Ry(-26)@Rx(-64+4*d+2.5*s);W['fore_L']=yb@Rz(-50)@M.Rotation(r(-3-3*d),3,V((.45,.89,0)))@Rx(-3+3*d);W['hand_L']=W['fore_L'];W['shield']=W['fore_L']
-    W['mg']=bd;W['sword']=hip@Ry(5)@Rx(4+3*d);return W,pos
+    return hold(W,pos,'rifle')
+def FR(f,u):   # 武器の向き（横・前・上）
+    f=V(f).normalized();u=V(u);u=(u-f*u.dot(f)).normalized();return M((f.cross(u),f,u)).transposed()
+_g,_f,_dn=HOLD
+def HANDF(k):
+    """手に持ったとき（立ち姿の手に対する）武器の (原点, 向き)"""
+    if k=='sword':ax=(-_dn+_f*.25).normalized();n=V((0,0,1)).cross(ax).normalized();return _g-ax*.27,FR(ax,ax.cross(n))
+    return _g-_f*.77-_dn*.27,FR(_f,-_dn)
+def STF(k):
+    o,f,u=STOW[k];return V(o),FR(f,u)
+def hold(W,pos,k):
+    """武器をしまう所と手に割りふる。k＝手に持つ武器（None＝手ぶら）"""
+    for w in('rifle','mg','sword'):
+        W[w]=W[PIV[w][1]]
+        if w==k:
+            o,F=HANDF(w);W[w]=W['hand_R']@F@STF(w)[1].inverted();pos[w]=o-J['hand_R']
+    return W,pos
+def stance(P):
+    """止まったポーズ。手・足の位置から関節を計算する"""
+    W={};pos={};hip=R3(P['hr']);HP=V(P['hip']);W['hip']=hip;pos['hip']=HP;bd=hip@R3(P['tr']);W['body']=bd;W['head']=bd@R3(P['hd']);BP=HP+hip@(J['body']-J['hip']);lift={};XA=V((1,0,0))
+    for q,g in(('R',1),('L',-1)):
+        x,y,yaw=P['f'+q];Fo=Rz(-g*yaw+g*15);lo=min((Fo@v).z for v in FV[q]);t=V((x,y,-lo));A=HP+hip@(J['thigh_'+q]-J['hip']);lat=((hip@XA)*.35+(Rz(-g*yaw)@XA)*.65).normalized();k,t2=ikl(A,t,L1,L2,lat,.985)
+        if (t-t2).length>.02:print('足がとどかない',q,round((t-t2).length,3))
+        W['thigh_'+q]=fl(A,k,lat)@fl(J['thigh_'+q],J['shin_'+q],XA).inverted();W['shin_'+q]=fl(k,t2,lat)@fl(J['shin_'+q],J['foot_'+q],XA).inverted();W['foot_'+q]=Fo
+        dl=hip.inverted()@(k-A);lift[q]=math.degrees(math.atan2(-dl.y,-dl.z));out_=math.degrees(math.atan2(-g*dl.x,-dl.z));f=max(0,lift[q]*1.16+4);W['fskirt_'+q]=hip@Rx(-min(105,f));W['rskirt_'+q]=hip@Rx(min(40,max(0,-lift[q])*.9));W['sskirt_'+q]=hip@Ry(g*max(0,min(38,out_-10)))@Rx(-min(14,f*.18))
+    W['cskirt']=hip@Rx(-(2+.45*max(0,max(lift.values()))))
+    # 右腕：武器の向きと、にぎる点から
+    k=P['hold'];o,F=HANDF(k);H=FR(P['wd'],P['wu'])@F.inverted();W['hand_R']=H;G=BP+bd@(V(P['gp'])-J['body']);h=G-H@(_g-J['hand_R']);A=BP+bd@(J['arm_R']-J['body']);l1=(J['arm_R']-J['fore_R']).length;l2=(J['fore_R']-J['hand_R']).length;pole=bd@V(P['er']).normalized();e,h2=ik(A,h,l1,l2,pole)
+    if (h-h2).length>.03:print('手がとどかない',round((h-h2).length,2))
+    W['arm_R']=fr(A,e,pole)@fr(J['arm_R'],J['fore_R'],BY).inverted();W['fore_R']=fr(e,h2,pole)@fr(J['fore_R'],J['hand_R'],BY).inverted()
+    a=math.degrees((W['fore_R'].inverted()@H).to_quaternion().angle);print('手首の曲がり',k,round(min(a,360-a)))
+    W['shoulder_R']=bd@M.Identity(3).to_quaternion().slerp((bd.inverted()@W['arm_R']).to_quaternion(),P.get('sr',.30)).to_matrix()
+    # 左腕：盾の向きから
+    sn=V(P['sn']).normalized();up=V(P['su']);up=(up-sn*up.dot(sn)).normalized();S0=M((V(SN).cross(V((0,0,1))),V((0,0,1)),V(SN))).transposed();W['fore_L']=M((sn.cross(up),up,sn)).transposed()@S0.inverted();W['hand_L']=W['fore_L'];W['shield']=W['fore_L']
+    A=BP+bd@(J['arm_L']-J['body']);dv=(bd@V(P['al'])).normalized();pl=(bd@V(P.get('el',(.3,1,0)))).normalized();W['arm_L']=fr(A,A+dv,pl)@fr(J['arm_L'],J['fore_L'],BY).inverted()
+    W['shoulder_L']=bd@M.Identity(3).to_quaternion().slerp((bd.inverted()@W['arm_L']).to_quaternion(),P.get('sl',.30)).to_matrix()
+    return hold(W,pos,k)
+# hip=腰の位置 hr=(前へ倒す,右へ倒す,左へひねる) f=(左右,前後,つま先の開き) gp=にぎる点（胴の立ち姿の座標） wd=銃口・刃の向き wu=上の向き sn=盾の表の向き al=左の上腕の向き
+POSE={
+ 'rifle':dict(hold='rifle',hip=(0,-.02,3.06),hr=(4,0,-24),tr=(3,0,-8),hd=(-5,0,30),fR=(-1.05,.62,42),fL=(.80,-.72,8),gp=(-.86,-1.16,4.42),wd=(.03,-1,-.02),wu=(-.24,0,1),er=(-.25,-.1,-1),sn=(.42,-1,.05),su=(.05,-.05,1),al=(.62,-.62,-.55)),
+ 'mg':dict(hold='mg',hip=(0,.04,2.78),hr=(9,0,-16),tr=(9,0,-8),hd=(-14,0,22),fR=(-1.22,.62,36),fL=(1.02,-.78,12),gp=(-1.05,-1.15,4.08),wd=(.06,-1,-.22),wu=(-1,0,.8),er=(.1,.6,-1),sn=(.62,-1,.05),su=(.10,-.08,1),al=(.75,-.52,-.55)),
+ 'sword':dict(hold='sword',hip=(0,.02,2.86),hr=(7,0,20),tr=(5,0,14),hd=(-8,0,-26),fR=(-.86,-.80,12),fL=(1.12,.58,38),gp=(-1.30,-.62,3.95),wd=(.18,-.72,.80),wu=(.1,.8,.6),er=(-.6,.9,-.5),sn=(.75,-1,.05),su=(.0,-.10,1),al=(.60,-.60,-.60)),
+}
+def rest():
+    W={n:M.Identity(3) for n in PIV};return W,{'hip':J['hip'].copy()}
 def world(W,pos):
     """各部位の (回転, 位置)"""
     out={}
@@ -70,7 +114,9 @@ def world(W,pos):
         p=PIV[n][1]
         if p is None:out[n]=(W[n],pos['hip'])
         else:
-            a,b=go(p);out[n]=(W[n],b+a@(J[n]-J[p]))
+            
+            if n in pos and n!='hip':a,b=go('hand_R');out[n]=(W[n],b+a@pos[n])
+            else:a,b=go(p);out[n]=(W[n],b+a@(J[n]-J[p]))
         return out[n]
     for n in PIV:go(n)
     return out
@@ -80,6 +126,13 @@ if __name__=='__main__':
         W,pos=pose(2*i/N);h=pos['hip'];O['hip']+=[round(h.x,4),round(h.z,4),round(-h.y,4)]
         for n,(p,a) in PIV.items():
             q=((W[a].inverted() if a else M.Identity(3))@W[n]).to_quaternion();O['q'][n]+=[round(q.x,4),round(q.z,4),round(-q.y,4),round(q.w,4)]
+    Q=lambda m:(lambda q:[round(q.x,4),round(q.z,4),round(-q.y,4),round(q.w,4)])(m.to_quaternion())
+    LOC=lambda W:{n:Q((W[a].inverted() if a else M.Identity(3))@W[n]) for n,(p,a) in PIV.items() if n not in('rifle','mg','sword')}
+    O['hold']='rifle';O['slot']={};O['pose']={}
+    for k in('rifle','mg','sword'):
+        o,F=HANDF(k);p=o-J['hand_R'];O['slot'][k]=[round(p.x,4),round(p.z,4),round(-p.y,4)]+Q(F@STF(k)[1].inverted());del O['q'][k]
+    for k,P in POSE.items():
+        W,p=stance(P);h=p['hip'];O['pose'][k]=dict(hip=[round(h.x,4),round(h.z,4),round(-h.y,4)],q=LOC(W))
     for n,q in O['q'].items():   # 符号をそろえる
         for i in range(4,len(q),4):
             if sum(q[i+k]*q[i-4+k] for k in range(4))<0:

@@ -1,5 +1,6 @@
 """カラドリウス（設定資料の四面図どおり）"""
 from lib import *
+from rig import STOW,SN,SW,SC
 F=(0,1,0);BK=(0,-1,0);RS=(1,0,0)   # 正面から・背面から・機体の右から見る向き
 def head():
     BONE[0]='head';c=V((0,-.10,5.33))
@@ -187,11 +188,26 @@ def leg():
     box((-.62,.06,2.36),(.15,.10,.26),'inner');box((-.62,.09,2.0),(.18,.12,.22),'inner')
     BONE[0]='shin_R'
     kg=hull([(-.77,-.56,2.44),(-.55,-.56,2.45),(-.80,-.655,2.03),(-.585,-.655,2.03),(-.88,-.32,2.10),(-.455,-.32,2.10),(-.81,-.50,1.64),(-.665,-.50,1.64),(-.77,-.42,2.40),(-.55,-.42,2.40),(-.84,-.2,1.95),(-.49,-.2,1.95),(-.80,-.36,1.68),(-.66,-.36,1.68)],'navy',bev=.018)
-    hem=lambda x,y:(.22*max(0,1-(abs(x+.95)/.26)**1.6) if y<-.3 else -.05)
-    sn=loft([octo(-.87,-.47,-.40,.12,1.88,.30),octo(-.90,-.51,-.42,.16,1.60,.30),octo(-1.0,-.575,-.36,.24,1.20,.26),octo(-1.10,-.64,-.38,.29,.88,.25),octo(-1.215,-.69,-.47,.32,.56,.24,dz=lambda x,y:.21 if y<-.4 else(.0 if y<0 else -.02))],'navy',bev=.016)
-    h=octo(-1.215,-.69,-.47,.32,.58,.24,dz=lambda x,y:.21 if y<-.4 else(.0 if y<0 else -.02));a=[h[7],h[0],h[1],h[2]];a=[h[7].lerp(h[6],.25)]+a+[h[2].lerp(h[3],.25)];Q=[];[Q.extend([p,(p+q)/2]) for p,q in zip(a,a[1:])];Q.append(a[-1]);sweep(Q,[V((p.x+.952,(p.y+.07)*.9,.0)) for p in Q],.060,.022,'gold',inset=.02)
+    YM=-.10;zh=lambda y:.80-.30*(y+.47)/.37 if y<YM else .50
+    def oc(x0,x1,y0,y1,z,ch,hem=0):
+        p=octo(x0,x1,y0,y1,z,ch);p=[p[0],p[1],p[2],V((x1,YM,z)),p[3],p[4],p[5],p[6],V((x0,YM,z)),p[7]]
+        return [V((q.x,q.y,zh(q.y)+hem)) for q in p] if hem is not 0 else p
+    r3=oc(-1.10,-.64,-.38,.29,.90,.25);r4=oc(-1.215,-.69,-.47,.32,.56,.24,hem=0.0);cn=V((-.952,-.08,0));r5=[V((cn.x+(q.x-cn.x)*.86,cn.y+(q.y-cn.y)*.86,q.z+.012)) for q in r4];r6=[V((cn.x+(q.x-cn.x)*.58,cn.y+(q.y-cn.y)*.58,.78)) for q in r4]
+    sn=loft([oc(-.87,-.47,-.40,.12,1.88,.30),oc(-.90,-.51,-.42,.16,1.60,.30),oc(-1.0,-.575,-.36,.24,1.20,.26),r3,r4,r5,r6],'navy',bev=.014)
+    ix=[8,9,0,1,2,3];Q=[];NR=[]
+    for k,i_ in enumerate(ix):
+        e_=(r3[i_]-r4[i_]).normalized();Q.append(r4[i_]+e_*.030)
+        ns=[]
+        for a_,b_ in(((i_-1)%10,i_),(i_,(i_+1)%10)):
+            if (k==0 and b_==i_) or (k==len(ix)-1 and a_==i_):continue
+            f_=(r4[b_]-r4[a_]).cross(r3[a_]-r4[a_]).normalized();o_=(r4[a_]+r4[b_])/2-V((cn.x,cn.y,0));ns.append(f_ if f_.dot(V((o_.x,o_.y,0)))>0 else -f_)
+        NR.append(sum(ns,V((0,0,0))).normalized())
+    P_=[];N_=[]
+    for a_,b_,c_,d_ in zip(Q,Q[1:],NR,NR[1:]):
+        for t_ in(0,.5):P_.append(a_.lerp(b_,t_));N_.append(c_.lerp(d_,t_).normalized())
+    sweep(P_+[Q[-1]],N_+[NR[-1]],.062,.020,'gold',inset=.022,bev=.006)
     draw(sn,[fb(347,432),fb(405,452),fb(440,405)],F,.036,.016)
-    for a in((290,672,290,692),(342,686,342,704),(380,462,380,478)):slot(sn,fb(a[0],a[1]),fb(a[2],a[3]),F,.012)
+    slot(sn,fb(380,462),fb(380,478),F,.012);line(sn,[V((x,0,z)) for x,z in((-1.085,.975),(-.915,.975),(-.925,.895),(-1.10,.895))],F,closed=True)
     line(sn,[fb(400,470),fb(385,560),fb(355,690)],F);line(sn,[sb(378,706,-3),sb(362,800,-3),sb(350,840,-3),sb(350,890,-3)],RS);rivet(sn,sb(362,806,-3),RS,.018);line(sn,[bb(790,730),bb(790,800),bb(890,800)],BK)
     # ふくらはぎ
     cf=loft([octo(-.95,-.355,-.12,.22,2.03,.14),octo(-1.03,-.33,-.24,.335,1.80,.14),octo(-1.055,-.33,-.26,.37,1.68,.14),octo(-1.01,-.43,-.17,.33,1.42,.16),octo(-.95,-.55,.0,.27,1.20,.2)],'navy',bev=.018)
@@ -252,27 +268,29 @@ def gun(O,fwd,up,mag='box',scope=False):
         a=math.pi/3*i;n=s*math.cos(a)+u*math.sin(a);sweep([P(0,2.71,0)+n*.054,P(0,2.81,0)+n*.054],[n,n],.018,.0015,'dark',bev=0)
     if scope:
         B(.98,1.10,.13,.19,.06,'rifle2');B(1.22,1.30,.13,.19,.06,'rifle2');c(.90,1.40,.05,'rifle2',.235,prof=[(0,.062),(.18,.066),(.22,.048),(.62,.048),(.70,.072),(1,.074),(1,.058),(.95,.055)]);lathe(P(0,1.13,.24),P(0,1.13,.32),[(0,.03),(1,.028)],'rifle2')
+def swf():
+    a,d,n=[V(q) for q in STOW['sword']];s=V(SW);return a,d,s,n,(lambda t,x=0,y=0:a+d*t+s*x+n*y)
+HEX=lambda w,h:((w,0),(w*.62,h),(-w*.62,h),(-w,0),(-w*.62,-h),(w*.62,-h))
 def sword():
-    BONE[0]='sword';a,b=V((.61,.08,4.25)),V((1.27,1.26,1.36));d=(b-a).normalized();L=(b-a).length;s=V((-.62,.72,0));s=(s-d*s.dot(d)).normalized();n=d.cross(s).normalized();P=lambda t,x=0,y=0:a+d*t+s*x+n*y
-    s,n=(s*.45+n*.9).normalized(),(n*.45-s*.9).normalized()   # 刃の面を外へ向ける
+    BONE[0]='sword';a,d,s,n,P=swf();L=2.78
     lathe(P(-.05),P(.06),[(0,.02),(.12,.045),(.45,.060),(.8,.05),(1,.03)],'gold',n=24);lathe(P(.05),P(.50),[(0,.040)]+[(i/14+e,.046 if e else .038) for i in range(1,14) for e in(0,.035)]+[(1,.044)],'brown',n=20,bev=0)
     lathe(P(.48),P(.60),[(0,.05),(.3,.075),(1,.07)],'gold',n=20)
-    for g in(-1,1):hull([P(t,g*x,y) for t,x,y in((.50,.02,.045),(.50,.02,-.045),(.62,.02,.045),(.62,.02,-.045),(.58,.19,.03),(.58,.19,-.03),(.68,.22,.025),(.68,.22,-.025))],'gold',bev=.01)
-    hull([P(t,x,y) for t,w,h in((.60,.105,.065),(.98,.095,.055)) for x,y in((w,0),(w*.6,h),(-w*.6,h),(-w,0),(-w*.6,-h),(w*.6,-h))],'brown',bev=.01)
-    for t in(.66,):loft([[P(t+q,x*(1.13-.02*k),y*1.2) for x,y in((.105,0),(.063,.065),(-.063,.065),(-.105,0),(-.063,-.065),(.063,-.065))] for k,q in enumerate((0,.035))],'gun' if t>.7 else 'gold',bev=.004)
+    for g in(-1,1):hull([P(t,g*x,y) for t,x,y in((.50,.02,.045),(.50,.02,-.045),(.62,.02,.045),(.62,.02,-.045),(.55,.21,.03),(.55,.21,-.03),(.63,.235,.024),(.63,.235,-.024))],'gold',bev=.01)
     W=lambda t:.088 if t<L-.45 else .088*max(0,(L-t)/.45)**.75
-    T=[.95,1.4,1.9,2.4,L-.45]+[L-.45+.45*q for q in(.2,.4,.6,.75,.88,.96,1)]
-    loft([[P(t,W(t)+.001),P(t,W(t)*.40,.021 if t<L-.2 else .021*(L-t)/.2+.001),P(t,-W(t)*.40,.021 if t<L-.2 else .021*(L-t)/.2+.001),P(t,-W(t)-.001),P(t,-W(t)*.40,-.021 if t<L-.2 else -.021*(L-t)/.2-.001),P(t,W(t)*.40,-.021 if t<L-.2 else -.021*(L-t)/.2-.001)] for t in T],'steel',bev=0,smooth=8)
-    for g in(-1,1):loft([[P(t,x,g*y) for x,y in((w,.0205),(w,.0235),(-w,.0235),(-w,.0205))] for t,w in((1.0,.024),(L-.62,.024),(L-.45,.003))],'steel2',bev=0)
-    # 腰の留め具：腰の横の台 → 腕 → 鞘を抱く輪（ボルト2本）
-    H=lambda m,t0,t1,k:loft([[P(t,x*k,y*k) for x,y in((.118,0),(.072,.078),(-.072,.078),(-.118,0),(-.072,-.078),(.072,-.078))] for t in(t0,t1)],m,bev=.010)
-    H('gun',.735,.875,1.0);H('gold',.945,.990,.98)
-    c0=V((.445,.19,3.66));c1=P(.805);v=(c1-c0).normalized();sd_=v.cross(d).normalized();up_=sd_.cross(v).normalized()
-    hull([c0+up_*a+sd_*b for a in(-.055,.055) for b in(-.045,.045)]+[c1-v*.085+up_*a+sd_*b for a in(-.062,.062) for b in(-.060,.060)],'gun',bev=.010)
-    for e_ in(-1,1):
-        q=c1-v*.13+up_*e_*.0+sd_*e_*.052;lathe(q,q+sd_*e_*.022,[(0,.030),(.7,.030),(1,.022)],'navy2',n=6,bev=0)
-    lathe(c0-V((.03,0,0)),c0+V((.045,0,0)),[(0,.082),(.8,.082),(1,.070)],'gun',n=28)
-    BONE[0]='hip';hull([(x,y,z) for x,q in((.33,.10),(.425,.075)) for y in(.19-q,.19+q) for z in(3.66-q,3.66+q)],'gun',bev=.012)
+    H=lambda t:.021 if t<L-.2 else .021*(L-t)/.2+.001
+    loft([[P(t,W(t)+.001),P(t,W(t)*.4,H(t)),P(t,-W(t)*.4,H(t)),P(t,-W(t)-.001),P(t,-W(t)*.4,-H(t)),P(t,W(t)*.4,-H(t))] for t in [.60,1.0,1.5,2.0,L-.45]+[L-.45+.45*q for q in(.2,.4,.6,.75,.88,.96,1)]],'steel',bev=0,smooth=8)
+    for g in(-1,1):loft([[P(t,x,g*y) for x,y in((w,.0205),(w,.0235),(-w,.0235),(-w,.0205))] for t,w in((.66,.024),(L-.62,.024),(L-.45,.003))],'steel2',bev=0)
+def sheath():
+    """盾の裏の鞘。口は盾の上のふち、先は盾の下に収まる"""
+    BONE[0]='shield';a,d,s,n,P=swf()
+    loft([[P(t,x,y) for x,y in HEX(w,h)] for t,w,h in((.72,.118,.050),(2.28,.112,.046),(2.62,.080,.042),(2.80,.036,.034))],'navy2',bev=.010)
+    for t0,t1,k in((.675,.775,1.0),(2.5,2.8,0)):
+        if k:loft([[P(t,x,y) for x,y in HEX(.134,.064)] for t in(t0,t1)],'gold',bev=.008)
+        else:loft([[P(t,x,y) for x,y in HEX(w,h)] for t,w,h in((2.54,.104,.053),(2.63,.090,.051),(2.83,.040,.042))],'gold',bev=.007)
+    for t in(1.30,2.38):   # 盾の骨に留める金具
+        loft([[P(q,x,y) for x,y in HEX(.140,.070)] for q in(t-.05,t+.05)],'gun',bev=.008)
+        hull([P(q,x,y) for q in(t-.04,t+.04) for x,y in((.09,-.055),(.09,-.10),(.24,-.12),(.24,-.17),(.24,-.06))],'gun',bev=.008)
+        for q in(-.028,.028):lathe(P(t+q,.0,-.066),P(t+q,.0,-.082),[(0,.018),(1,.014)],'navy2',n=6,bev=0)
 def shield():
     BONE[0]='shield';th=math.radians(27);n=V((math.cos(th),-math.sin(th),0));w=V((math.sin(th),math.cos(th),0));z=V((0,0,1));c=V((1.44,-.44,3.22))
     # u は正面から見て左右（+u＝体の後ろ側）
@@ -322,28 +340,33 @@ def shield():
         bmesh.ops.recalc_face_normals(bm,faces=bm.faces);me=D.meshes.new('e');bm.to_mesh(me);bm.free();finish(me,'gold',bev=0,smooth=30)
     # 裏の骨と、腕につなぐ金具
     Rm=M((w,n,z)).transposed()
-    for v in(.75,-.45):box(P(0,v,-.21),(.80 if v>0 else .60,.08,.10),'gun',R=Rm)
-    for u in(-.24,.24):box(P(u,.15,-.14),(.07,.05,1.25),'navy2',R=Rm)
+    for v in(.75,-.45):box(P(.10 if v>0 else .06,v,-.21),(.60 if v>0 else .50,.08,.10),'gun',R=Rm)
+    for u in(-.10,.24):box(P(u,.15,-.14),(.07,.05,1.25),'navy2',R=Rm)
     box(P(0,-.95,-.075),(.07,.04,.6),'navy2',R=Rm);box(P(.0,.42,-.15),(.44,.12,.42),'gun',R=Rm)
     BONE[0]='shield';a=P(.0,.42,-.18);b=V((1.13,-.06,3.62));cyl(a,b,.10,'inner');
     k=V((1.10,-.03,3.62));ax=V((.19,-.09,-.55)).normalized();s,u,d=frame(ax);lathe(k-ax*.07,k+ax*.07,[(0,.268),(.2,.285),(.8,.285),(1,.268)],'gun',n=8,ang=30)
+_f=V((-.285,.06,-.957)).normalized();_d=V((.55,.83,.0)).normalized();HOLD=(V((-1.10,-.215,2.86)),_f,(_d-_f*_d.dot(_f)).normalized())   # 右手：にぎる点・銃口の向き・銃の下の向き
 def marks():
     f=lambda x,y:V(((x-271.3)/100,0,(692-y)/100));sd=lambda x,y:V((-1,(535-x)/100,(693-y)/100));bk=lambda x,y:V((-abs(x-796)/100,0,(692-y)/100))
     mark('cskirt',f(271,378),F,.11,2)
     with both():
-        for b,p,r,w,n in(('fskirt_R',f(233,352),F,.15,2),('thigh_R',f(209,434),F,.15,1),('shin_R',f(202,459),F,.09,3),('shin_R',f(172,605),F,.12,2),('shin_R',f(188,541),F,.07,2),('shin_R',f(203,504),F,.06,1),('arm_R',f(184,262),F,.12,1),('body',f(231,244),F,.07,2),('body',f(232,250),F,.06,1),
-            ('shin_R',sd(541,527),RS,.10,2),('shin_R',sd(521,630),RS,.12,3),('foot_R',sd(552,684),RS,.13,2),('shin_R',sd(566,609),RS,.06,1),('fore_R',sd(545,362),RS,.08,2),('sskirt_R',(-3,-.17,3.0),RS,.13,2),('shoulder_R',(-3,0,4.63),RS,.12,2),
+        for b,p,r,w,n in(('fskirt_R',f(233,352),F,.15,2),('thigh_R',f(209,434),F,.15,1),('shin_R',f(202,459),F,.09,3),('shin_R',V((-1.005,0,.945)),F,.10,2),('shin_R',f(188,541),F,.07,2),('shin_R',f(203,504),F,.06,1),('arm_R',f(184,262),F,.12,1),('body',f(231,244),F,.07,2),('body',f(232,250),F,.06,1),
+            ('shin_R',sd(541,527),RS,.10,2),('shin_R',sd(521,630),RS,.12,3),('foot_R',sd(552,684),RS,.13,2),('fore_R',sd(545,362),RS,.08,2),('sskirt_R',(-3,-.17,3.0),RS,.13,2),('shoulder_R',(-3,0,4.63),RS,.12,2),
             ('thigh_R',bk(751,436),BK,.11,2),('shin_R',bk(735,520),BK,.10,1),('shin_R',bk(733,547),BK,.07,2),('body',bk(770,232),BK,.08,2),('rskirt_R',bk(766,350),BK,.09,1)):mark(b,p,r,w,n)
 def build():
     head();torso();skirt()
     with both():arm();leg()
-    BONE[0]='hand_R';g=V((-1.10,-.215,2.86));dn=V((.55,.83,.0)).normalized();f=V((-.285,.06,-.957)).normalized();dn=(dn-f*dn.dot(f)).normalized()
-    fist(g,-dn+f*.25,(0,-.05,-1),(1,0,0));BONE[0]='rifle';gun(g-f*.77+dn*-.27*1.0,f,-dn,'box',True)
+    BONE[0]='hand_R';g,f,dn=HOLD;fist(g,-dn+f*.25,(0,-.05,-1),(1,0,0))
+    BONE[0]='rifle';gun(*STOW['rifle'],'box',True);BONE[0]='mg';gun(*STOW['mg'],'drum')
+    BONE[0]='body';box((-.62,.42,4.72),(.30,.14,.18),'gun')
+    # 腰の後ろの、マシンガンを受ける金具
+    BONE[0]='hip';o,q,u=[V(k) for k in STOW['mg']];c=o+q*1.02
+    hull([(x,y,z) for x in(-.13,.13) for y,z in((.24,3.74),(.30,3.42))]+[c+q*a+u*b+V((0,-.085,0)) for a in(-.13,.13) for b in(-.09,.07)],'gun')
+    for e in(-.17,.17):hull([c+q*(e+a)+V((0,y,0))+u*b for a in(-.03,.03) for y,b in((-.11,-.10),(-.11,.09),(.085,-.155),(.085,-.115),(-.07,-.165))],'gun',bev=.008)
     BONE[0]='hand_L';h=V((1.075,-.12,2.86));ax=V((-.10,-1,-.06)).normalized();fist(h,ax,(0,-.05,-1),(-1,0,0))
     BONE[0]='shield';n=V((math.cos(math.radians(27)),-math.sin(math.radians(27)),0))
     lathe(h-ax*.235,h+ax*.235,[(0,.05),(.06,.066),(.13,.066),(.15,.054),(.85,.054),(.87,.066),(.94,.066),(1,.05)],'gun',n=20)
     for q in(-.215,.215):
         a=h+ax*q;b=a+n*(.40 if q>0 else .56);cyl(a-n*.03,b,.032,'gun',n=16)
-    BONE[0]='mg';gun((-.775,.55,5.80),(0,0,-1),(1,0.0,0),'drum');box((-.62,.42,4.72),(.30,.14,.18),'gun')
-    sword();shield();marks()
+    sword();shield();sheath();marks()
     return PARTS
