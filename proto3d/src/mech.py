@@ -123,7 +123,7 @@ class Mech:
             # 握る手：棒の向き（剣は刃、銃は握り）に指を回し、こぶしの正面は腕の延長に向ける
             ax=(-y).normalized() if (sd=='R' and p['wp']=='rifle') else d; fw=(h-e).normalized(); q_=fw-ax*fw.dot(ax)
             if q_.length<.35: q_=q_+((d if ax is not d else -y)*(.35-q_.length)*2); q_=q_-ax*q_.dot(ax)
-            q_.normalize(); gy=-q_; gx=gy.cross(ax); m=M((gx,gy,ax)).transposed().to_4x4(); m.translation=h; out['gp'+sd]=m
+            q_.normalize(); gy=-q_; gx=gy.cross(ax); m=M((gx,gy,ax)).transposed().to_4x4(); m.translation=h; out['gp'+sd]=m@M.Scale(getattr(s,'gs',{}).get(sd,1),4)
         # 盾：法線と上向き
         n=(tor.to_3x3()@P(*p['sn'])).normalized(); u=tor.to_3x3()@P(*p['su']); z=(u-n*u.dot(n)).normalized(); y=-n; x=y.cross(z)
         m=M((x,y,z)).transposed().to_4x4(); m.translation=out['faL']@V((0,0,-.85))+n*(.62+(s.shs-1)*.5)-z*(s.shs-1)*1.1; out['shield']=m@M.Diagonal((s.shs,s.shs,s.shs,1))
