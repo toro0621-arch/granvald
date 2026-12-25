@@ -4,6 +4,7 @@ from PIL import Image,ImageFilter
 Image.MAX_IMAGE_PIXELS=None
 LW,LH,CX,CY=4800,2650,-4.4,75.4; PX=640/17.5/2; SN=math.sin(math.radians(22)); CS=math.cos(math.radians(22)); W,H=5760,3180; Q=W/LW
 HAZE={'day':(176,197,216),'evening':(214,170,140),'night':(38,52,96)}
+PX_=lambda n:'m9' if n==9 else f'n{n}'      # なだらか版の絵（fmap5.py・e4.py）
 A=lambda k,n,x,y,d,mv:[k,n,x,y,d,mv]
 INFO={
 2:dict(t='day',ro=dict(cal=(11,23),bru=(9,24),otto=(13,24),mat=(11,26),cla=(13,26),leo=(11,14),d=5,foe=[('graywolf',11,3),('zekt',13,8),('zekt',9,8),('hound',9,11),('hound',12,12),('hound',13,17),('golm',4,20)]),n=dict(P='谷',E='盗賊の砦',K='坑道',X='丸太の柵',G='砦の門')),
@@ -29,7 +30,7 @@ for n in map(int,sys.argv[1:]):
     I=INFO[n]; o=f'e2page/maps/{n}'; os.makedirs(o,exist_ok=True); G=np.zeros((H,W,4),'uint8')
     for ty in range(2):
         for tx in range(3):
-            a=np.asarray(Image.open(f'm{n}_full_{tx}{ty}.png').convert('RGBA')); X,Y=tx*W//3,ty*H//2; w,h=W//3,H//2; ox=a.shape[1]-w if tx==2 else X-max(0,X-24); oy=a.shape[0]-h if ty else 0; G[Y:Y+h,X:X+w]=a[oy:oy+h,ox:ox+w]
+            a=np.asarray(Image.open(f'{PX_(n)}_full_{tx}{ty}.png').convert('RGBA')); X,Y=tx*W//3,ty*H//2; w,h=W//3,H//2; ox=a.shape[1]-w if tx==2 else X-max(0,X-24); oy=a.shape[0]-h if ty else 0; G[Y:Y+h,X:X+w]=a[oy:oy+h,ox:ox+w]
     gm=.90 if I['t']!='night' else .84; G[...,:3]=np.clip(255*np.power(np.arange(256)/255,gm),0,255).astype('uint8')[G[...,:3]]
     if I['t']=='night':       # 夜：緑をおさえて青へ（明かりの橙は残す）
         f=G[...,:3].astype('f4'); warm=np.clip((f[...,0]-f[...,2]*1.05)/60,0,1)[...,None]; g=f.mean(2,keepdims=True); c=(f*.80+g*.20)*np.array([.80,.97,1.26],'f4'); G[...,:3]=np.clip(c*(1-warm)+f*warm,0,255).astype('uint8'); del f,c,g,warm
@@ -37,7 +38,7 @@ for n in map(int,sys.argv[1:]):
     f=(np.clip((-560*top-(Y0+np.arange(H)/Q))/900,0,1)**1.1*.58).astype('f4')
     for y in np.nonzero(f)[0]: G[y,:,:3]=(G[y,:,:3]*(1-f[y])+np.array(HAZE[I['t']],'f4')*f[y]).astype('uint8')
     g=Image.fromarray(G[...,:3]); g.save(o+'/ground.webp',quality=80,method=5); g.resize((round(W*.72),round(H*.72)),Image.LANCZOS).save(o+'/ground_s.webp',quality=78,method=5); g.resize((560,round(560*LH/LW)),Image.LANCZOS).save(o+'/mini.jpg',quality=82)
-    ids=np.load(f'm{n}_ids.npy'); J=json.load(open(f'm{n}_ids.json')); it=[]; assert ids.shape==(H,W); order=np.argsort(ids,axis=None,kind='stable'); fl=ids.ravel()[order]
+    ids=np.load(f'{PX_(n)}_ids.npy'); J=json.load(open(f'{PX_(n)}_ids.json')); it=[]; assert ids.shape==(H,W); order=np.argsort(ids,axis=None,kind='stable'); fl=ids.ravel()[order]
     for i,(k,y) in enumerate(J['ids'],1):
         a,b=np.searchsorted(fl,[i,i+1])
         if b-a<30: continue
@@ -48,4 +49,4 @@ for n in map(int,sys.argv[1:]):
         for c in J['cells']:
             if (c[0],27-c[1]) in L_: c[3]=t_
     ty={(c[0],27-c[1]):c[3] for c in J['cells']}; R=I['ro']; bad=[] if not R else [(k,R[k],ty[R[k]]) for k in('cal','bru','otto','mat') if ty[R[k]] in 'XDHR']+[(f,ty[f[1:]]) for f in R['foe'] if ty[f[1:]] in 'XDHR']; print('置けない',bad)
-    json.dump(dict(occ=[dict(r=p+[x0,y0],y=y,k=k[0]) for p,(im,x0,y0,k,y) in zip(P,it)],occs=PS,cells=J['cells'],smoke=J['smoke'],q=Q,img=[round(X0,2),round(Y0,2),LW,LH],ro=R,n=I['n'],t=I['t'],hm=J.get('hm')),open(o+'/map.json','w'),separators=(',',':'),ensure_ascii=False); print(n,'部品',len(it))
+    json.dump(dict(occ=[dict(r=p+[x0,y0],y=y,k=k[0]) for p,(im,x0,y0,k,y) in zip(P,it)],occs=PS,cells=J['cells'],smoke=J['smoke'],q=Q,img=[round(X0,2),round(Y0,2),LW,LH],ro=R,n=I['n'],t=I['t'],hm=J.get('hm'),fl=J.get('fl','')),open(o+'/map.json','w'),separators=(',',':'),ensure_ascii=False); print(n,'部品',len(it))
