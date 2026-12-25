@@ -1,0 +1,9 @@
+// マップごとの確認： node mapt.js 2 3 …
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});const p=await b.newPage({viewport:{width:400,height:860},deviceScaleFactor:2});const er=[];p.on('pageerror',e=>er.push(e.message));p.on('response',r=>r.status()==404&&er.push('404 '+r.url()));
+await p.goto('http://localhost:8804/');await p.waitForFunction('window.__ok',null,{timeout:90000});await p.waitForTimeout(1500);const st=await p.$('#stage'),sh=n=>st.screenshot({path:n});
+for(const n of process.argv.slice(2).map(Number)){const t0=Date.now();await p.click(`[data-m="${n}"]`);await p.waitForFunction(n=>__t.cur==n&&!__t.busy,n,{timeout:90000});const dt=Date.now()-t0;await p.waitForTimeout(1200);await sh(`mt_${n}_0.png`);
+ console.log('第'+n+'話 切り替え',dt,'ms 範囲',await p.evaluate(()=>[__t.range.size,Object.values(__t.U).map(u=>u.id+':'+__t.TY.get(u.i+','+u.j)).join(' ')].join(' / ')));
+ // 南北へ何度か歩かせる：いちばん遠いマスへ
+ for(let k=1;k<=3;k++){const r=await p.evaluate(k=>{const u=__t.U.cal,s=u.d==1||u._s?1:-1;u._s=s==1;const v=[...__t.range.values()].sort((a,b)=>(a.j-b.j)*s);const n=v[0];if(!n)return null;__t.walk(u,n);return[n.i,27-n.j,__t.TY.get(n.i+','+n.j)];},k);await p.waitForTimeout(700);if(k==2)await sh(`mt_${n}_1.png`);await p.waitForFunction(()=>!__t.U.cal.busy,null,{timeout:30000});console.log(' →',r);}
+ await p.waitForTimeout(900);await sh(`mt_${n}_2.png`);await p.click('[data-z=".95"]');await p.waitForTimeout(1400);await p.evaluate(()=>scrollTo(0,0));await sh(`mt_${n}_3.png`);await p.click('[data-z=".3"]');await p.waitForTimeout(1400);await p.evaluate(()=>scrollTo(0,0));await sh(`mt_${n}_4.png`);await p.click('[data-z=".42"]');await p.evaluate(()=>scrollTo(0,0));}
+await p.screenshot({path:'mt_page.png',fullPage:true});console.log('はみ出し',await p.evaluate(()=>document.documentElement.scrollWidth-innerWidth),'エラー',er);await b.close();})()
