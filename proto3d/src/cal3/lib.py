@@ -5,7 +5,7 @@ from mathutils.bvhtree import BVHTree
 D=bpy.data;C=bpy.context
 bpy.ops.wm.read_factory_settings(use_empty=True)
 PARTS=[];BONE=['body']
-COL={'navy':(.054,.062,.084),'navy2':(.038,.044,.060),'gold':(.47,.31,.115),'gun':(.082,.080,.072),'dark':(.004,.004,.005),'rifle':(.066,.068,.060),'rifle2':(.040,.041,.038),'olive':(.115,.135,.062),'steel':(.36,.38,.42),'steel2':(.13,.14,.16),'brown':(.105,.058,.028),'white':(.86,.88,.92),'glow':(1,.62,.16),'inner':(.040,.041,.043)}
+COL={'navy':(.040,.046,.058),'navy2':(.030,.035,.044),'edge':(.135,.145,.155),'decal':(.36,.37,.36),'gold':(.45,.315,.145),'gun':(.080,.077,.066),'dark':(.004,.004,.005),'rifle':(.074,.076,.064),'rifle2':(.044,.045,.039),'olive':(.110,.118,.062),'steel':(.36,.38,.42),'steel2':(.13,.14,.16),'brown':(.105,.058,.028),'white':(.72,.71,.65),'glow':(1,.62,.16),'inner':(.040,.041,.043)}
 def mat(n):
     if n not in D.materials: m=D.materials.new(n); m.diffuse_color=(*COL[n],1)
     return D.materials[n]
@@ -22,7 +22,10 @@ def finish(me,m,bev=.012,seg=2,ang=24,solid=0,name='p',smooth=38,sub=0):
     if not me.materials: me.materials.append(mat(m))
     if solid: s=ob.modifiers.new('s','SOLIDIFY');s.thickness=solid;s.offset=-1;s.use_even_offset=True
     if sub: s=ob.modifiers.new('u','SUBSURF');s.levels=sub
+    worn=bev>=.012 and me.materials[0].name in('navy','gun','navy2')
+    if worn:bev*=.55
     if bev: b=ob.modifiers.new('b','BEVEL');b.width=bev;b.segments=seg;b.limit_method='ANGLE';b.angle_limit=math.radians(ang);b.use_clamp_overlap=True;b.miter_outer='MITER_ARC'
+    if worn:me.materials.append(mat('edge'));ob.modifiers['b'].material=1
     dg=C.evaluated_depsgraph_get();n=D.meshes.new_from_object(ob.evaluated_get(dg));ob.modifiers.clear();ob.data=n
     for p in n.polygons:p.use_smooth=True
     n.set_sharp_from_angle(angle=math.radians(smooth))
@@ -101,6 +104,17 @@ def rivet(obs,p,ray,r=.020,m='navy2'):
     if h[0] is None:print('RIV',p);return
     n=h[1] if h[1].dot(V(ray))<0 else -h[1];lathe(h[0]-n*.005,h[0]+n*.009,[(0,r),(.7,r),(1,r*.75)],m,n=12,bev=0)
     s,u,d=frame(n);sweep([h[0]+n*.0092-s*r*.55,h[0]+n*.0092+s*r*.55],[n,n],r*.28,.0012,'dark',bev=0)
+def mark(bone,p,ray,w=.10,rows=2,up=(0,0,1),seed=[5]):
+    """白い極小の注意書き（読めない大きさの線の並び）"""
+    seed[0]+=1;rn=random.Random(seed[0]);T=bvh([o for o in PARTS if o['bone']==bone]);ray=V(ray).normalized();h=T.ray_cast(V(p)-ray*6,ray)
+    if h[0] is None:print('MARK',p);return
+    n=h[1] if h[1].dot(ray)<0 else -h[1];s=V(up).cross(n).normalized();u=n.cross(s).normalized();vs=[];fs=[]
+    for r in range(rows):
+        x=-w/2;H=.0085 if r else .012;y=-r*.024
+        while x<w/2-.006:
+            l=min(rn.uniform(.007,.022),w/2-x);c=h[0]+u*y+n*.0025;b=len(vs);vs+=[c+s*x,c+s*(x+l),c+s*(x+l)+u*H,c+s*x+u*H];fs.append((b,b+1,b+2,b+3));x+=l+.006
+        w*=rn.uniform(.55,1)
+    o=mesh(vs,fs,'decal',out=lambda q:n,bev=0);o['bone']=bone;return o
 def mirror(obs):
     out=[]
     for o in obs:

@@ -315,6 +315,13 @@ def shield():
     box(P(0,-.95,-.075),(.07,.04,.6),'navy2',R=Rm);box(P(.0,.42,-.15),(.44,.12,.42),'gun',R=Rm)
     BONE[0]='shield';a=P(.0,.42,-.18);b=V((1.13,-.06,3.62));cyl(a,b,.10,'inner');
     k=V((1.10,-.03,3.62));ax=V((.19,-.09,-.55)).normalized();s,u,d=frame(ax);lathe(k-ax*.07,k+ax*.07,[(0,.268),(.2,.285),(.8,.285),(1,.268)],'gun',n=8,ang=30)
+def marks():
+    f=lambda x,y:V(((x-271.3)/100,0,(692-y)/100));sd=lambda x,y:V((-1,(535-x)/100,(693-y)/100));bk=lambda x,y:V((-abs(x-796)/100,0,(692-y)/100))
+    mark('cskirt',f(271,378),F,.11,2)
+    with both():
+        for b,p,r,w,n in(('fskirt_R',f(233,352),F,.15,2),('thigh_R',f(209,434),F,.15,1),('shin_R',f(202,459),F,.09,3),('shin_R',f(172,605),F,.12,2),('shin_R',f(188,541),F,.07,2),('shin_R',f(203,504),F,.06,1),('arm_R',f(184,270),F,.12,1),('body',f(231,244),F,.07,2),('body',f(232,250),F,.06,1),
+            ('shin_R',sd(541,527),RS,.10,2),('shin_R',sd(521,630),RS,.12,3),('foot_R',sd(552,684),RS,.13,2),('shin_R',sd(566,609),RS,.06,1),('fore_R',sd(545,362),RS,.08,2),('sskirt_R',(-3,-.17,3.0),RS,.13,2),('shoulder_R',(-3,0,4.63),RS,.12,2),
+            ('thigh_R',bk(751,436),BK,.11,2),('shin_R',bk(735,520),BK,.10,1),('shin_R',bk(733,547),BK,.07,2),('body',bk(770,232),BK,.08,2),('rskirt_R',bk(745,360),BK,.10,1)):mark(b,p,r,w,n)
 def build():
     head();torso();skirt()
     with both():arm();leg()
@@ -326,5 +333,5 @@ def build():
     for q in(-.215,.215):
         a=h+ax*q;b=a+n*(.40 if q>0 else .56);cyl(a-n*.03,b,.032,'gun',n=16)
     BONE[0]='mg';gun((-.775,.55,5.80),(0,0,-1),(1,0.0,0),'drum');box((-.62,.42,4.72),(.30,.14,.18),'gun')
-    sword();shield()
+    sword();shield();marks()
     return PARTS

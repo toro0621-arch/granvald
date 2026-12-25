@@ -15,6 +15,7 @@ with sync_playwright() as p:
         u=r.request.url;m=re.search(r'three@0\.170\.0/(.*)',u);r.fulfill(path='/home/claude/cal3d/node3/package/'+m[1],content_type='text/javascript',headers={'Access-Control-Allow-Origin':'*'})
     g.route('**/cdn.jsdelivr.net/**',rt);g.goto(f'http://127.0.0.1:{srv.server_port}/index.html#still');g.wait_for_function('window.__ok',timeout=180000);ims=[]
     for v in vs:
+        A='!' in v;v=v.replace('!','');g.get_attribute('#cel','aria-pressed')==('false' if A else 'true') and g.evaluate("document.querySelector('#cel').click()")
         n,_,t=v.partition('@');g.evaluate('([v,t])=>{__v.spin(false);__v.view(v,1);if(t!==""){__v.mode(1);__v.set(+t,1)}__v.frame(.0001)}',[n,t]);ims.append(Image.open(io.BytesIO(g.screenshot(timeout=120000))).convert('RGB'))
     im=Image.new('RGB',(sum(i.width for i in ims),ims[0].height));x=0
     for i in ims:im.paste(i,(x,0));x+=i.width
