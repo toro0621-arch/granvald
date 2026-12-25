@@ -107,3 +107,10 @@
 - `pages/caladrius`：指で回して見るページ（three.js）。盾・銃・背中の銃・剣は別の部品で、外せる
 - 部位は関節の位置で入れ子にしてある（body・arm_R・fore_R など）。動きはまだ付けていない
 - 前の `cal_hd.py`／`cal_up.py` のモデルを使っている戦闘・マップには、まだ入れていない
+
+## 会話パート（横長）`pages/e1map/talk/`
+- 全8話の会話（戦闘前・戦闘中・戦闘のあと）を横長の画面で見る。マップのページの「会話」ボタン、または `talk/` を直接開く。戦闘前が終わるとその話のマップへ移る。
+- セリフは本体の `index.html` から `src/talk/ext.js` で取り出し、`src/talk/mkdata.py` で `data.json` にする（エルンストの表情 0真顔 1怒り 2驚き 3苦しい 4微笑み の割り当てもここ）。表情の元は `docs/ref/ernst-expressions.png`。
+- 立ち絵：`src/talk/mkall.py`・`mkre.py`（設定画から切り出して大きくする。Real-ESRGAN の `RealESRGAN_x4plus_anime_6B.pth` を `mkonnx.py` で変換して使う）→ `cut.py`（背景を抜く）。背景は縦長の絵の一部を切り出して大きくした仮のもの。戦闘中の会話の背景は `field.js` で撮ったマップ。
+- 曲は本体の `assets/bgm/*.dat` を `talk/bgm/` に置く（重複するのでここには入れていない）。
+- 確認：`src/talk/all.js`（全話の会話を3つの画面サイズで最後まで送る＋マップとのつなぎ）。
