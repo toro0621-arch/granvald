@@ -13,6 +13,7 @@ INFO={
 6:dict(t='day',ro=dict(cal=(12,21),bru=(9,23),otto=(14,23),mat=(11,25),d=5,foe=[]),n=dict(P='峠道',M='崖')),
 7:dict(t='evening',ro=dict(cal=(11,24),bru=(6,24),otto=(17,24),mat=(13,26),d=5,foe=[]),n=dict(B='兵站倉庫',D='倉庫',G='正門',N='資材の山')),
 8:dict(t='night',ro=dict(cal=(10,10),bru=(8,12),otto=(15,12),mat=(12,9),d=1,foe=[]),n=dict(B='穀物倉庫',D='穀物倉庫',C='倉庫街',W='運河',R='運河',X='城壁',G='城門'))}
+INFO[9]=dict(t='day',ro=None,n={})      # 第1話のなだらか版（e4.py）
 # 天幕・見張り台などが立っているマスは通れない（絵を描き直さずに、ここで決める）
 OVR={2:{'D':[(8,1),(9,1),(8,3),(15,1),(15,3),(10,0),(11,0),(13,0),(15,5)]},4:{'D':[(9,23),(9,24),(14,24),(14,21)]}}
 INFO[2]['n']['D']='天幕'; INFO[4]['n']['D']='倉庫・天幕'
@@ -46,5 +47,5 @@ for n in map(int,sys.argv[1:]):
     for t_,L_ in OVR.get(n,{}).items():
         for c in J['cells']:
             if (c[0],27-c[1]) in L_: c[3]=t_
-    ty={(c[0],27-c[1]):c[3] for c in J['cells']}; R=I['ro']; bad=[(k,R[k],ty[R[k]]) for k in('cal','bru','otto','mat') if ty[R[k]] in 'XDHR']+[(f,ty[f[1:]]) for f in R['foe'] if ty[f[1:]] in 'XDHR']; print('置けない',bad)
-    json.dump(dict(occ=[dict(r=p+[x0,y0],y=y,k=k[0]) for p,(im,x0,y0,k,y) in zip(P,it)],occs=PS,cells=J['cells'],smoke=J['smoke'],q=Q,img=[round(X0,2),round(Y0,2),LW,LH],ro=R,n=I['n'],t=I['t']),open(o+'/map.json','w'),separators=(',',':'),ensure_ascii=False); print(n,'部品',len(it))
+    ty={(c[0],27-c[1]):c[3] for c in J['cells']}; R=I['ro']; bad=[] if not R else [(k,R[k],ty[R[k]]) for k in('cal','bru','otto','mat') if ty[R[k]] in 'XDHR']+[(f,ty[f[1:]]) for f in R['foe'] if ty[f[1:]] in 'XDHR']; print('置けない',bad)
+    json.dump(dict(occ=[dict(r=p+[x0,y0],y=y,k=k[0]) for p,(im,x0,y0,k,y) in zip(P,it)],occs=PS,cells=J['cells'],smoke=J['smoke'],q=Q,img=[round(X0,2),round(Y0,2),LW,LH],ro=R,n=I['n'],t=I['t'],hm=J.get('hm')),open(o+'/map.json','w'),separators=(',',':'),ensure_ascii=False); print(n,'部品',len(it))

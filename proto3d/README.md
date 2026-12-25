@@ -47,3 +47,11 @@
 - `gait4.py`（機体ごとの重さ・腕の動き）＋ `walk4.py <cannon|graywolf> w4 8`（待機12枚・歩き12枚×4方向・走り24枚×4方向。2機同時で約35分）→ `w4pack.py cannon graywolf`（`units/` と `units.json`）→ `mkpage.py`
 - 下描きは `walk4.py <名前> w4s 4 side pv` → `w4sheet.py w4s cannon,graywolf`
 - 話によって加わる味方はページの `XR`、配置は `mappack.py` の `INFO`（`cla`・`leo`・`foe`）。追加の機体の絵は、その話を選んだときに読む
+
+## 第2話の3人の戦闘アニメ（2026-12-25）
+
+- 絵：`bfig.py graywolf 800 12 bt`／`bfig.py cannon …`／`MG=1 bfig.py cannon …`（マシンガン。砲から手を離した別の組）。頭文字は w＝グラウヴォルフ、k＝キャノン。レオは味方のゼクト（b）の絵を使う。105枚で約1時間
+- まとめ：`ONLY=w,k python3 bassets.py fig`（ほかの機体の絵は作り直さない）。粗い下描きで試すときは `SRC=btd`
+- 顔とカットイン：`cutr2.py`（`empire-02-faces.png`。名札で欠けた頭のてっぺんは、髪を折り返してうめる）
+- 動き：battle2/index.html の `cleave`（大鉈）・`wolf`（狼牙断ち）・`chopN`・`fang`（牙の形の傷）・`snipe`（キャノン）。ガトリングとマシンガンは `mgun`。第2話の絵は、必要になったときだけ先読みする（`pre`）
+- 確認：`bt6.js 味方_相手_攻める側_武器_結果,…`（コマを保存）、`vw6.js 味方-相手-結果,…`（一覧から全部の技）、`mapf.js`（第2話のマップから）

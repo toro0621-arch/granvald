@@ -1,0 +1,9 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});const p=await b.newPage({viewport:{width:400,height:860},deviceScaleFactor:2});const er=[];p.on('pageerror',e=>er.push(e.message));p.on('response',r=>r.status()==404&&er.push('404 '+r.url()));await p.goto('http://localhost:8804/');await p.waitForFunction('window.__ok',null,{timeout:90000});await p.waitForTimeout(1500);
+let k=0;const sh=async()=>{await(await p.$('#stage')).screenshot({path:`nq_${k++}.png`});};await sh();
+const t=Date.now();await p.click('[data-m="9"]');await p.waitForFunction(()=>__t.cur==9&&!__t.busy,null,{timeout:90000});console.log('切り替え',Date.now()-t);await p.waitForTimeout(1500);await sh();
+await p.click('[data-z=".6"]');await p.evaluate(()=>scrollTo(0,0));await p.waitForTimeout(1500);await sh();
+await p.evaluate(()=>{const v=[...__t.range.values()].filter(n=>n.n>=4).sort((a,b)=>b.j-a.j)[0];window.L=[];const u=__t.U.cal;__t.walk(u,v);const f=()=>{L.push([u.x,u.y,u.h]);u.busy&&requestAnimationFrame(f)};f();});await p.waitForTimeout(1300);await sh();await p.waitForFunction(()=>!__t.U.cal.busy);console.log('高さの急な変化',await p.evaluate(()=>Math.max(...L.slice(1).map((q,i)=>Math.abs(q[2]-L[i][2]))).toFixed(3)),L=1);
+const put=async(id,x,y)=>{await p.evaluate(([id,x,y])=>{const u=__t.U[id],i=x,j=27-y;Object.assign(u,{i,j,x:__t.wx(i,j),y:__t.wy(i,j),ky:__t.wy(i,j),h:__t.cells.get(i+','+j)});__t.pick(id);},[id,x,y]);await p.waitForTimeout(1500);await sh();};
+await put('cal',4,18);await put('cal',5,25);await put('cal',18,14);await put('cal',4,2);
+await p.click('[data-z=".3"]');await p.waitForTimeout(1500);await sh();await p.screenshot({path:'nq_page.png',fullPage:true});
+await p.click('[data-m="1"]');await p.waitForFunction(()=>__t.cur==1&&!__t.busy,null,{timeout:90000});await p.waitForTimeout(800);await sh();console.log(er,k);await b.close()})()

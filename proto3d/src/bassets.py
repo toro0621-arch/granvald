@@ -4,7 +4,7 @@ from PIL import Image
 O='e2page/battle2/'; os.makedirs(O,exist_ok=True)
 src=open('mz5vid.py').read(); src=src[:src.index("ff=sp.Popen")].replace("glob.glob('mz4/*.png')","[]"); 
 def save(a,p,q=80): Image.fromarray(np.clip(a,0,255).astype(np.uint8)).save(O+p,'WEBP',quality=q,method=6,alpha_quality=85); print(p,a.shape,os.path.getsize(O+p)//1024,'KB')
-S_=.75
+S_=.75; SRC=os.environ.get('SRC','bt')
 if 'bg' in sys.argv:
     M={}
     for k in('ground','a','b','c','d'):
@@ -33,11 +33,15 @@ if 'fx' in sys.argv:
 if 'fig' in sys.argv:
     exec(src); G=dict(c_base=['talk','ev']+[f'y{i:02d}' for i in range(12)],c_gun=['talkg','aim','rec','front'],c_sword=['dash']+[f'w{i}' for i in range(5)]+[f'f{i}' for i in range(10)],g_base=['idle','ev','win']+[f'y{i:02d}' for i in range(12)],g_cannon=['talkg','k0','k1','k2','aim','rec','front'],g_walk=[f's{i:02d}' for i in range(20)],g_hammer=[f'w{i}' for i in range(4)]+[f'f{i}' for i in range(7)],h_base=['idle','ev']+[f'y{i:02d}' for i in range(12)],h_gun=['talkg','aim','rec','front'],h_drill=['dash0','dash1','dash2']+[f'w{i}' for i in range(4)]+[f'f{i}' for i in range(4)]+[f'gr{i}' for i in range(4)],c_cross=[f'g{i}' for i in range(9)]+['zan'],c_mg=['mtalk','maim','mrec','mfront'],c_basem=['mev']+[f'my{i:02d}' for i in range(12)],c_baseg=['gev']+[f'gy{i:02d}' for i in range(12)],z_basea=['aidle','aev']+[f'ay{i:02d}' for i in range(12)],z_base=['idle','ev']+[f'y{i:02d}' for i in range(12)],z_gun=['talkg','aim','rec','front'],z_axe=['dash','w1','w2','w3','w4']+[f'f{i}' for i in range(7)])
     G.update({'b'+k[1:]:v for k,v in list(G.items()) if k[0]=='z'}); G['t_all']=['talkg','aim','rec','front','ev','y0','y1','y2','y3']
-    J=dict(truck=json.load(open('bt/truck.json')),cal={**json.load(open('bt/cal.json')),**json.load(open('bt/cal_mg.json'))},zekt=json.load(open('bt/zekt.json')),hound=json.load(open('bt/hound.json')),golm=json.load(open('bt/golm.json'))); out={}; K=.8
+    G.update(w_base=['idle','ev','win']+[f'y{i:02d}' for i in range(12)],w_gun=['talkg']+[f'{n}{k}' for n in('aim','rec','front') for k in range(3)],w_run=[f's{i:02d}' for i in range(20)],w_cleave=[f'w{i}' for i in range(4)]+[f'f{i}' for i in range(7)],w_fang=['low','leap','zan']+[f'g{i}' for i in range(7)],k_base=['idle','ev']+[f'y{i:02d}' for i in range(12)],k_gun=['talkg','k0','k1','k2','aim','rec','rec2','front'],k_basem=['mtalk','mev']+[f'my{i:02d}' for i in range(12)],k_mg=['maim','mrec','mfront'])
+    ONLY=os.environ.get('ONLY','').split(',') if os.environ.get('ONLY') else None      # 例：ONLY=w,k（ほかの機体の絵は作り直さない）
+    J=dict(wraywolf=json.load(open('bt/graywolf.json')),kannon={**json.load(open('bt/cannon.json')),**json.load(open('bt/cannon_mg.json'))},truck=json.load(open('bt/truck.json')),cal={**json.load(open('bt/cal.json')),**json.load(open('bt/cal_mg.json'))},zekt=json.load(open('bt/zekt.json')),hound=json.load(open('bt/hound.json')),golm=json.load(open('bt/golm.json'))); out={}; K=.8
+    if ONLY: out=json.load(open(O+'meta.json'))['at']
     for g,ns in G.items():
+        if ONLY and g[0] not in ONLY: continue
         P=[]; X=Y=R=0; WW=2400
         for n in ns:
-            q=rd(f"bt/{'z' if g[0]=='b' else g[0]}_{n}.png",g[0]=='z'); al=q[...,3]*255; q=np.dstack([q[...,2::-1]*q[...,3:],al]); q=cv2.resize(q,(640,800),interpolation=cv2.INTER_AREA); f=np.maximum(q[...,3:]/255,1/255); q[...,:3]/=f; m=q[...,3]>8; ys=np.where(m.any(1))[0]; xs=np.where(m.any(0))[0]; x0,x1,y0,y1=xs[0],xs[-1]+1,ys[0],ys[-1]+1; q=q[y0:y1,x0:x1]; h,w=q.shape[:2]
+            q=rd(f"{SRC}/{'z' if g[0]=='b' else g[0]}_{n}.png",g[0]=='z'); al=q[...,3]*255; q=np.dstack([q[...,2::-1]*q[...,3:],al]); q=cv2.resize(q,(640,800),interpolation=cv2.INTER_AREA); f=np.maximum(q[...,3:]/255,1/255); q[...,:3]/=f; m=q[...,3]>8; ys=np.where(m.any(1))[0]; xs=np.where(m.any(0))[0]; x0,x1,y0,y1=xs[0],xs[-1]+1,ys[0],ys[-1]+1; q=q[y0:y1,x0:x1]; h,w=q.shape[:2]
             if X+w>WW: X=0; Y+=R+2; R=0
             P.append((q,X,Y)); out[g[0]+'_'+n]=[g,int(X),int(Y),int(w),int(h),int(x0),int(y0)]; X+=w+2; R=max(R,h)
         A=np.zeros((Y+R,WW,4),np.float32)
@@ -48,4 +52,4 @@ if 'fig' in sys.argv:
     for i,k in enumerate(YM):
         for d in(out,pt): d[f't_y{i:02d}']=d[f't_y{k}']
     pt.update({'b'+k[1:]:v for k,v in pt.items() if k[0]=='z'})
-    json.dump(dict(at=out,pt=pt,bg=json.load(open('bt/bg.json')),WG=json.load(open('bt/walkg.json'))['d'],R=json.load(open('bt/stagx.json'))),open(O+'meta.json','w'),separators=(',',':'))
+    json.dump(dict(at=out,pt=pt,bg=json.load(open('bt/bg.json')),WG=json.load(open('bt/walkg.json'))['d'],WW=json.load(open('bt/walkw.json'))['d'],R=json.load(open('bt/stagx.json'))),open(O+'meta.json','w'),separators=(',',':'))
