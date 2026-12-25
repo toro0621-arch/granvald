@@ -35,7 +35,7 @@ for n in map(int,sys.argv[1:]):
     X0=300+CX*PX-LW/2; Y0=403-CY*SN*PX-2.654*CS*PX-LH/2; top=1.1 if n in(2,6) else 1.
     f=(np.clip((-560*top-(Y0+np.arange(H)/Q))/900,0,1)**1.1*.58).astype('f4')
     for y in np.nonzero(f)[0]: G[y,:,:3]=(G[y,:,:3]*(1-f[y])+np.array(HAZE[I['t']],'f4')*f[y]).astype('uint8')
-    g=Image.fromarray(G[...,:3]); g.save(o+'/ground.webp',quality=80,method=5); g.resize((round(W*.72),round(H*.72)),Image.LANCZOS).save(o+'/ground_s.webp',quality=78,method=5); g.resize((280,round(280*LH/LW)),Image.LANCZOS).save(o+'/mini.jpg',quality=82)
+    g=Image.fromarray(G[...,:3]); g.save(o+'/ground.webp',quality=80,method=5); g.resize((round(W*.72),round(H*.72)),Image.LANCZOS).save(o+'/ground_s.webp',quality=78,method=5); g.resize((560,round(560*LH/LW)),Image.LANCZOS).save(o+'/mini.jpg',quality=82)
     ids=np.load(f'm{n}_ids.npy'); J=json.load(open(f'm{n}_ids.json')); it=[]; assert ids.shape==(H,W); order=np.argsort(ids,axis=None,kind='stable'); fl=ids.ravel()[order]
     for i,(k,y) in enumerate(J['ids'],1):
         a,b=np.searchsorted(fl,[i,i+1])
