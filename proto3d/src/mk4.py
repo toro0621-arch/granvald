@@ -78,4 +78,43 @@ def wedge(x,y,u,v):      # 麦畑のふちと角を、まっすぐにしない
     return m<e
 exec(v3)''')
 r("'e3_ids.npy'","'m9_ids.npy'"); r("cells=[[i,j,hs[i,j],ty[i,j]]","hm=dict(n=4,w=NX*4+1,h=NY*4+1,v=[round(max(-.95,Hf(*wpos(a/4-.5,b/4-.5))),2) for b in range(NY*4+1) for a in range(NX*4+1)]),cells=[[i,j,round(max(-.95,hs[i,j]),2),ty[i,j]]"); r("open('e3_ids.json','w')","open('m9_ids.json','w')")
+
+# ---- 地面の模様の境目をなじませる（ユーザーの希望：麦畑・石畳のふちをカクカクさせない）----
+i=s.index("def road(x,y):"); j=s.index("# 草地の材質に、道と石畳を足す")
+s=s[:i]+"""def road(x,y):     # 街道と村の道：(土, 石畳) 0〜1。ふちは広くぼかし、はしは丸く消える
+    a,b=cellof(x,y); gy=NY-1-b; cl=lambda v:max(0,min(1,v)); w=.060*noise.noise((x*.32,y*.32,5))+.030*noise.noise((x*1.0,y*1.0,15))
+    wob=.55*math.sin(gy*.42)*(gy>16)*min(1,(gy-16)/3)+.5*math.sin(gy*.5+1)*(gy<8)*min(1,(8-gy)/3); d=abs(a-11-wob)+w
+    m=1-cl((d-.13)/.20); c=(1-cl((d-.09)/.17))*cl((gy-8.0)/1.1)*cl((16.2-gy)/1.1)
+    for (x0,x1,yy) in ((3.7,16.3,12.0),(5.7,11.2,15.0),(10.9,14.4,10.0)):
+        e=max(0,x0+.35-a,a-x1+.35); q=math.hypot(e*.55,gy-yy-.10*math.sin(a*1.1+yy))+w; m=max(m,1-cl((q-.10)/.22)); c=max(c,1-cl((q-.07)/.17))
+    if a>10.9: ye=19+.5*math.sin((a-11)*.38)*min(1,max(0,a-11)/4); m=max(m,1-cl((abs(gy-ye)+w-.12)/.19))
+    if gy<-.5 and hs.get((round(a),round(b)),0)>4.6: m=0
+    return cl(m),cl(c)
+FLD=[(14,17,20,22),(18,20,9,10),(6,7,18,19)]+WHEAT_OUT
+def field(x,y):      # 麦畑のふちまでの距離（マス。内側が負）。角を大きく丸めて、ふちをゆらす
+    a,b=cellof(x,y); gy=NY-1-b; best=9
+    for x0,x1,y0,y1 in FLD:
+        cx,cy=(x0+x1)/2,(y0+y1)/2; hx,hy=(x1-x0+1)/2,(y1-y0+1)/2
+        if abs(a-cx)>hx+1.5 or abs(gy-cy)>hy+1.5: continue
+        r=min(hx,hy)*.72; qx,qy=abs(a-cx)-hx+r,abs(gy-cy)-hy+r; best=min(best,math.hypot(max(0,qx),max(0,qy))+min(0,max(qx,qy))-r)
+    return best if best>2 else best+.17+.20*noise.noise((x*.13,y*.13,44))+.09*noise.noise((x*.45,y*.45,45))
+"""+s[j:]
+# 境目を、石ひとつ・土のつぶの大きさでまだらに混ぜる
+r("cob=mixn(ed.outputs[0]","""def fuz(sock,rnd,k,lo=.38,hi=.62):      # sock＋(rnd-0.5)*k を、lo〜hi で切りかえる
+    q=N.new('ShaderNodeMath'); q.operation='SUBTRACT'; L.new(rnd,q.inputs[0]); q.inputs[1].default_value=.5; p=N.new('ShaderNodeMath'); p.operation='MULTIPLY_ADD'; L.new(q.outputs[0],p.inputs[0]); p.inputs[1].default_value=k; L.new(sock,p.inputs[2]); z=N.new('ShaderNodeMapRange'); z.interpolation_type='SMOOTHSTEP'; z.inputs[1].default_value=lo; z.inputs[2].default_value=hi; L.new(p.outputs[0],z.inputs[0]); return z.outputs[0]
+fz=N.new('ShaderNodeTexNoise'); fz.inputs['Scale'].default_value=1.15; fz.inputs['Detail'].default_value=9; fz.inputs['Roughness'].default_value=.72; L.new(ps.outputs['Position'],fz.inputs['Vector'])
+mR=fuz(sp.outputs[0],fz.outputs[0],2.2,.30,.70); mG=fuz(sp.outputs[1],hs_.outputs[1],.78,.46,.54)
+cob=mixn(ed.outputs[0]""")
+r("a1=mixn(sp.outputs[0],old,c1.outputs[0]); a2=mixn(sp.outputs[1],a1,cob)","a1=mixn(mR,old,c1.outputs[0]); a2=mixn(mG,a1,cob)")
+r("L.new(sp.outputs[1],hm.inputs[1])","L.new(mG,hm.inputs[1])")
+r("L.new(mixn(sp.outputs[2],o_,rc.outputs[0])","L.new(mixn(fuz(sp.outputs[2],rk.outputs[0],1.6,.35,.65),o_,rc.outputs[0])")
+# 麦畑の下は耕した土。ふちから草地へにじむ
+r("r_,c_=road(px,py) if t in('P','C','H') else (0,0)","r_,c_=road(px,py) if t in('P','C','H','F') else (0,0); r_=max(r_,(1-max(0,min(1,(field(px,py)+.16)/.34)))*.95)")
+r("or road(x,y)[0]>.25: continue","or road(x,y)[0]>.45+.4*Z.random() or field(x,y)<.02: continue")
+# 穂は、ふちほど低く、まばらに
+i=s.index("def wedge(x,y,u,v):"); j=s.index("exec(v3)",i); s=s[:i]+"""def wedge(x,y,u,v):
+    f=field(*loc(x,NY-1-y,u,v)); return f>-.02 or (f>-.13 and Z.random()<.35+f*2)
+"""+s[j:]
+r("k=len(vs); z=Hf(X,Y)","k=len(vs); z=Hf(X,Y); l*=.62+.38*min(1,max(0,-field(X,Y)/.22))")
+r("Z.uniform(.4,.8)); ins and rec('rock',y,n_)","Z.uniform(.4,.8)); ins and field(x,y)>.05 and rec('rock',y,n_)")      # 麦に埋もれた小石は、マス目の上に出さない
 open('/home/claude/proto/e4.py','w').write(s)

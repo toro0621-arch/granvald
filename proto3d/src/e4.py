@@ -123,15 +123,23 @@ def height(x,y):
     if (round(a),round(b)) not in hs: return None
     h=Hf(x,y); return h if h>WL+.12 else None
 def kind(x,y): a,b=cellof(x,y); return ty.get((round(a),round(b)))
-def road(x,y):     # 街道と村の道：0〜1（2つめは石畳）
-    a,b=cellof(x,y); gy=NY-1-b; town=8.6<gy<15.6; wob=.55*math.sin(gy*.42)*(gy>16)*min(1,(gy-16)/3)+.5*math.sin(gy*.5+1)*(gy<8)*min(1,(8-gy)/3); d=abs(a-11-wob); m=1-max(0,min(1,(d-.17)/.12))
-    v=1 if town else 0
+def road(x,y):     # 街道と村の道：(土, 石畳) 0〜1。ふちは広くぼかし、はしは丸く消える
+    a,b=cellof(x,y); gy=NY-1-b; cl=lambda v:max(0,min(1,v)); w=.060*noise.noise((x*.32,y*.32,5))+.030*noise.noise((x*1.0,y*1.0,15))
+    wob=.55*math.sin(gy*.42)*(gy>16)*min(1,(gy-16)/3)+.5*math.sin(gy*.5+1)*(gy<8)*min(1,(8-gy)/3); d=abs(a-11-wob)+w
+    m=1-cl((d-.13)/.20); c=(1-cl((d-.09)/.17))*cl((gy-8.0)/1.1)*cl((16.2-gy)/1.1)
     for (x0,x1,yy) in ((3.7,16.3,12.0),(5.7,11.2,15.0),(10.9,14.4,10.0)):
-        if x0<=a<=x1 and abs(gy-yy)<.3: m=max(m,1-max(0,min(1,(abs(gy-yy)-.11)/.09))); v=1
-    if a>11.2: ye=19+.5*math.sin((a-11)*.38)*min(1,(a-11)/4); m=max(m,1-max(0,min(1,(abs(gy-ye)-.16)/.11)))
-    if 16<a<24 and abs(gy-12-.0)<.3 and a<17.5: v=1
-    if gy<-.5 and hs.get((round(a),round(b)),0)>4: m=0
-    return max(0,min(1,m+.55*noise.noise((x*.9,y*.9,5))*(m>0)*(m<1))),v*m
+        e=max(0,x0+.35-a,a-x1+.35); q=math.hypot(e*.55,gy-yy-.10*math.sin(a*1.1+yy))+w; m=max(m,1-cl((q-.10)/.22)); c=max(c,1-cl((q-.07)/.17))
+    if a>10.9: ye=19+.5*math.sin((a-11)*.38)*min(1,max(0,a-11)/4); m=max(m,1-cl((abs(gy-ye)+w-.12)/.19))
+    if gy<-.5 and hs.get((round(a),round(b)),0)>4.6: m=0
+    return cl(m),cl(c)
+FLD=[(14,17,20,22),(18,20,9,10),(6,7,18,19)]+WHEAT_OUT
+def field(x,y):      # 麦畑のふちまでの距離（マス。内側が負）。角を大きく丸めて、ふちをゆらす
+    a,b=cellof(x,y); gy=NY-1-b; best=9
+    for x0,x1,y0,y1 in FLD:
+        cx,cy=(x0+x1)/2,(y0+y1)/2; hx,hy=(x1-x0+1)/2,(y1-y0+1)/2
+        if abs(a-cx)>hx+1.5 or abs(gy-cy)>hy+1.5: continue
+        r=min(hx,hy)*.72; qx,qy=abs(a-cx)-hx+r,abs(gy-cy)-hy+r; best=min(best,math.hypot(max(0,qx),max(0,qy))+min(0,max(qx,qy))-r)
+    return best if best>2 else best+.17+.20*noise.noise((x*.13,y*.13,44))+.09*noise.noise((x*.45,y*.45,45))
 # 草地の材質に、道と石畳を足す
 nt=GRASS.node_tree; N=nt.nodes; L=nt.links; bs=N['Principled BSDF']; old=bs.inputs['Base Color'].links[0].from_socket
 at=N.new('ShaderNodeVertexColor'); at.layer_name='c'; sp=N.new('ShaderNodeSeparateColor'); L.new(at.outputs[0],sp.inputs[0]); ps=N.new('ShaderNodeNewGeometry')
@@ -139,8 +147,12 @@ n1=N.new('ShaderNodeTexNoise'); n1.inputs['Scale'].default_value=2.2; n1.inputs[
 vo=N.new('ShaderNodeTexVoronoi'); vo.feature='DISTANCE_TO_EDGE'; vo.inputs['Scale'].default_value=2.1; L.new(ps.outputs['Position'],vo.inputs['Vector']); vc=N.new('ShaderNodeTexVoronoi'); vc.inputs['Scale'].default_value=2.1; L.new(ps.outputs['Position'],vc.inputs['Vector']); hs_=N.new('ShaderNodeSeparateColor'); L.new(vc.outputs['Color'],hs_.inputs[0])
 cr2=N.new('ShaderNodeValToRGB'); cr2.color_ramp.elements[0].color=(.15,.145,.14,1); cr2.color_ramp.elements[1].color=(.38,.37,.35,1); L.new(hs_.outputs[0],cr2.inputs[0]); ed=N.new('ShaderNodeMapRange'); ed.inputs[1].default_value=.02; ed.inputs[2].default_value=.09; L.new(vo.outputs['Distance'],ed.inputs[0])
 def mixn(f,a,b): m=N.new('ShaderNodeMix'); m.data_type='RGBA'; L.new(f,m.inputs[0]); (L.new(a,m.inputs[6]) if hasattr(a,'links') else setattr(m.inputs[6],'default_value',a)); L.new(b,m.inputs[7]); return m.outputs[2]
-cob=mixn(ed.outputs[0],(.07,.055,.04,1),cr2.outputs[0]); a1=mixn(sp.outputs[0],old,c1.outputs[0]); a2=mixn(sp.outputs[1],a1,cob); L.new(a2,bs.inputs['Base Color'])
-hm=N.new('ShaderNodeMath'); hm.operation='MULTIPLY'; L.new(ed.outputs[0],hm.inputs[0]); L.new(sp.outputs[1],hm.inputs[1]); bp=N.new('ShaderNodeBump'); bp.inputs['Strength'].default_value=.8; bp.inputs['Distance'].default_value=.12; L.new(hm.outputs[0],bp.inputs['Height']); L.new(bp.outputs[0],bs.inputs['Normal'])
+def fuz(sock,rnd,k,lo=.38,hi=.62):      # sock＋(rnd-0.5)*k を、lo〜hi で切りかえる
+    q=N.new('ShaderNodeMath'); q.operation='SUBTRACT'; L.new(rnd,q.inputs[0]); q.inputs[1].default_value=.5; p=N.new('ShaderNodeMath'); p.operation='MULTIPLY_ADD'; L.new(q.outputs[0],p.inputs[0]); p.inputs[1].default_value=k; L.new(sock,p.inputs[2]); z=N.new('ShaderNodeMapRange'); z.interpolation_type='SMOOTHSTEP'; z.inputs[1].default_value=lo; z.inputs[2].default_value=hi; L.new(p.outputs[0],z.inputs[0]); return z.outputs[0]
+fz=N.new('ShaderNodeTexNoise'); fz.inputs['Scale'].default_value=1.15; fz.inputs['Detail'].default_value=9; fz.inputs['Roughness'].default_value=.72; L.new(ps.outputs['Position'],fz.inputs['Vector'])
+mR=fuz(sp.outputs[0],fz.outputs[0],2.2,.30,.70); mG=fuz(sp.outputs[1],hs_.outputs[1],.78,.46,.54)
+cob=mixn(ed.outputs[0],(.07,.055,.04,1),cr2.outputs[0]); a1=mixn(mR,old,c1.outputs[0]); a2=mixn(mG,a1,cob); L.new(a2,bs.inputs['Base Color'])
+hm=N.new('ShaderNodeMath'); hm.operation='MULTIPLY'; L.new(ed.outputs[0],hm.inputs[0]); L.new(mG,hm.inputs[1]); bp=N.new('ShaderNodeBump'); bp.inputs['Strength'].default_value=.8; bp.inputs['Distance'].default_value=.12; L.new(hm.outputs[0],bp.inputs['Height']); L.new(bp.outputs[0],bs.inputs['Normal'])
 # 岩山：段々の割れ目と、上を向いた面の苔
 CRAG,nt,b,cr,tc,nz=nmat('crag',(.075,.070,.072),(.37,.35,.32),.42); N=nt.nodes; L=nt.links; nz.inputs['Roughness'].default_value=.75
 wv=N.new('ShaderNodeTexNoise'); wv.inputs['Scale'].default_value=1.5; wv.inputs['Detail'].default_value=7; L.new(tc.outputs['Position'],wv.inputs['Vector']); bp=N.new('ShaderNodeBump'); bp.inputs['Strength'].default_value=.75; bp.inputs['Distance'].default_value=.4; L.new(wv.outputs[0],bp.inputs['Height']); L.new(bp.outputs[0],b.inputs['Normal'])
@@ -150,7 +162,7 @@ IDS=[]      # (種類, 奥行き y, 物の名前, マス)
 def rec(k,y,names,c=None): IDS.append((k,y,names,c))
 # ---- 地面 ----
 nt=GRASS.node_tree; N=nt.nodes; L=nt.links; bs=N['Principled BSDF']; o_=bs.inputs['Base Color'].links[0].from_socket
-rk=N.new('ShaderNodeTexNoise'); rk.inputs['Scale'].default_value=.42; rk.inputs['Detail'].default_value=8; rk.inputs['Roughness'].default_value=.75; L.new(ps.outputs['Position'],rk.inputs['Vector']); rc=N.new('ShaderNodeValToRGB'); rc.color_ramp.elements[0].position=.36; rc.color_ramp.elements[1].position=.64; rc.color_ramp.elements[0].color=(.075,.070,.072,1); rc.color_ramp.elements[1].color=(.37,.35,.32,1); L.new(rk.outputs[0],rc.inputs[0]); L.new(mixn(sp.outputs[2],o_,rc.outputs[0]),bs.inputs['Base Color'])
+rk=N.new('ShaderNodeTexNoise'); rk.inputs['Scale'].default_value=.42; rk.inputs['Detail'].default_value=8; rk.inputs['Roughness'].default_value=.75; L.new(ps.outputs['Position'],rk.inputs['Vector']); rc=N.new('ShaderNodeValToRGB'); rc.color_ramp.elements[0].position=.36; rc.color_ramp.elements[1].position=.64; rc.color_ramp.elements[0].color=(.075,.070,.072,1); rc.color_ramp.elements[1].color=(.37,.35,.32,1); L.new(rk.outputs[0],rc.inputs[0]); L.new(mixn(fuz(sp.outputs[2],rk.outputs[0],1.6,.35,.65),o_,rc.outputs[0]),bs.inputs['Base Color'])
 gq=5 if smp<8 else 14; vi={}; vs=[]; fs=[]; cs=[]; sm_=lambda v,a,b:(lambda t:t*t*(3-2*t))(max(0,min(1,(v-a)/(b-a))))
 for (i,j) in hs:
     g=gq if inside((i,j)) or gq<6 else 8
@@ -160,7 +172,7 @@ for (i,j) in hs:
             for da,db in((0,0),(1,0),(1,1),(0,1)):
                 u=i-.5+(a+da)/g; v=j-.5+(b_+db)/g; k=(round(u*280),round(v*280))
                 if k not in vi:
-                    px,py=wpos(u,v); h=Hf(px,py); t=kind(px,py); r_,c_=road(px,py) if t in('P','C','H') else (0,0)
+                    px,py=wpos(u,v); h=Hf(px,py); t=kind(px,py); r_,c_=road(px,py) if t in('P','C','H','F') else (0,0); r_=max(r_,(1-max(0,min(1,(field(px,py)+.16)/.34)))*.95)
                     mr_=0
                     for uu,vv in((.30,0),(-.30,0),(0,.30),(0,-.30),(0,0)): mr_+=(ty.get((round(u+uu),round(v+vv)))=='M')*.2
                     mr_=sm_(mr_+.45*noise.noise((px*.35,py*.35,3)),.45,.75); w_=noise.noise((px*.5,py*.5,12)); sh_=1-sm_(h+.25*w_,WL+.05,WL+.62)
@@ -174,7 +186,7 @@ for bi,n in((0,int(620000*GQ)),(1,int(360000*GQ))):
     vs=[];fs=[]
     for _ in range(n):
         x=Z.uniform(CX-136,CX+136); y=Z.uniform(-140,215); h=height(x,y); t=kind(x,y)
-        if h is None or t in 'WM' or road(x,y)[0]>.25: continue
+        if h is None or t in 'WM' or road(x,y)[0]>.45+.4*Z.random() or field(x,y)<.02: continue
         if noise.noise((x*.33,y*.33,1))>.12 and Z.random()<.8: continue
         L_=Z.uniform(.12,.34)*(1.5 if Z.random()<.06 else 1); a=Z.uniform(0,6.28); w=.045; dx,dy=math.cos(a)*w,math.sin(a)*w; k=len(vs); vs+=[(x-dx,y-dy,h),(x+dx,y+dy,h),(x+Z.uniform(-.12,.12),y+Z.uniform(-.12,.12),h+L_)]; fs.append((k,k+1,k+2))
     mesh('blades',vs,fs,BL[bi])
@@ -250,21 +262,17 @@ for (i,j),t in list(ty.items()):
         for q in range(Z.choice([0,0,1,1,2])):
             x,y=loc(i,j,Z.uniform(-.42,.42),Z.uniform(-.42,.42))
             if road(x,y)[0]>.05 or math.hypot(x-x0,y-y0)<1.7: continue
-            s=Z.uniform(.14,.42); n_=rock(x,y,h,s) if Z.random()<.6 else track(shrub,x,y,h,Z.uniform(.4,.8)); ins and rec('rock',y,n_)
+            s=Z.uniform(.14,.42); n_=rock(x,y,h,s) if Z.random()<.6 else track(shrub,x,y,h,Z.uniform(.4,.8)); ins and field(x,y)>.05 and rec('rock',y,n_)
 v3=open('/home/claude/proto/village3.py').read(); assert v3.count('x,y=loc(i,j,u,v); z=hs[i,j]')==1; 
 def v3r(a,b):
     global v3; assert a in v3,a; v3=v3.replace(a,b)
 v3r('x,y=loc(i,j,u,v); z=hs[i,j]','x,y=loc(i,j,u,v); z=Hf(x,y)-.03')
-v3r("l=Z.uniform(.55,.95); dx=Z.uniform(-.05,.22); k=len(vs)","l=Z.uniform(.55,.95); dx=Z.uniform(-.05,.22); k=len(vs); z=Hf(X,Y)")
+v3r("l=Z.uniform(.55,.95); dx=Z.uniform(-.05,.22); k=len(vs)","l=Z.uniform(.55,.95); dx=Z.uniform(-.05,.22); k=len(vs); z=Hf(X,Y); l*=.62+.38*min(1,max(0,-field(X,Y)/.22))")
 v3r("if max(abs(u),abs(w_))>.46: continue","if wedge(x,y,u,w_): continue")
 v3r("x,y=loc(i,j,(u*.95 if u else f)+Z.uniform(-.03,.03),(v*.95 if v else f)+Z.uniform(-.03,.03)); l=","x,y=loc(i,j,(u if u else f)+Z.uniform(-.30,.30),(v if v else f)+Z.uniform(-.30,.30)); z_=Hf(x,y)\n            if not -1.15<z_<-.45: continue\n            l=")
 v3r("vs+=[(x-.04,y,-1),(x+.04,y,-1),(x+dx,y+Z.uniform(-.2,.2),-1+l)]","vs+=[(x-.04,y,z_),(x+.04,y,z_),(x+dx,y+Z.uniform(-.2,.2),z_+l)]")
-def wedge(x,y,u,v):      # 麦畑のふちと角を、まっすぐにしない
-    A=set(map(tuple,WC+WO)); px,py=x+u,y-v; e=.10+.09*noise.noise((px*2.1,py*2.1,8)); m=9
-    for dx in(-1,0,1):
-        for dy in(-1,0,1):
-            if (dx or dy) and (x+dx,y+dy) not in A: m=min(m,math.hypot(max(0,abs(px-x-dx)-.5),max(0,abs(py-y-dy)-.5)))
-    return m<e
+def wedge(x,y,u,v):
+    f=field(*loc(x,NY-1-y,u,v)); return f>-.02 or (f>-.13 and Z.random()<.35+f*2)
 exec(v3)
 import time; t0=time.time(); print('built',time.process_time(),len(D.objects),flush=True)
 if len(sys.argv)>5:
