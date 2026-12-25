@@ -41,3 +41,9 @@
 - 地形の文字：R川・S浅瀬・X塀・D建物・G門・V崩れた塀・Q橋・N資材の山・Y城壁の上・B基地・E砦や城の庭・K坑道
 - 敵は第2話だけ、動く絵がある機体（ゼクト・ハウンド・ゴルム改）を仮に置いてある
 - 確認：`mapt.js 2 3 …`（画像つき）、`mapall.js`（8マップ通し）
+
+## 第2話の機体の歩き・走り（2026-12-25）
+
+- `gait4.py`（機体ごとの重さ・腕の動き）＋ `walk4.py <cannon|graywolf> w4 8`（待機12枚・歩き12枚×4方向・走り24枚×4方向。2機同時で約35分）→ `w4pack.py cannon graywolf`（`units/` と `units.json`）→ `mkpage.py`
+- 下描きは `walk4.py <名前> w4s 4 side pv` → `w4sheet.py w4s cannon,graywolf`
+- 話によって加わる味方はページの `XR`、配置は `mappack.py` の `INFO`（`cla`・`leo`・`foe`）。追加の機体の絵は、その話を選んだときに読む

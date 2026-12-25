@@ -63,7 +63,7 @@ def run(name,I,m):
             p=42*max(0,(T-.30)/(OFF-.30))**1.4 if T>.30 else -4*(1-T/.08) if T<.08 else 0
             return (sd*c['w'],(Y0-dist(T))*A,max(0,p)*.0128,c['toe'],p)
         return (sd*c['w'],lin(fy,T)*A,max(max(0,lin(fp,T))*.0128,fz(T/2)),c['toe'],lin(fp,T))
-    arm=dict(hound={k:I[k] for k in('hR','wR','uR','hL','sn')},zekt=dict(hR=(2.35,.75,.10),wR=(.22,.80,-.58),uR=(0,.6,.8),hL=(2.15,.95,.15),sn=(-.85,.6,.05)),cal=dict(hR=(2.75,.15,-.05),wR=(.70,-.35,-.50),uR=(.6,.2,.8),hL=(2.0,1.25,.35),sn=(-.62,1,.05)))[name]
+    arm=dict(hound={k:I[k] for k in('hR','wR','uR','hL','sn')},zekt=dict(hR=(2.35,.75,.10),wR=(.22,.80,-.58),uR=(0,.6,.8),hL=(2.15,.95,.15),sn=(-.85,.6,.05)),graywolf={k:I[k] for k in('hR','wR','hL')} if name=='graywolf' else {},cannon=dict(hR=(2.35,.75,.10),wR=(.22,.80,-.58),uR=(0,.6,.8),hL=(2.15,.95,.15),sn=(-.85,.6,.05)),cal=dict(hR=(2.75,.15,-.05),wR=(.70,-.35,-.50),uR=(.6,.2,.8),hL=(2.0,1.25,.35),sn=(-.62,1,.05)))[name]
     def pose(T):
         T%=2; u=T%1; sg=1 if T<1 else -1; s=math.cos(math.pi*(T-.05)); n=nod(u); d=drop(u); sw=side(u)*sg; h=arm
         return dict(I,**{**h,'kn':.05,'hip':(c['sway']*sw,.10-.10*n,c['hz']+z(u)*c['sink']*(1 if z(u)<0 else .9)),'hr':(c['lean'],-c['roll']*sw*.6,10*s),

@@ -6,7 +6,7 @@ LW,LH,CX,CY=4800,2650,-4.4,75.4; PX=640/17.5/2; SN=math.sin(math.radians(22)); C
 HAZE={'day':(176,197,216),'evening':(214,170,140),'night':(38,52,96)}
 A=lambda k,n,x,y,d,mv:[k,n,x,y,d,mv]
 INFO={
-2:dict(t='day',ro=dict(cal=(11,23),bru=(9,24),otto=(13,24),mat=(11,26),d=5,foe=[('zekt',13,8),('zekt',9,8),('hound',9,11),('hound',12,12),('hound',13,17),('golm',4,20)]),n=dict(P='谷',E='盗賊の砦',K='坑道',X='丸太の柵',G='砦の門')),
+2:dict(t='day',ro=dict(cal=(11,23),bru=(9,24),otto=(13,24),mat=(11,26),cla=(13,26),leo=(11,14),d=5,foe=[('graywolf',11,3),('zekt',13,8),('zekt',9,8),('hound',9,11),('hound',12,12),('hound',13,17),('golm',4,20)]),n=dict(P='谷',E='盗賊の砦',K='坑道',X='丸太の柵',G='砦の門')),
 3:dict(t='day',ro=dict(cal=(11,24),bru=(8,24),otto=(14,24),mat=(11,26),d=5,foe=[]),n={}),
 4:dict(t='day',ro=dict(cal=(11,5),bru=(9,5),otto=(13,5),mat=(11,2),d=1,foe=[]),n=dict(B='補給基地',D='倉庫',X='丸太の柵')),
 5:dict(t='night',ro=dict(cal=(6,24),bru=(4,24),otto=(9,24),mat=(6,26),d=5,foe=[]),n=dict(E='城館の庭',Y='城壁の上',C='城下',D='城館')),
