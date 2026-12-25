@@ -3,12 +3,7 @@ import sys,time,random,os
 from model import *
 out,SZ,SO,SPP=sys.argv[1],int(sys.argv[2]),int(sys.argv[3]),int(sys.argv[4]);os.makedirs(out,exist_ok=True);T=time.time()
 build()
-PIV={'body':((0,-.05,3.95),'hip'),'hip':((0,-.08,3.3),None),'head':((0,-.10,4.95),'body'),'sword':((.70,-.1,3.7),'hip'),'mg':((-.62,.4,4.7),'body')}
-for q,g in(('R',1),('L',-1)):
-    for b,p,a in(('shoulder',(-.62,0,4.74),'body'),('arm',(-.80,.0,4.74),'body'),('fore',(-.90,.015,4.0),'arm_'),('hand',(-1.165,-.10,3.10),'fore_'),('thigh',(-.44,-.10,3.14),'hip'),('shin',(-.62,0,2.175),'thigh_'),('foot',(-.94,.0,.50),'shin_')):PIV[f'{b}_{q}']=((p[0]*g,p[1],p[2]),a+(q if a.endswith('_') else ''))
-PIV['cskirt']=((0,-.525,3.72),'hip')
-for q,g in(('R',1),('L',-1)):PIV['fskirt_'+q]=((-.33*g,-.5275,3.655),'hip');PIV['sskirt_'+q]=((-.468*g,-.16,3.735),'hip')
-PIV['rifle']=((-1.215,-.235,2.89),'hand_R');PIV['shield']=((1.13,-.06,3.62),'fore_L')
+from rig import PIV
 names=list(PIV)
 dg=C.evaluated_depsgraph_get()
 def app(o):
@@ -17,6 +12,9 @@ def app(o):
 rn=random.Random(3);hair=[];glow=[];arm_=[]
 for o in PARTS:
     app(o);m=o.data.materials[0].name
+    dm=sorted(o.dimensions);th=0 if m in('dark','glow') else min(1,.18+dm[1]*1.5) if dm[0]>.03 else (.35 if dm[1]>.09 else 0)
+    if m!='white':
+        a=o.data.color_attributes.new('Color','FLOAT_COLOR','POINT');a.data.foreach_set('color',[th,th,th,1]*len(o.data.vertices))
     if m=='white':
         a=o.data.color_attributes.new('Color','FLOAT_COLOR','POINT');k=rn.uniform(.80,1);n=len(o.data.vertices)
         for i,v in enumerate(a.data):

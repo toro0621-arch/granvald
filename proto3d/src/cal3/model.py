@@ -123,7 +123,7 @@ def skirt():
         hull([(x,y+.02,z) for y0,y1 in((-.40,.06),) for y in(y0,y1) for x,z in((-.56,3.87),(-.44,3.85),(-.735,3.49),(-.58,3.45))]+[(-.78,-.17,3.62)],'navy',bev=.02)
         s=hull([(x,y,z) for y in(-.42,.08) for x,z in((-.60,3.46),(-.755,3.47),(-.75,3.02),(-.90,3.05))]+[(x,y,z) for y in(-.32,-.02) for x,z in((-1.02,2.52),(-.945,2.49))],'navy',bev=.02);line(s,[(-2,-.33,3.40),(-2,-.27,2.62),(-2,-.07,2.62),(-2,-.01,3.40)],RS,closed=True)
         # 後ろの腰アーマー
-        BONE[0]='hip'
+        BONE[0]='rskirt_R'
         P=[(-.42,.20,3.58),(-.155,.27,3.57),(-.125,.50,2.56),(-.585,.275,3.05)];r=hull([V(p) for p in P]+[V(p)-V((0,.09,.0)) for p in P],'navy')
         draw(r,[bt(712,985),bt(765,1140),bb(622,128),bb(628,0)],BK,.030,.012);rivet(r,bt(742,1130),BK,.016);rivet(r,bb(645,88),BK,.016);line(r,[bt(660,965),bt(668,1005),bt(685,1012),bt(702,1000),bt(705,965)],BK)
 def arm():
@@ -248,7 +248,7 @@ def gun(O,fwd,up,mag='box',scope=False):
     if scope:
         B(.98,1.10,.13,.19,.06,'rifle2');B(1.22,1.30,.13,.19,.06,'rifle2');c(.90,1.40,.05,'rifle2',.235,prof=[(0,.062),(.18,.066),(.22,.048),(.62,.048),(.70,.072),(1,.074),(1,.058),(.95,.055)]);lathe(P(0,1.13,.24),P(0,1.13,.32),[(0,.03),(1,.028)],'rifle2')
 def sword():
-    BONE[0]='sword';a,b=V((.66,-.27,4.25)),V((1.36,.93,1.33));d=(b-a).normalized();L=(b-a).length;s=V((-.62,.72,0));s=(s-d*s.dot(d)).normalized();n=d.cross(s).normalized();P=lambda t,x=0,y=0:a+d*t+s*x+n*y
+    BONE[0]='sword';a,b=V((.61,.08,4.25)),V((1.27,1.26,1.36));d=(b-a).normalized();L=(b-a).length;s=V((-.62,.72,0));s=(s-d*s.dot(d)).normalized();n=d.cross(s).normalized();P=lambda t,x=0,y=0:a+d*t+s*x+n*y
     s,n=(s*.45+n*.9).normalized(),(n*.45-s*.9).normalized()   # 刃の面を外へ向ける
     lathe(P(-.05),P(.06),[(0,.02),(.12,.045),(.45,.060),(.8,.05),(1,.03)],'gold',n=24);lathe(P(.05),P(.50),[(0,.040)]+[(i/14+e,.046 if e else .038) for i in range(1,14) for e in(0,.035)]+[(1,.044)],'brown',n=20,bev=0)
     lathe(P(.48),P(.60),[(0,.05),(.3,.075),(1,.07)],'gold',n=20)
@@ -260,7 +260,7 @@ def sword():
     loft([[P(t,W(t)+.001),P(t,W(t)*.40,.021 if t<L-.2 else .021*(L-t)/.2+.001),P(t,-W(t)*.40,.021 if t<L-.2 else .021*(L-t)/.2+.001),P(t,-W(t)-.001),P(t,-W(t)*.40,-.021 if t<L-.2 else -.021*(L-t)/.2-.001),P(t,W(t)*.40,-.021 if t<L-.2 else -.021*(L-t)/.2-.001)] for t in T],'steel',bev=0,smooth=8)
     for g in(-1,1):loft([[P(t,x,g*y) for x,y in((w,.0205),(w,.0235),(-w,.0235),(-w,.0205))] for t,w in((1.0,.024),(L-.62,.024),(L-.45,.003))],'steel2',bev=0)
     # 腰の留め具
-    hull([P(t,x,y) for t in(.62,.94) for x,y in((-.07,.05),(.07,.05),(-.05,.20*0+.13),(.05,.13))],'gun',bev=.01) if 0 else box((.70,-.06,3.62),(.16,.20,.22),'gun')
+    hull([P(t,x,y) for t in(.62,.94) for x,y in((-.07,.05),(.07,.05),(-.05,.20*0+.13),(.05,.13))],'gun',bev=.01) if 0 else hull([(x,y,z) for x,y in((.50,-.06),(.60,-.06),(.60,.24),(.72,.30),(.66,.34),(.52,.10)) for z in(3.52,3.72)],'gun')
 def shield():
     BONE[0]='shield';th=math.radians(27);n=V((math.cos(th),-math.sin(th),0));w=V((math.sin(th),math.cos(th),0));z=V((0,0,1));c=V((1.44,-.44,3.22))
     # u は正面から見て左右（+u＝体の後ろ側）
