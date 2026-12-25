@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>カラドリウス 立体モデル</title>
+<meta name="claude:search" content="機甲戦線グランヴァルドのロボット「カラドリウス」の3Dモデルを、指やマウスで回して見るページ。正面・横・背面・顔などの向きのボタン、盾・銃・剣を外すボタン、元の設定画との見くらべができる。紺と金の騎士型の機体。3Dビューア、ターンテーブル。">
+<style>
+:root{color-scheme:light;--ink:#1d2433;--navy:#2a3348;--gold:#a57c34;--bg:#c9d0d6}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",sans-serif;overflow:hidden}
+#v{position:fixed;inset:0;touch-action:none}canvas{display:block;outline:none}
+h1{position:fixed;left:16px;top:12px;margin:0;font-size:22px;line-height:1.15;font-weight:700;pointer-events:none}
+h1 small{display:block;font-size:13px;font-weight:500;opacity:.75;margin-top:3px}
+#ui{position:fixed;left:0;right:0;bottom:0;padding:8px 12px 14px;display:grid;gap:8px;justify-items:center}
+.row{display:flex;gap:6px;max-width:100%;scroll-snap-type:x proximity;overflow-x:auto;scrollbar-width:none}
+button{flex:none;min-height:44px;padding:0 14px;border:0;border-radius:6px;background:#f4f6f7e6;color:var(--ink);font:500 15px/1 inherit;font-family:inherit;cursor:pointer}
+button[aria-pressed=true]{background:var(--navy);color:#fff}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
+#load{position:fixed;inset:0;display:grid;place-content:center;text-align:center;gap:10px;background:var(--bg)}
+#bar{width:220px;height:6px;background:#0002;border-radius:3px;overflow:hidden}#bar i{display:block;height:100%;width:0;background:var(--gold)}
+#ref{position:fixed;right:12px;top:12px;width:min(46vw,560px);border-radius:6px;overflow:hidden;box-shadow:0 4px 18px #0003;background:#e6eaee}#ref img{display:block;width:100%;height:auto}
+#ref[hidden],#load[hidden]{display:none}
+@media(max-width:700px){#ref{left:12px;width:auto;top:64px}}
+@media(max-width:440px){button{padding:0 10px;font-size:14px}.row{gap:5px}}
+@media(max-height:480px){#ui{grid-auto-flow:column;justify-content:center;padding-bottom:8px}button{min-height:40px;padding:0 11px;font-size:14px}}
+</style></head><body>
+<div id="v"></div>
+<h1>カラドリウス<small>1本指で回す・2本指で拡大</small></h1>
+<div id="ref" hidden><img width="1344" height="756" src="ref.jpg" alt="元の設定画（正面・横・背面・斜め）"></div>
+<div id="ui">
+ <div class="row" id="views"></div>
+ <div class="row"><button id="spin" aria-pressed="true">自動で回す</button><button data-part="shield" aria-pressed="true">盾</button><button data-part="rifle" aria-pressed="true">銃</button><button data-part="mg" aria-pressed="true">背中の銃</button><button data-part="sword" aria-pressed="true">剣</button><button id="cmp" aria-pressed="false">設定画</button></div>
+</div>
+<div id="load"><div id="msg">読み込み中</div><div id="bar"><i></i></div></div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module">
+import * as T from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+const $=s=>document.querySelector(s),box=$('#v');
+const R=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+R.setPixelRatio(Math.min(devicePixelRatio,2));R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.12;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;box.append(R.domElement);
+const S=new T.Scene(),BG=new T.Color('#c9d0d6');S.background=BG;S.fog=new T.Fog(BG,16,34);
+const cam=new T.PerspectiveCamera(24,1,.1,80),oc=new OrbitControls(cam,R.domElement);
+oc.enableDamping=true;oc.dampingFactor=.08;oc.enablePan=true;oc.minDistance=2;oc.maxDistance=30;oc.maxPolarAngle=Math.PI*.60;oc.autoRotateSpeed=1.4;
+// 金属に映りこむスタジオの明かり
+function env(){const s=new T.Scene();s.background=new T.Color(.33,.34,.36);const p=(c,i,w,h,x,y,z)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({color:new T.Color(c).multiplyScalar(i),side:T.DoubleSide}));m.position.set(x,y,z);m.lookAt(0,0,0);s.add(m)};
+ p('#ffffff',5.5,9,5,-3,9,3);p('#fff2dc',5,3,8,-9,3,5);p('#f2f5fa',4,2.4,9,9,3,3);p('#eef2f8',4.4,6,3,2,5,-9);p('#ffffff',2,7,2,0,1.5,10);p('#8d8578',.7,24,24,0,-7,0);
+ const g=new T.PMREMGenerator(R),t=g.fromScene(s,.03).texture;g.dispose();return t}
+S.environment=env();S.environmentIntensity=.95;
+const key=new T.DirectionalLight('#fff4e4',2.6);key.position.set(-5,13,8);key.castShadow=true;key.shadow.mapSize.set(2048,2048);Object.assign(key.shadow.camera,{left:-4,right:4,top:5,bottom:-4,near:1,far:26});key.shadow.bias=-.0004;key.shadow.normalBias=.012;key.shadow.radius=4;key.target.position.set(0,2.6,0);S.add(key,key.target);
+const rim=new T.DirectionalLight('#eef3ff',1.4);rim.position.set(6,6,-8);S.add(rim);
+const fl=new T.Mesh(new T.CircleGeometry(40,64),new T.MeshStandardMaterial({color:'#c3cad0',roughness:.95,metalness:0,envMapIntensity:.8}));fl.rotation.x=-Math.PI/2;fl.receiveShadow=true;S.add(fl);
+const VIEWS={ '斜め':[[.60,.10,1],[.12,3.02,0],15.5],'正面':[[0,.02,1],[0,3.02,0],15.5],'横':[[-1,.02,0],[0,3.02,0],15.5],'背面':[[0,.02,-1],[0,3.02,0],15.5],'顔':[[.55,.02,1],[.1,5.38,.1],3.9],'上半身':[[.45,.12,1],[.1,4.5,.1],8],'右手':[[-.75,.05,1],[-1.2,3.1,.2],5],'盾':[[.89,.05,.5],[1.4,3.2,.4],8.5],'背中':[[-.35,.2,-1],[0,4.4,-.2],7.5],'足もと':[[-.6,.25,1],[0,1.1,0],8]};
+let go=null,named='斜め';
+const TOP=()=>{const r=$('#ref');return !r.hidden&&innerWidth<=700?r.offsetTop+r.offsetHeight+6:innerHeight<480?8:62},UIH=()=>$('#ui').offsetHeight,fit=k=>k*Math.max(innerHeight/(innerHeight-UIH()-TOP()),.60/cam.aspect);
+function view(n,now){const[d,t,k]=VIEWS[n],T1=new T.Vector3(...t),P=new T.Vector3(...d).normalize().multiplyScalar(fit(k)).add(T1);named=n;for(const b of $('#views').children)b.setAttribute('aria-pressed',b.textContent===n);
+ if(now||matchMedia('(prefers-reduced-motion:reduce)').matches){cam.position.copy(P);oc.target.copy(T1);oc.update();return}
+ go={t:0,a:new T.Spherical().setFromVector3(cam.position.clone().sub(oc.target)),b:new T.Spherical().setFromVector3(P.clone().sub(T1)),c:oc.target.clone(),d:T1};let e=go.b.theta-go.a.theta;e=((e+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;go.b.theta=go.a.theta+e}
+$('#views').innerHTML=Object.keys(VIEWS).map(n=>`<button aria-pressed="false">${n}</button>`).join('');
+$('#views').onclick=e=>{if(e.target.tagName==='BUTTON'){spin(false);view(e.target.textContent)}};
+function spin(v){oc.autoRotate=v;$('#spin').setAttribute('aria-pressed',v)}
+$('#spin').onclick=()=>spin(!oc.autoRotate);$('#cmp').onclick=e=>{const r=$('#ref');r.hidden=!r.hidden;e.currentTarget.setAttribute('aria-pressed',!r.hidden);size();view(named||'斜め')};
+oc.addEventListener('start',()=>{go=null;named=null;for(const b of $('#views').children)b.setAttribute('aria-pressed',false)});
+function size(){const w=innerWidth,h=innerHeight;R.setSize(w,h);cam.aspect=w/h;cam.setViewOffset(w,h,0,(UIH()-TOP())/2,w,h);cam.updateProjectionMatrix()}
+addEventListener('resize',()=>{size();if(named&&!go)view(named,1)});size();view('斜め',1);
+const spinOK=!matchMedia('(prefers-reduced-motion:reduce)').matches;spin(spinOK);
+let got=0;const TOTAL=__TOTAL__;
+async function get(u){const r=await fetch(u);if(!r.ok)throw Error(u+' '+r.status);const rd=r.body.getReader(),a=[];for(;;){const{done,value}=await rd.read();if(done)break;a.push(value);got+=value.length;$('#bar i').style.width=Math.min(100,got/TOTAL*100)+'%'}return new Blob(a)}
+async function tex(u,c){const b=await get(u),i=await createImageBitmap(b,{colorSpaceConversion:'none',imageOrientation:'none'}),t=new T.Texture(i);t.flipY=false;t.colorSpace=c?T.SRGBColorSpace:T.NoColorSpace;t.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy());t.wrapS=t.wrapT=T.RepeatWrapping;t.needsUpdate=true;return t}
+try{
+ const[g,col,orm]=await Promise.all([get('__GLB__').then(b=>b.arrayBuffer()).then(b=>new GLTFLoader().parseAsync(b,'')),tex('color.jpg',1),tex('orm.jpg',0)]);
+ const armor=new T.MeshStandardMaterial({map:col,aoMap:orm,roughnessMap:orm,metalnessMap:orm,roughness:1,metalness:1,aoMapIntensity:1}),hair=new T.MeshStandardMaterial({vertexColors:true,roughness:.62,metalness:0,side:T.DoubleSide}),glow=new T.MeshBasicMaterial({color:'#ffcf63',toneMapped:false});
+ const m=g.scene;m.traverse(o=>{if(!o.isMesh)return;const n=o.material.name;o.material=n==='hair_mat'?hair:n==='glow_mat'?glow:armor;o.castShadow=n!=='glow_mat';o.receiveShadow=true});S.add(m);
+ for(const b of document.querySelectorAll('[data-part]'))b.onclick=()=>{const o=m.getObjectByName(b.dataset.part);o.visible=!o.visible;b.setAttribute('aria-pressed',o.visible)};
+ $('#load').hidden=true;window.__ok=1;
+}catch(e){console.error(e);$('#msg').textContent='読み込めなかったよ。ページを開き直してみてね。'}
+const ck=new T.Clock();
+function frame(){const dt=Math.min(.05,ck.getDelta());if(go){go.t=Math.min(1,go.t+dt/.8);const e=1-(1-go.t)**3,a=go.a,b=go.b,s=new T.Spherical(a.radius+(b.radius-a.radius)*e,a.phi+(b.phi-a.phi)*e,a.theta+(b.theta-a.theta)*e);oc.target.lerpVectors(go.c,go.d,e);cam.position.setFromSpherical(s).add(oc.target);if(go.t>=1)go=null}oc.update(dt);R.render(S,cam)}
+window.__v={view,spin,frame,R};
+if(!location.hash.includes('still'))R.setAnimationLoop(frame);
+</script></body></html>

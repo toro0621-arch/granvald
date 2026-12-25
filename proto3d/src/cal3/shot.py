@@ -1,0 +1,27 @@
+"""確認用の画像：python shot.py out.png view [w] [spp] ; view=front|side|back|q|head...|all"""
+import sys
+from model import *
+import time
+def studio():
+    s=C.scene;s.render.engine='CYCLES';s.cycles.use_denoising=True;s.cycles.device='CPU';s.cycles.max_bounces=4;s.view_settings.view_transform='Standard'
+    w=D.worlds.new('w');s.world=w;w.use_nodes=True;w.node_tree.nodes['Background'].inputs[0].default_value=(.80,.84,.88,1);w.node_tree.nodes['Background'].inputs[1].default_value=.75
+    for r,e in(((50,0,30),2.6),((60,0,-60),.9),((70,0,170),1.0)):
+        l=D.lights.new('l','SUN');l.energy=e;l.angle=.15;o=D.objects.new('l',l);o.rotation_euler=[math.radians(q) for q in r];s.collection.objects.link(o)
+    PR={'navy':(.42,.30),'navy2':(.5,.3),'gold':(.36,.85),'gun':(.45,.6),'rifle':(.5,.4),'rifle2':(.55,.3),'steel':(.25,.95),'steel2':(.35,.9),'white':(.6,0),'olive':(.55,.1),'brown':(.6,0),'dark':(.7,0),'inner':(.5,.4)}
+    for m in D.materials:
+        m.use_nodes=True;b=m.node_tree.nodes['Principled BSDF'];b.inputs['Base Color'].default_value=(*COL[m.name],1)
+        if m.name=='glow':b.inputs['Emission Color'].default_value=(1,.62,.16,1);b.inputs['Emission Strength'].default_value=2.5
+        elif m.name in PR:b.inputs['Roughness'].default_value,b.inputs['Metallic'].default_value=PR[m.name]
+VW={'hin':((1,.35,.0),(-1.2,-.2,2.95),1.1),'hbk':((-.3,1,.1),(-1.2,-.2,2.95),1.2),'hl':((.1,1,.1),(1.2,-.1,3.1),1.5),'under':((-.3,-.6,-1),(0,0,2.6),6),'front':((0,-1,.0),(0,0,3.05),6.5),'side':((-1,0,0),(0,0,3.05),6.5),'back':((0,1,0),(0,0,3.05),6.5),'q':((.62,-1,.08),(0,0,3.05),6.5),'qb':((-.8,1,.25),(0,0,3.05),6.5),'left':((1,0,0),(0,0,3.05),6.5),'low':((-.7,-1,-.25),(0,0,3.05),6.5),'top':((-.5,-.6,1),(0,0,3.3),6.5),
+'headf':((0,-1,0),(0,-.1,5.5),1.5),'heads':((-1,0,0),(0,.15,5.5),1.7),'headq':((.62,-1,.1),(0,-.1,5.5),1.6),'chest':((.25,-1,.05),(0,0,4.4),2.9),'bust':((.62,-1,.08),(.2,0,4.6),3.3),'legs':((-.5,-1,.1),(0,0,1.3),3.0),'handr':((-.4,-1,.0),(-1.2,-.2,3.2),1.6),'handr2':((-1,-.1,.0),(-1.2,-.2,3.2),1.6),'backc':((-.35,1,.2),(0,.2,4.4),3.0),'shf':((.89,-.45,0),(1.4,-.4,3.2),3.3),'shb':((-.6,1,.1),(1.3,-.2,3.4),2.6),'foot':((-1,-.8,.3),(-.9,0,.7),1.9)}
+def shot(out,view,w=600,spp=12):
+    d,t,sc=VW[view];d=V(d).normalized();t=V(t);cam=D.cameras.new('c');cam.type='ORTHO';cam.ortho_scale=sc;o=D.objects.new('c',cam);C.scene.collection.objects.link(o);o.location=t+d*20;o.rotation_euler=(-d).to_track_quat('-Z','Y').to_euler();s=C.scene;s.camera=o;s.render.resolution_x=int(w*(.62 if sc==6.5 else 1));s.render.resolution_y=w;s.cycles.samples=spp;s.render.filepath=out;bpy.ops.render.render(write_still=True)
+if __name__=='__main__':
+    t=time.time();build();print('parts',len(PARTS),'tris',sum(len(p.vertices)-2 for o in PARTS for p in o.data.polygons),time.time()-t);studio()
+    from PIL import Image
+    ims=[]
+    W=int(sys.argv[3]) if len(sys.argv)>3 else 700;S=int(sys.argv[4]) if len(sys.argv)>4 else 10
+    for v in sys.argv[2].split(','):shot('/tmp/_s.png',v,W,S);ims.append(Image.open('/tmp/_s.png').convert('RGB'))
+    im=Image.new('RGB',(sum(i.width for i in ims),W));x=0
+    for i in ims:im.paste(i,(x,0));x+=i.width
+    im.save(sys.argv[1]);print('done',time.time()-t)
