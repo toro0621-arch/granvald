@@ -74,3 +74,8 @@
 - `mkw.py` が水つきのマップ描き出し（`e4w.py`＝第1話、`fmapw.py`＝第3・8話）を作る。`rqw.sh` で本番の絵と水の地図（最後の引数 `wm`。R＝水、G＝深さ、B＝浅瀬）を描き、`mappack.py`（第1話は `pack1.sh`）→ `wmpack.py` で `water.webp` と `wt` を入れる。
 - 水面の動きはページの WebGL（`WA_`、シェーダー）。`addw.py` が `tpl_bak6.html` に足して `e2page_tpl.html` を作る。川は曲がりに沿って東へ流れ、湖はゆらゆら、運河は灯りの映りこみがゆれる。WebGL が使えなければ止まった絵のまま。
 - 確認：`wat.js 話 x y 枚数 [カメラx,y]`。
+
+## ゆれる舟（第3話の川に2そう・第8話の運河に4そう）
+- `mkboat.py` が `fboat.py` を作り、`rqb.sh` で「舟なしの水」「舟だけの絵」「舟なしの水の地図」を描く。`mappack.py` が水を貼りかえ、舟を `boats.webp`（map.json の `bt`）にまとめる。
+- ページは機体と同じ前後の順番で舟を描き、かたむき・上下にゆらす。
+- 湖のゆらめきの強さと舟のゆれ幅は `addb.py`。ページの作り直しは `addb.py` → `addw2.py`（`addw.py` の代わり）→ `mkpage.py`。

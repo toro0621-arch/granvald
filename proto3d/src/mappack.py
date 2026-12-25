@@ -31,9 +31,15 @@ for n in map(int,sys.argv[1:]):
     for ty in range(2):
         for tx in range(3):
             a=np.asarray(Image.open(f'{PX_(n)}_full_{tx}{ty}.png').convert('RGBA')); X,Y=tx*W//3,ty*H//2; w,h=W//3,H//2; ox=a.shape[1]-w if tx==2 else X-max(0,X-24); oy=a.shape[0]-h if ty else 0; G[Y:Y+h,X:X+w]=a[oy:oy+h,ox:ox+w]
+    BT=json.load(open(f'bt{n}.json')) if os.path.exists(f'bt{n}.json') else []; SP=[]      # 舟：下の水を描いたもので置きかえ、舟は別の絵にする
+    for k,b in enumerate(BT):
+        c=np.asarray(Image.open(f'bt{n}_{k}_c.png').convert('RGB')).astype('f4'); s=np.asarray(Image.open(f'bt{n}_{k}_s.png').convert('RGBA')); x0,y0=b['r'][:2]; h,w=c.shape[:2]; m=Image.new('L',(w,h),0); m.paste(255,(10,10,w-10,h-10)); m=np.asarray(m.filter(ImageFilter.GaussianBlur(4))).astype('f4')[...,None]/255; g_=G[y0:y0+h,x0:x0+w,:3]; G[y0:y0+h,x0:x0+w,:3]=np.rint(g_*(1-m)+c*m).astype('uint8'); SP.append(s.copy())
     gm=.90 if I['t']!='night' else .84; G[...,:3]=np.clip(255*np.power(np.arange(256)/255,gm),0,255).astype('uint8')[G[...,:3]]
     if I['t']=='night':       # 夜：緑をおさえて青へ（明かりの橙は残す）
         f=G[...,:3].astype('f4'); warm=np.clip((f[...,0]-f[...,2]*1.05)/60,0,1)[...,None]; g=f.mean(2,keepdims=True); c=(f*.80+g*.20)*np.array([.80,.97,1.26],'f4'); G[...,:3]=np.clip(c*(1-warm)+f*warm,0,255).astype('uint8'); del f,c,g,warm
+    for s in SP:        # 舟の絵にも同じ色の調整
+        s[...,:3]=np.clip(255*np.power(np.arange(256)/255,gm),0,255).astype('uint8')[s[...,:3]]
+        if I['t']=='night': f=s[...,:3].astype('f4'); warm=np.clip((f[...,0]-f[...,2]*1.05)/60,0,1)[...,None]; g=f.mean(2,keepdims=True); c=(f*.80+g*.20)*np.array([.80,.97,1.26],'f4'); s[...,:3]=np.clip(c*(1-warm)+f*warm,0,255).astype('uint8')
     X0=300+CX*PX-LW/2; Y0=403-CY*SN*PX-2.654*CS*PX-LH/2; top=1.1 if n in(2,6) else 1.
     f=(np.clip((-560*top-(Y0+np.arange(H)/Q))/900,0,1)**1.1*.58).astype('f4')
     for y in np.nonzero(f)[0]: G[y,:,:3]=(G[y,:,:3]*(1-f[y])+np.array(HAZE[I['t']],'f4')*f[y]).astype('uint8')
@@ -41,12 +47,18 @@ for n in map(int,sys.argv[1:]):
     ids=np.load(f'{PX_(n)}_ids.npy'); J=json.load(open(f'{PX_(n)}_ids.json')); it=[]; assert ids.shape==(H,W); order=np.argsort(ids,axis=None,kind='stable'); fl=ids.ravel()[order]
     for i,(k,y) in enumerate(J['ids'],1):
         a,b=np.searchsorted(fl,[i,i+1])
-        if b-a<30: continue
+        if b-a<30 or any(i==q['id'] for q in BT): continue
         p=order[a:b]; ys,xs=p//W,p%W; x0,x1,y0,y1=max(0,xs.min()-2),xs.max()+3,max(0,ys.min()-2),ys.max()+3
         m=Image.fromarray(((ids[y0:y1,x0:x1]==i)*255).astype('uint8')).filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.GaussianBlur(.6)); im=Image.fromarray(G[y0:y1,x0:x1].copy()); im.putalpha(m); it.append((im,int(x0),int(y0),k,y))
     it.sort(key=lambda f:-f[0].height); P=pack([f[0] for f in it],3600,o+'/occ.webp',82); PS=pack([small(f[0]) for f in it],2400,o+'/occ_s.webp',82)
     for t_,L_ in OVR.get(n,{}).items():
         for c in J['cells']:
             if (c[0],27-c[1]) in L_: c[3]=t_
+    bt=[]
+    if BT:
+        cr=[]
+        for b,s in zip(BT,SP):
+            f_=np.array(HAZE[I['t']],'f4'); hz=f[b['r'][1]:b['r'][1]+s.shape[0],None,None]; s[...,:3]=(s[...,:3]*(1-hz)+f_*hz).astype('uint8'); im=Image.fromarray(s); q=im.getbbox(); assert q; q=(max(0,q[0]-2),max(0,q[1]-2),min(im.width,q[2]+2),min(im.height,q[3]+2)); cr.append((im.crop(q),b['r'][0]+q[0],b['r'][1]+q[1],b))
+        ps=pack([c[0] for c in cr],1200,o+'/boats.webp',90); bt=[dict(r=p+[x,y],y=b['y'],c=[round(v,1) for v in b['c']],s=round(1.3+k*2.17,2)) for k,(p,(im,x,y,b)) in enumerate(zip(ps,cr))]
     ty={(c[0],27-c[1]):c[3] for c in J['cells']}; R=I['ro']; bad=[] if not R else [(k,R[k],ty[R[k]]) for k in('cal','bru','otto','mat') if ty[R[k]] in 'XDHR']+[(f,ty[f[1:]]) for f in R['foe'] if ty[f[1:]] in 'XDHR']; print('置けない',bad)
-    json.dump(dict(occ=[dict(r=p+[x0,y0],y=y,k=k[0]) for p,(im,x0,y0,k,y) in zip(P,it)],occs=PS,cells=J['cells'],smoke=J['smoke'],q=Q,img=[round(X0,2),round(Y0,2),LW,LH],ro=R,n=I['n'],t=I['t'],hm=J.get('hm'),fl=J.get('fl','')),open(o+'/map.json','w'),separators=(',',':'),ensure_ascii=False); print(n,'部品',len(it))
+    json.dump(dict(occ=[dict(r=p+[x0,y0],y=y,k=k[0]) for p,(im,x0,y0,k,y) in zip(P,it)],occs=PS,cells=J['cells'],smoke=J['smoke'],q=Q,img=[round(X0,2),round(Y0,2),LW,LH],ro=R,n=I['n'],t=I['t'],hm=J.get('hm'),fl=J.get('fl',''),**({'bt':bt} if bt else {})),open(o+'/map.json','w'),separators=(',',':'),ensure_ascii=False); print(n,'部品',len(it))
