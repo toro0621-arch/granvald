@@ -114,3 +114,4 @@
 - 立ち絵：`src/talk/mkall.py`・`mkre.py`（設定画から切り出して大きくする。Real-ESRGAN の `RealESRGAN_x4plus_anime_6B.pth` を `mkonnx.py` で変換して使う）→ `cut.py`（背景を抜く）。背景は縦長の絵の一部を切り出して大きくした仮のもの。戦闘中の会話の背景は `field.js` で撮ったマップ。
 - 曲は本体の `assets/bgm/*.dat` を `talk/bgm/` に置く（重複するのでここには入れていない）。
 - 確認：`src/talk/all.js`（全話の会話を3つの画面サイズで最後まで送る＋マップとのつなぎ）。
+- 腰アーマー5枚は、ちょうつがい（`model.py` の `hinge`）で腰につないである。cskirt・fskirt_R/L・sskirt_R/L として独立しているので、軸のまわりに揺らせる
