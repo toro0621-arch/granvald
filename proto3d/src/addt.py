@@ -12,7 +12,7 @@ r('<button id="lsm">メニュー</button>','<button id="lst">会話</button><but
 r("\n}</script></body></html>","""
 // ---- 会話パート ----
 let tkWas=false;
-async function talk(on,n){if(on){if(inB||mbusy||Object.values(U).some(u=>u.busy))return;tkWas=LS;document.body.classList.remove('mn');const f=$('tk');document.body.classList.add('tk');hold=true;if(!f.src)f.src='talk/?ep='+cur;else f.contentWindow.postMessage({t:'open',ep:cur},'*');land(true);}
+async function talk(on,n){if(on){if(inB||mbusy||Object.values(U).some(u=>u.busy))return;tkWas=LS;document.body.classList.remove('mn');const f=$('tk');document.body.classList.add('tk');hold=true;if(!f.src)f.src='talk/index.html?ep='+cur;else f.contentWindow.postMessage({t:'open',ep:cur},'*');land(true);}
  else{document.body.classList.remove('tk');hold=false;if(n){if(n!=cur)await setMap(n);}else if(!tkWas)land(false);}}
 $('lst').onclick=$('tkb').onclick=()=>talk(true);
 addEventListener('message',e=>{if(e.source!=$('tk').contentWindow)return;if(e.data?.t=='talkClose')talk(false);if(e.data?.t=='talkEnd')talk(false,e.data.ep);});
