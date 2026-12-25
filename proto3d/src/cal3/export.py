@@ -14,7 +14,7 @@ for o in PARTS:
     app(o);m=o.data.materials[0].name
     dm=sorted(o.dimensions);th=0 if m in('dark','glow','decal') else min(1,.18+dm[1]*1.5) if dm[0]>.03 else (.35 if dm[1]>.09 else 0)
     if m!='white':
-        a=o.data.color_attributes.new('Color','FLOAT_COLOR','POINT');a.data.foreach_set('color',[th,th,th,1]*len(o.data.vertices))
+        a=o.data.color_attributes.new('Color','FLOAT_COLOR','CORNER');ei=[k for k,q in enumerate(o.data.materials) if q.name=='edge'];kk=[];[kk.extend([th,1. if p.material_index in ei else 0.,{'navy':1.,'navy2':1.,'gun':.6}.get(m,.3),1.]*len(p.vertices)) for p in o.data.polygons];a.data.foreach_set('color',kk)
     if m=='white':
         a=o.data.color_attributes.new('Color','FLOAT_COLOR','POINT');k=rn.uniform(.80,1);n=len(o.data.vertices)
         for i,v in enumerate(a.data):
@@ -73,7 +73,6 @@ def nodes(m,mode):
         # 汚れ：灰緑のくすみ、茶色のにじみ、たての流れ
         col=mix(mth('MULTIPLY',mth('SUBTRACT',blot,.47),3.2 if paint else 1.2,True),b0,tuple(q*.62+w for q,w in zip(b0,(.030,.034,.031) if paint else (.03,.02,.008))))
         col=mix(mth('MULTIPLY',mth('SUBTRACT',big,.55),2.2,True),col,tuple(q*.75+w for q,w in zip(b0,(.022,.014,.006))))
-        if n=='edge':col=mix(mth('ADD',.18,mth('MULTIPLY',mth('SUBTRACT',fine,.36),3.6),True),col,c)
         cv=ao(.11);cav=mth('SUBTRACT',1,cv,True)
         col=mix(mth('MULTIPLY',cav,1.25 if n!='decal' else 0,True),col,(.011,.0085,.0065) if n!='gold' else (.060,.030,.010))
         e=tuple(min(.9,q*(1.45 if n=='gold' else 2.6)+(.03 if n!='gold' else 0)) for q in c)
@@ -83,9 +82,16 @@ def nodes(m,mode):
     else:
         cb=new('ShaderNodeCombineColor');L.new(ao(1.1,k=10),cb.inputs[0]);L.new(mth('ADD',ro-.20,mth('SUBTRACT',mth('ADD',mth('MULTIPLY',blot,.24),mth('MULTIPLY',strk,.16)),mth('MULTIPLY',edge,.06)),True),cb.inputs[1]);L.new(mth('ADD',me,mth('MULTIPLY',edge,.25 if n not in('dark','brown') else 0),True),cb.inputs[2]);L.new(cb.outputs[0],em.inputs[0])
     im=new('ShaderNodeTexImage');im.image=ic if mode=='c' else io;nt.nodes.active=im;im.select=True
+# 動く部品どうしの影が焼き付かないよう、部位ごとに離して焼く
+keep={'body','hip','head','shoulder_R','shoulder_L'};OFS=np.array([0. if n in keep else 14.*(k+1) for k,n in enumerate(names)])
+def apart(sg):
+    n=len(A.data.vertices);vb=np.zeros(n,int);lv=np.zeros(len(A.data.loops),int);A.data.loops.foreach_get('vertex_index',lv);vb[lv]=np.repeat(F_,LT)
+    co=np.zeros(n*3,np.float32);A.data.vertices.foreach_get('co',co);co=co.reshape(-1,3);co[:,0]+=sg*OFS[vb];A.data.vertices.foreach_set('co',co.ravel());A.data.update()
+H.hide_render=G.hide_render=True;apart(1)
 for mode,im,f in(('c',ic,'color'),('o',io,'orm')):
     for m in {m for m in A.data.materials}:nodes(m,mode)
     bpy.ops.object.bake(type='EMIT');im.filepath_raw=f'{out}/{f}.png';im.file_format='PNG';im.save();print(f,time.time()-T,flush=True)
+apart(-1);H.hide_render=G.hide_render=False
 # 部位ごとに分けて、関節つきの入れ子にする
 def single(o,n):
     m=D.materials.new(n);m.use_nodes=True;o.data.materials.clear();o.data.materials.append(m)

@@ -110,9 +110,9 @@ def mark(bone,p,ray,w=.10,rows=2,up=(0,0,1),seed=[5]):
     if h[0] is None:print('MARK',p);return
     n=h[1] if h[1].dot(ray)<0 else -h[1];s=V(up).cross(n).normalized();u=n.cross(s).normalized();vs=[];fs=[]
     for r in range(rows):
-        x=-w/2;H=.0085 if r else .012;y=-r*.024
-        while x<w/2-.006:
-            l=min(rn.uniform(.007,.022),w/2-x);c=h[0]+u*y+n*.0025;b=len(vs);vs+=[c+s*x,c+s*(x+l),c+s*(x+l)+u*H,c+s*x+u*H];fs.append((b,b+1,b+2,b+3));x+=l+.006
+        x=-w/2;H=.0065 if r else .010;y=-r*.0165
+        while x<w/2-.003:
+            l=min(rn.uniform(.0035,.011),w/2-x);c=h[0]+u*y+n*.0025;b=len(vs);vs+=[c+s*x,c+s*(x+l),c+s*(x+l)+u*H,c+s*x+u*H];fs.append((b,b+1,b+2,b+3));x+=l+(.0028 if rn.random()<.8 else .009)
         w*=rn.uniform(.55,1)
     o=mesh(vs,fs,'decal',out=lambda q:n,bev=0);o['bone']=bone;return o
 def mirror(obs):

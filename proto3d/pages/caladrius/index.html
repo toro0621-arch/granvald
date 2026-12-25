@@ -49,7 +49,7 @@ S.environment=env();
 const key=new T.DirectionalLight('#fff6ea',4.3);key.position.set(-5,13,8);key.castShadow=true;key.shadow.mapSize.set(2048,2048);Object.assign(key.shadow.camera,{left:-4,right:4,top:5,bottom:-4,near:1,far:26});key.shadow.bias=-.0004;key.shadow.normalBias=.012;key.shadow.radius=1.6;key.target.position.set(0,2.6,0);S.add(key,key.target);
 const rim=new T.DirectionalLight('#dbe7ff',.9);rim.position.set(6,6,-8);S.add(rim);
 const fl=new T.Mesh(new T.CircleGeometry(40,64),new T.MeshLambertMaterial({color:'#b4bcc3',emissive:'#5f666d',emissiveIntensity:0}));fl.rotation.x=-Math.PI/2;fl.receiveShadow=true;S.add(fl);
-const VIEWS={ '斜め':[[.60,.10,1],[.12,3.02,0],15.5],'マップ風':[[-.9,.62,1.1],[0,2.6,.2],19],'正面':[[0,.02,1],[0,3.02,0],15.5],'横':[[-1,.02,0],[0,3.02,0],15.5],'背面':[[0,.02,-1],[0,3.02,0],15.5],'顔':[[.55,.02,1],[.1,5.38,.1],3.9],'上半身':[[.45,.12,1],[.1,4.5,.1],8],'右手':[[-.75,.05,1],[-1.2,3.1,.2],5],'盾':[[.89,.05,.5],[1.4,3.2,.4],8.5],'背中':[[-.35,.2,-1],[0,4.4,-.2],7.5],'腰':[[-.35,.12,1],[0,3.5,.3],4.6],'足もと':[[-.6,.25,1],[0,1.1,0],8]};
+const VIEWS={ '斜め':[[.60,.10,1],[.12,3.02,0],15.5],'マップ風':[[-.9,.62,1.1],[0,2.6,.2],19],'正面':[[0,.02,1],[0,3.02,0],15.5],'横':[[-1,.02,0],[0,3.02,0],15.5],'背面':[[0,.02,-1],[0,3.02,0],15.5],'顔':[[.55,.02,1],[.1,5.38,.1],3.9],'上半身':[[.45,.12,1],[.1,4.5,.1],8],'右手':[[-.75,.05,1],[-1.2,3.1,.2],5],'盾':[[.89,.05,.5],[1.4,3.2,.4],8.5],'背中':[[-.35,.2,-1],[0,4.4,-.2],7.5],'腰':[[-.35,.12,1],[0,3.5,.3],4.6],'ひじ':[[-.45,.05,1],[-.95,4.0,0],2.6],'ひざ':[[-.14,.05,1],[-.66,2.0,.4],3],'剣':[[.75,.08,-1],[.75,3.4,-.5],4],'足もと':[[-.6,.25,1],[0,1.1,0],8]};
 let go=null,named='斜め';
 const TOP=()=>{const r=$('#ref');return !r.hidden&&innerWidth<=700?r.offsetTop+r.offsetHeight+6:innerHeight<480?8:62},UIH=()=>$('#ui').offsetHeight,fit=k=>k*Math.max(innerHeight/(innerHeight-UIH()-TOP()),.60/cam.aspect);
 function view(n,now){const[d,t,k]=VIEWS[n],T1=new T.Vector3(...t),P=new T.Vector3(...d).normalize().multiplyScalar(fit(k)).add(T1);named=n;for(const b of $('#views').children)b.setAttribute('aria-pressed',b.textContent===n);
@@ -63,15 +63,22 @@ oc.addEventListener('start',()=>{go=null;named=null;for(const b of $('#views').c
 function size(){const w=innerWidth,h=innerHeight;R.setSize(w,h);cam.aspect=w/h;cam.setViewOffset(w,h,0,(UIH()-TOP())/2,w,h);cam.updateProjectionMatrix()}
 addEventListener('resize',()=>{size();if(named&&!go)view(named,1)});size();view('斜め',1);
 const spinOK=!matchMedia('(prefers-reduced-motion:reduce)').matches;spin(spinOK);
-let got=0;const TOTAL=9298569;
+let got=0;const TOTAL=9448018;
 async function get(u){const r=await fetch(u);if(!r.ok)throw Error(u+' '+r.status);const rd=r.body.getReader(),a=[];for(;;){const{done,value}=await rd.read();if(done)break;a.push(value);got+=value.length;$('#bar i').style.width=Math.min(100,got/TOTAL*100)+'%'}return new Blob(a)}
 // アニメ塗り：明るい面・中間・影をはっきり分ける。金属の部分だけ、するどい光を1つのせる
 const GR=(()=>{const n=256,d=new Uint8Array(n*4),st=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};for(let i=0;i<n;i++){const x=i/(n-1)*2-1,v=.52*st(.02,.09,x)+.48*st(.60,.67,x);d.set([v*255,v*255,v*255,255],i*4)}const t=new T.DataTexture(d,n,1);t.minFilter=t.magFilter=T.LinearFilter;t.needsUpdate=true;return t})();
 const wind={uW:{value:0},uT:{value:0}},WIND=`float wd=length(transformed-vec3(0.,.80,-.05));wd=smoothstep(.12,1.05,wd);transformed+=uW*wd*vec3(.05*sin(uT*7.5+transformed.y*5.),.10+.07*sin(uT*15.+transformed.z*5.),-.20);`;
 function toon(o,orm){const m=new T.MeshToonMaterial({gradientMap:GR,fog:false,...o});m.onBeforeCompile=s=>{
- if(orm){s.uniforms.uO={value:orm};s.uniforms.uK=KD;s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D uO;uniform vec3 uK;').replace('#include <opaque_fragment>',`float mt=smoothstep(.72,.86,texture2D(uO,vMapUv).b);vec3 hv=normalize(normalize(uK)+normalize(vViewPosition));float sp=smoothstep(.93,.955,dot(normal,hv));outgoingLight+=diffuseColor.rgb*mt*(sp*1.5+.12);\n#include <opaque_fragment>`)}
+ if(orm){worn(s,'.50');s.uniforms.uO={value:orm};s.uniforms.uK=KD;s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D uO;uniform vec3 uK;').replace('#include <opaque_fragment>',`float mt=smoothstep(.72,.86,texture2D(uO,vMapUv).b);vec3 hv=normalize(normalize(uK)+normalize(vViewPosition));float sp=smoothstep(.93,.955,dot(normal,hv));outgoingLight+=diffuseColor.rgb*mt*(sp*1.5+.12);\n#include <opaque_fragment>`)}
  else{Object.assign(s.uniforms,wind);s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nuniform float uW,uT;').replace('#include <begin_vertex>','#include <begin_vertex>\n'+WIND)}};return m}
-const real=(o,orm)=>{const m=new T.MeshStandardMaterial({roughness:.8,metalness:0,fog:false,...o,...(orm?{roughnessMap:orm,metalnessMap:orm,roughness:1,metalness:1}:{})});if(!orm)m.onBeforeCompile=s=>{Object.assign(s.uniforms,wind);s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nuniform float uW,uT;').replace('#include <begin_vertex>','#include <begin_vertex>\n'+WIND)};return m};
+const NOISE=`float hh(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}float vn(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(hh(i),hh(i+vec3(1,0,0)),f.x),mix(hh(i+vec3(0,1,0)),hh(i+vec3(1,1,0)),f.x),f.y),mix(mix(hh(i+vec3(0,0,1)),hh(i+vec3(1,0,1)),f.x),mix(hh(i+vec3(0,1,1)),hh(i+vec3(1,1,1)),f.x),f.y),f.z);}`;
+function worn(s,k){s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec4 color;varying vec3 vE;varying vec3 vL;').replace('#include <begin_vertex>','#include <begin_vertex>\nvE=color.rgb;vL=position;');
+ s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vE;varying vec3 vL;'+NOISE).replace('#include <map_fragment>',`#include <map_fragment>
+ {float px=length(fwidth(vL)),n1=vn(vL*13.),n2=vn(vL*47.),n3=vn(vL*120.),fd=1.-smoothstep(.004,.012,px);
+ diffuseColor.rgb*=mix(1.,.90+.20*n3,fd)*(.95+.10*n2);
+ float e=vE.g*smoothstep(.34,.70,n1*.60+n2*.40);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.120,.128,.132),e*${k});
+ float c=smoothstep(.80,.86,vn(vL*95.+7.))*smoothstep(.60,.74,vn(vL*9.))*step(.9,vE.b)*fd;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.12,.13,.135),c*.32);}`)}
+const real=(o,orm)=>{const m=new T.MeshStandardMaterial({roughness:.8,metalness:0,fog:false,...o,...(orm?{roughnessMap:orm,metalnessMap:orm,roughness:1,metalness:1}:{})});m.onBeforeCompile=orm?s=>worn(s,'.80'):s=>{Object.assign(s.uniforms,wind);s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nuniform float uW,uT;').replace('#include <begin_vertex>','#include <begin_vertex>\n'+WIND)};return m};
 let looks=null;
 function look(anime){for(const[o,h]of lines)o.material=looks[anime?'a':'r'][h?1:0];ink.uniforms.uP.value=anime?1:.42;inkH.uniforms.uP.value=anime?1:.5;
  R.toneMapping=anime?T.NoToneMapping:T.ACESFilmicToneMapping;R.toneMappingExposure=anime?1:1.06;hemi.intensity=anime?1.75:.25;key.intensity=anime?4.3:3.3;rim.intensity=anime?.9:1.7;key.shadow.radius=anime?1.6:5;S.environmentIntensity=anime?0:.80;for(const l of eyes)l.intensity=anime?0:l.userData.i;fl.material.emissiveIntensity=anime?0:1;$('#cel').setAttribute('aria-pressed',!!anime);glowM&&glowM.color.set(anime?'#ffcf63':'#ffe08a');LOOK=anime}
@@ -110,6 +117,6 @@ try{
 }catch(e){console.error(e);$('#msg').textContent='読み込めなかったよ。ページを開き直してみてね。'}
 const ck=new T.Clock();
 function frame(fx){const dt=typeof fx==='number'&&fx<1?fx:Math.min(.05,ck.getDelta());if(go){go.t=Math.min(1,go.t+dt/.8);const e=1-(1-go.t)**3,a=go.a,b=go.b,s=new T.Spherical(a.radius+(b.radius-a.radius)*e,a.phi+(b.phi-a.phi)*e,a.theta+(b.theta-a.theta)*e);oc.target.lerpVectors(go.c,go.d,e);cam.position.setFromSpherical(s).add(oc.target);if(go.t>=1)go=null}runStep(dt);oc.update(dt);KD.value.copy(key.position).sub(key.target.position).transformDirection(cam.matrixWorldInverse);R.render(S,cam)}
-window.__v={view,spin,frame,R,mode,set:(a,b)=>{ph=a;w=b}};
+window.__v={view,spin,frame,R,mode,set:(a,b)=>{ph=a;w=b},links:()=>{const o={};for(const n of['shin_R','foot_R','shin_L','foot_L','hand_R','shield']){const q=S.getObjectByName(n),v=new T.Vector3(.3,.2,.3);q.updateWorldMatrix(true,false);o[n]=v.applyMatrix4(q.matrixWorld).toArray()}return o}};
 if(!location.hash.includes('still'))R.setAnimationLoop(frame);
 </script></body></html>

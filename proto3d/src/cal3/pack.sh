@@ -6,6 +6,6 @@ from PIL import Image
 d=sys.argv[1];Image.open(d+'/color.png').convert('RGB').save('web/color.jpg',quality=88,subsampling=0);Image.open(d+'/orm.png').convert('RGB').save('web/orm.jpg',quality=88,subsampling=0)
 im=Image.open('/mnt/user-data/uploads/0967a049-image.jpg').convert('RGB');im.save('web/ref.jpg',quality=88)
 P
-npx -y @gltf-transform/cli@4.5.1 quantize $1/raw.glb web/caladrius.glb --quantize-position 14 --quantize-normal 10 --quantize-texcoord 14 | tail -2
+npx -y @gltf-transform/cli@4.5.1 quantize $1/raw.glb web/caladrius.glb --quantize-position 16 --quantize-normal 10 --quantize-texcoord 14 | tail -2
 cp page.html web/index.html 2>/dev/null
 t=$(cat web/caladrius.glb web/color.jpg web/orm.jpg web/run.json | wc -c); sed -i "s/__TOTAL__/$t/;s/__GLB__/caladrius.glb/" web/index.html; ls -la web
