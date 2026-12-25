@@ -28,11 +28,36 @@ button[aria-pressed=true]{background:var(--gd);color:#1b1505;border-color:var(--
 #ml{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:16px;background:rgba(10,14,28,.78);font-weight:600}#ml[hidden]{display:none}
 #load{position:absolute;inset:0;display:grid;place-content:center;text-align:center;background:var(--bg)}
 #load div{width:220px;height:6px;background:#000;margin-top:10px}#load i{display:block;height:100%;width:0;background:var(--gd)}
+
+#lsb{position:absolute;right:8px;bottom:8px;min-height:44px;padding:0 14px;font-size:15px;background:#101a33e0}
+.lsx{display:none}
+body.ls{overflow:hidden;position:fixed;inset:0;background:#000}
+body.ls main{position:fixed;left:0;top:0;max-width:none;margin:0;width:var(--fw);height:var(--fh);transform-origin:0 0;overflow:hidden}
+body.ls.rot main{transform:translateX(var(--fh)) rotate(90deg)}
+body.ls #top{position:absolute;inset:0}body.ls #stage{position:absolute;inset:0;aspect-ratio:auto}
+body.ls #lsb{display:none}
+body.ls #mm{left:10px;right:auto;top:10px;width:min(23%,190px)}
+body.ls #msg{position:absolute;left:10px;bottom:10px;width:min(47%,430px);min-height:0;grid-template-columns:46px 1fr;gap:10px;padding:6px 10px 6px 6px;border:1px solid var(--ln);background:#16223fe6}
+body.ls #msg img{width:46px;height:46px}body.ls #msg p{font-size:13px;line-height:1.35}body.ls #msg b{font-size:13px}
+body.ls .lsx{display:grid}
+#hud{position:absolute;right:10px;top:10px;bottom:10px;width:104px;gap:8px;align-content:end;pointer-events:none}#hud button{pointer-events:auto;font-size:14px;min-height:46px;background:#1b2b56e6}#hud small{display:block;font-weight:400;font-size:11.5px}
+#info{position:absolute;left:calc(20px + min(23%,190px));top:10px;padding:5px 10px;background:#16223fe6;border:1px solid var(--ln);font-size:13px;line-height:1.45;font-variant-numeric:tabular-nums}body.ls #info{display:block}
+#info i{display:block;width:120px;height:5px;background:#0a0e14}#info i b{display:block;height:100%;background:#5fd0ff}
+body.ls #ctl{position:absolute;right:0;top:0;bottom:0;width:min(62%,440px);padding:10px 14px 20px;overflow-y:auto;overscroll-behavior:contain;background:#10182cf5;border-left:2px solid var(--ln);visibility:hidden;align-content:start}
+body.ls.mn #ctl{visibility:visible}
+#dim{position:absolute;inset:0;background:#0008}body.ls:not(.mn) #dim{display:none}
+body.ls #lsc{position:sticky;top:-10px;z-index:2;background:#24386c}
+body.ls #war{position:absolute;right:124px;bottom:10px;width:min(38%,290px);background:#38191df2}body.ls #war[hidden]{display:none}body.ls #war{gap:6px;padding:6px 8px 8px}body.ls #war h2{margin:0;font-size:13px}body.ls #war .r{gap:6px}body.ls #war button{min-height:44px;padding:3px 2px;font-size:14px}body.ls #war button small{font-size:11.5px}body.ls #lsc{place-content:center}
+body.ls #msg.nar{width:min(36%,330px)}
+body.ls #bt,body.ls #bh{inset:auto;left:50%;top:0;width:400px;height:592px;transform-origin:0 0;transform:scale(var(--bs)) translateX(-50%);box-shadow:0 0 0 3000px #0b0e17;z-index:5}body.ls #wipe{z-index:6}
 </style></head><body><main>
-<div id="top"><div id="stage"><canvas id="cv" width="800" height="1000"></canvas><canvas id="mm" width="560" height="310" role="img" aria-label="全体の地図。タップした場所へ画面が動きます"></canvas><div id="ml" role="status" hidden></div><div id="load">絵を読み込んでいます<div><i id="lb"></i></div></div></div>
+<div id="top"><div id="stage"><canvas id="cv" width="800" height="1000"></canvas><canvas id="mm" width="560" height="310" role="img" aria-label="全体の地図。タップした場所へ画面が動きます"></canvas><div id="ml" role="status" hidden></div><button id="lsb">横画面にする</button><div id="load">絵を読み込んでいます<div><i id="lb"></i></div></div></div>
 <div id="msg"><img id="face" alt="" src="ernst.png"><div><b id="who">カラドリウス（エルンスト）</b><p id="say">青いマスをタップすると、そこまで歩きます。</p></div></div>
 <iframe id="bt" title="戦闘アニメ" allow="autoplay" tabindex="-1"></iframe><iframe id="bh" title="戦闘アニメ（前の画面）" allow="autoplay" tabindex="-1"></iframe><div id="wipe"></div></div>
-<div id="ctl">
+<div id="info" class="lsx"></div>
+<div id="hud" class="lsx"><button id="lsu">機体を選ぶ<small id="lsn"></small></button><button id="lsz">カメラ<small id="lzn"></small></button><button id="lsm">メニュー</button><button id="lsp">縦に戻す</button></div>
+<div id="dim" class="lsx"></div>
+<div id="ctl"><button id="lsc" class="lsx">メニューを閉じる</button>
 <section id="maps"><h2>マップをえらぶ</h2><div class="mp"><button data-m="1" aria-pressed="true">第1話<small>リンデ村</small></button><button data-m="2" aria-pressed="false">第2話<small>狼の巣</small></button><button data-m="3" aria-pressed="false">第3話<small>川の渡し</small></button><button data-m="4" aria-pressed="false">第4話<small>補給基地</small></button><button data-m="5" aria-pressed="false">第5話<small>城館の夜</small></button><button data-m="6" aria-pressed="false">第6話<small>峠道</small></button><button data-m="7" aria-pressed="false">第7話<small>兵站倉庫</small></button><button data-m="8" aria-pressed="false">第8話<small>運河の夜</small></button></div></section>
 <div id="war" hidden><h2 id="wt"></h2><div class="r" id="wb"></div></div>
 <section id="vw"><h2>戦闘を自由に見る（技をタップするとすぐ始まります）</h2>
@@ -50,7 +75,8 @@ button[aria-pressed=true]{background:var(--gd);color:#1b1505;border-color:var(--
 <h2>音</h2><div class="r"><button id="snd" aria-pressed="true">効果音</button></div>
 </div></main>
 <script>{
-const $=i=>document.getElementById(i),cv=$('cv'),g=cv.getContext('2d'),W=400,H=500,PX=640/17.5/2,SN=Math.sin(22*Math.PI/180),CS=Math.cos(22*Math.PI/180),S=6.2,R=Math.SQRT1_2,RS=.7;
+let W=400,H=500,LS=false,ROT=false,warP=false;
+const $=i=>document.getElementById(i),cv=$('cv'),g=cv.getContext('2d'),PX=640/17.5/2,SN=Math.sin(22*Math.PI/180),CS=Math.cos(22*Math.PI/180),S=6.2,R=Math.SQRT1_2,RS=.7;
 // 表示：smooth＝なめらか（標準。軽い絵を細かい画面に描く）、full＝くっきり（大きい絵）、dot＝ドット風（粗い画面）
 const FINE=Math.min(2,Math.max(1.25,(devicePixelRatio||1)*Math.min(480,innerWidth)/400));
 let MODE='smooth',LITE=true,SC=FINE,M,snd=true,AC,sel='cal',range=new Map(),T=0;const IM={},cells=new Map(),fx=[],cam={x:300,y:500,z:.6,tz:.6};
@@ -115,7 +141,7 @@ const got=t=>new Promise(r=>onMsg[t]=r);
 const RD={bt:false,bh:false},BSRC={bt:'battle2/index.html',bh:'battle/index.html'};let oldB=false;
 const bfr=o=>{const k=oldB&&o.k!='golm'&&o.k!='graywolf'&&sel=='cal'?'bh':'bt';if(!$(k).getAttribute('src'))$(k).src=BSRC[k];return k;};
 addEventListener('message',e=>{const k=['bt','bh'].find(k=>e.source==$(k).contentWindow);if(!k)return;const t=e.data?.t;if(t=='ready'||t=='fail'){RD[k]=t=='ready'||null;vdraw();if(k=='bt')setTimeout(preAll,2500);if(tgt)aim(tgt);if(k=='bh')return;}onMsg[t]?.();delete onMsg[t];});
-function war(o){tgt=o;$('war').hidden=!o;if(!o)$('wb').innerHTML='';}
+function war(o){tgt=o;warP=!!o;$('war').hidden=!o;if(!o)$('wb').innerHTML='';}
 const face4=(a,b)=>{const x=b.i-a.i,y=b.j-a.j;return Math.abs(x)>=Math.abs(y)?(x>0?3:7):(y>0?5:1);};
 function aim(o){if(U[sel].busy||inB)return;const me=U[sel];$('who').textContent=o.name;$('face').src=o.face;const D=dist(me,o),at=`${here(o)}にいます。HP ${o.hp}／${o.max}。`;
  if(!WP[o.k]||!WA[me.id]){war(null);$('say').textContent=at+`${WP[o.k]?me.name.replace(/（.*/,''):o.name.replace(/（.*/,'')}の戦闘アニメは、まだありません。`;return;}
@@ -251,12 +277,12 @@ function draw(){idle();g.setTransform(SC,0,0,SC,0,0);g.imageSmoothingQuality=MOD
 const mc=$('mm'),mg=mc.getContext('2d'),mi=new Image;let mt=0;
 function mini(){const[x0,y0,w,h]=M.img,k=560/w;if(mi.naturalWidth)mg.drawImage(mi,0,0,560,310);for(const u of Object.values(U)){const[x,y]=scr(u.x,u.y,u.h);mg.fillStyle='#0b1020';mg.beginPath();mg.arc((x-x0)*k,(y-y0)*k,u.id==sel?15:12,0,7);mg.fill();mg.fillStyle=u.id==sel?'#ffd34d':u.foe?'#ff5a40':'#5fd0ff';mg.beginPath();mg.arc((x-x0)*k,(y-y0)*k,u.id==sel?12:9,0,7);mg.fill();}
  mg.strokeStyle='#fff';mg.lineWidth=4.5;mg.strokeRect((cam.x-W/2/cam.z-x0)*k,(cam.y-H/2/cam.z-y0)*k,W/cam.z*k,H/cam.z*k);}
-{let on=false;const f=e=>{const r=mc.getBoundingClientRect(),[x0,y0,w,h]=M.img;goal=[x0+(e.clientX-r.left)/r.width*w,y0+(e.clientY-r.top)/r.height*h];};mc.onpointerdown=e=>{if(inB||U[sel].busy)return;on=true;mc.setPointerCapture(e.pointerId);f(e);};mc.onpointermove=e=>on&&f(e);mc.onpointerup=mc.onpointercancel=()=>on=false;}
+{let on=false;const f=e=>{const[a,b]=at01(e,mc),[x0,y0,w,h]=M.img;goal=[x0+a*w,y0+b*h];};mc.onpointerdown=e=>{if(inB||U[sel].busy)return;on=true;mc.setPointerCapture(e.pointerId);f(e);};mc.onpointermove=e=>on&&f(e);mc.onpointerup=mc.onpointercancel=()=>on=false;}
 function clamp(){const a=W/2/cam.z,b=H/2/cam.z;const[x,y,w,hh]=M.img;cam.x=Math.max(x+a+4,Math.min(x+w-a-4,cam.x));cam.y=Math.max(y+b+6,Math.min(y+hh-b-6,cam.y));}
 let last=0,hold=false;let slow=0,cnt=0;function loop(t){if(!hold&&last&&MODE=='smooth'&&SC>1.3&&!inB&&t-last<400){slow+=t-last;if(++cnt==90){if(slow/cnt>30){SC=Math.max(1.25,SC-.35);screenSet();}slow=cnt=0;}}if(hold){last=t;requestAnimationFrame(loop);return;}const dt=Math.min(.05,(t-last)/1000);last=t;T+=dt;shT+=dt;for(const e of[...fx]){e.t+=dt;if(e.t>=e.d)fx.splice(fx.indexOf(e),1);}
  const u=U[sel];if(u.follow){const[x,y]=scr(u.x,u.y,u.h);goal=[x,y-42];}if(goal){const k=1-Math.exp(-dt*5);cam.x+=(goal[0]-cam.x)*k;cam.y+=(goal[1]-cam.y)*k;}cam.z+=(cam.tz-cam.z)*(1-Math.exp(-dt*8));clamp();if(!$('bt').classList.contains('on')&&!$('bh').classList.contains('on')){draw();if(mt++%4==0)mini();}requestAnimationFrame(loop);}
 // ---- さわる ----
-let pd=null;const pt=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H];};
+let pd=null;const at01=(e,el)=>{const r=el.getBoundingClientRect();return ROT?[(e.clientY-r.top)/r.height,(r.right-e.clientX)/r.width]:[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height];};const pt=e=>{const q=at01(e,cv);return[q[0]*W,q[1]*H];};
 cv.onpointerdown=e=>{AC??=new(window.AudioContext||window.webkitAudioContext)();AC.resume();if(inB)return;cv.setPointerCapture(e.pointerId);const p=pt(e);pd={p,c:[cam.x,cam.y],m:false};};
 cv.onpointermove=e=>{if(!pd)return;const p=pt(e),dx=p[0]-pd.p[0],dy=p[1]-pd.p[1];if(!pd.m&&Math.hypot(dx,dy)<8)return;pd.m=true;goal=null;cam.x=pd.c[0]-dx/cam.z;cam.y=pd.c[1]-dy/cam.z;clamp();};
 cv.onpointercancel=()=>pd=null;
@@ -282,11 +308,28 @@ async function setMap(n){if(mbusy||inB||Object.values(U).some(u=>u.busy))return;
 document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>setMap(+b.dataset.m));
 let wait=false;document.querySelectorAll('[data-f]').forEach(b=>b.onclick=async()=>{if(inB||Object.values(U).some(u=>u.busy))return;war(null);scrollTo({top:0,behavior:'smooth'});const o=sel,u=U[b.dataset.f];sel=u.id;u.mv=6;calc();const v=[...range.values()].filter(n=>n.n>=3),n=v[Math.random()*v.length|0];u.mv=0;if(!n){sel=o;calc();return;}
  $('who').textContent=u.name;$('face').src=u.face;await walk(u,n);$('who').textContent=u.name;$('face').src=u.face;$('say').textContent=here(u)+'まで動きました。';await sleep(900);sel=o;calc();});
-const screenSet=()=>{cv.width=Math.round(W*SC);cv.height=Math.round(H*SC);cv.className=MODE=='dot'?'dot':'';};screenSet();
+const screenSet=()=>{if(LS&&MODE=='smooth')SC=Math.min(SC,1.6);cv.width=Math.round(W*SC);cv.height=Math.round(H*SC);cv.className=MODE=='dot'?'dot':'';};screenSet();
 document.querySelectorAll('[data-v]').forEach(b=>b.onclick=async()=>{const m=b.dataset.v;if(wait||mbusy||inB||m==MODE||Object.values(U).some(u=>u.busy))return;wait=true;const lite=m!='full',t=b.textContent;
  try{if(lite!=LITE){$('ml').hidden=false;$('ml').textContent='絵を入れかえています……';scrollTo({top:0,behavior:'smooth'});await build(lite);LITE=lite;for(const k of GK)delete GP[k];pre();}MODE=m;SC=m=='dot'?1:m=='full'?2:FINE;screenSet();document.querySelectorAll('[data-v]').forEach(x=>x.setAttribute('aria-pressed',x==b));$('ml').hidden=true;}catch(e){$('ml').textContent='絵を読み込めませんでした。もう一度ためしてください。';setTimeout(()=>$('ml').hidden=true,2600);}wait=false;});
 $('ob').onclick=e=>{if(inB)return;oldB=!oldB;e.target.setAttribute('aria-pressed',oldB);if(tgt)aim(tgt);};vdraw();$('snd').onclick=e=>{snd=!snd;e.target.setAttribute('aria-pressed',snd);};
 window.__t={setMap,get cur(){return cur;},get busy(){return mbusy;},get inB(){return inB;},aim,calc,still(){goal=null;},near,U,cells,TY,scr,cam,wx,wy,get range(){return range;},pick,walk};
 const F={cal:'cal.webp',zekt:'zekt.webp',hound:'hound.webp',golm:'golm.webp',truck:'truck.webp',occ:'occ.webp',g:'ground.webp',cal_s:'cal_s.webp',zekt_s:'zekt_s.webp',foe_s:'foe_s.webp',hound_s:'hound_s.webp',golm_s:'golm_s.webp',truck_s:'truck_s.webp',occ_s:'occ_s.webp',g_s:'ground_s.webp',...Object.fromEntries(GK.flatMap(k=>{const d=/cannon|graywolf/.test(k)?'units/':'';return['','_s','_g','_gs'].map(x=>[k+x,d+k+x+'.webp']);}))},pre=async()=>{for(const k of new Set([U[sel]?.k,...Object.values(U).map(u=>u.k)]))if(GK.includes(k))await gait(k).catch(()=>0);};let n=0;ok=()=>{const b=$('lb');if(b)b.style.width=Math.min(100,++n/9*100)+'%';};
 Promise.all([fetch('meta.json').then(r=>r.json()).then(j=>{M=j;M1={wt:j.wt||null,hm:j.hm||null,fl:'',occ:j.occ,occs:j.mini.occ,cells:j.cells,smoke:j.smoke,chim:j.chim||[],q:j.q,img:j.img,t:'day'};files(1);ok();})]).then(()=>build(true)).then(()=>{$('load').remove();begin({});window.__ok=1;requestAnimationFrame(loop);gait('cal').catch(()=>0).then(()=>{$('bt').src=BSRC.bt;return got('ready');}).then(pre);}).catch(e=>{$('load').textContent='絵を読み込めませんでした。ページを開き直してください。';console.error(e);});
+// ---- 横長の画面 ----
+const HUDOUT=['#info','#hud','#dim'];
+function frame(){if(!LS)return;const vw=innerWidth,vh=innerHeight;ROT=vh>vw;const fw=Math.max(vw,vh),fh=Math.min(vw,vh),b=document.body;b.classList.toggle('rot',ROT);b.style.setProperty('--fw',fw+'px');b.style.setProperty('--fh',fh+'px');b.style.setProperty('--bs',fh/592);H=430;W=Math.round(H*fw/fh);SC=MODE=='dot'?1:MODE=='full'?2:FINE;screenSet();clamp();}
+async function land(on){if(on==LS)return;const b=document.body;LS=on;b.classList.toggle('ls',on);b.classList.remove('mn');
+ if(on){$('top').append($('war'));frame();try{await document.documentElement.requestFullscreen({navigationUI:'hide'});await screen.orientation.lock('landscape');}catch{}frame();setTimeout(frame,350);}
+ else{ROT=false;b.classList.remove('rot');$('maps').after($('war'));W=400;H=500;SC=MODE=='dot'?1:MODE=='full'?2:FINE;screenSet();clamp();try{screen.orientation.unlock();}catch{}if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});scrollTo(0,0);}
+ const u=U[sel];if(u&&!goal){const[x,y]=scr(u.x,u.y,u.h);goal=[x,y-42];}hud();}
+const ZN={'.95':'大きく','.6':'近め','.42':'ふつう','.3':'引き'};let hudS='',warO=false;
+function hud(){if(!LS)return;const u=U[sel];if(!u)return;const t=TERN[TY.get(key(u.i,u.j))],z=document.querySelector('[data-z][aria-pressed=true]').dataset.z,s=[u.id,u.hp,u.max,t?.[0],z].join();const wo=!$('war').hidden;$('msg').classList.toggle('nar',wo);if(wo&&(!warO||warP)&&tgt){const[a,b]=scr(u.x,u.y,u.h),[c,d]=scr(tgt.x,tgt.y,tgt.h);goal=[(a+c)/2+W*.20/cam.z,(b+d)/2+35];}else if(!wo&&warO&&!inB)goal=(([x,y])=>[x,y-42])(scr(u.x,u.y,u.h));warO=wo;warP=false;if(s==hudS)return;hudS=s;$('info').innerHTML='';const a=document.createElement('div');a.textContent=`HP ${u.hp}／${u.max}`;const i=document.createElement('i'),q=document.createElement('b');q.style.width=u.hp/u.max*100+'%';i.append(q);const c=document.createElement('div');c.textContent='地形：'+(t?.[0]||'―');$('info').append(a,i,c);$('lsn').textContent=UN[u.id]||'';$('lzn').textContent=ZN[z]||'';}
+setInterval(hud,150);
+$('lsb').onclick=()=>land(true);$('lsp').onclick=()=>land(false);
+$('lsm').onclick=()=>{if(!inB)document.body.classList.add('mn');};$('lsc').onclick=$('dim').onclick=()=>document.body.classList.remove('mn');
+$('lsu').onclick=()=>{const k=Object.keys(UN).filter(k=>U[k]);if(k.length)pick(k[(k.indexOf(sel)+1)%k.length]);};
+$('lsz').onclick=()=>{const b=[...document.querySelectorAll('[data-z]')];b[(b.findIndex(x=>x.getAttribute('aria-pressed')=='true')+1)%b.length].click();};
+// 結果がマップに出る操作を選んだら、メニューを閉じる
+$('ctl').addEventListener('click',e=>{if(e.target.closest('[data-m],#va button,#vb button,#nr,#nr2,#rs,[data-f],[data-d],[data-u],[data-z]'))document.body.classList.remove('mn');});
+addEventListener('resize',frame);addEventListener('keydown',e=>{if(e.key=='Escape')document.body.classList.remove('mn');});window.__ls={land,get rot(){return ROT;},get WH(){return[W,H,SC];}};
 }</script></body></html>
