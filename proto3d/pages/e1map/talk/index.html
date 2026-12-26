@@ -9,7 +9,7 @@ button{font:inherit;color:inherit;cursor:pointer}button:focus-visible{outline:3p
 @keyframes pan{from{transform:translateY(0)}to{transform:translateY(calc((100vh - 73vw)*.55))}}
 #shade{position:absolute;inset:0;background:linear-gradient(#0008,#0000 45%,#0006)}
 .p{position:absolute;bottom:0;height:calc(100vh - var(--top) + 14px);width:46vw;transition:transform .28s ease-out,opacity .28s,filter .28s;opacity:0;pointer-events:none;transform-origin:50% 100%}
-.p img{position:absolute;bottom:0;left:50%;height:100%;transform:translateX(-50%);max-width:none}
+.p img{position:absolute;bottom:0;left:50%;height:100%;transform:translateX(-50%);max-width:none}#pr img.fl{transform:translateX(-50%) scaleX(-1)}
 #pl{left:4vw;transform:translateX(-26px)}#pr{right:4vw;transform:translateX(26px)}
 .p.on{opacity:1;transform:none!important}.p.dim{filter:brightness(.5) saturate(.8);transform:scale(.96)!important}
 #mapv{position:absolute;inset:0;display:none;background:#17120d}#mapv.on{display:block}
@@ -51,7 +51,7 @@ const $=i=>document.getElementById(i),q=new URLSearchParams(location.search);let
 const KN={pre:'戦闘前',mid:'戦闘中',end:'戦闘のあと'},say=m=>parent!==window&&parent.postMessage(m,'*');
 // 絵の読み込み：同じ絵は1回だけ。失敗したら2回まで読み直す
 const IM={},im=u=>IM[u]??=new Promise(r=>{let n=0;const go=()=>{const i=new Image();i.onload=()=>(i.decode?.()||Promise.resolve()).catch(()=>{}).then(()=>r(i));i.onerror=()=>++n<3?setTimeout(go,400*n):(delete IM[u],r(null));i.src=u+(n?'?r='+n:'');};go();});
-const pu=d=>{const f=D.F[d.w];return f?`p_${f}${f=='ernst'?d.x||0:''}.webp`:null;},bu=(b)=>`bg_${b}.webp`,HAS=new Set(['road_night']);
+const pu=d=>{const f=D.F[d.w];return f?`p_${f}${(D.X||['ernst']).includes(f)?d.x||0:''}.webp`:null;},bu=(b)=>`bg_${b}.webp`,HAS=new Set(['road_night']);
 // 曲
 const KEY=new TextEncoder().encode('granvald-bgm-2026'),B={},VL=[['OFF',0],['小',.2],['中',.4],['大',.7]];let vi=2,bn=null;try{vi=+(localStorage.getItem('granvald-talk-vol')??2)}catch{}
 if(!VL[vi])vi=2;
@@ -69,7 +69,7 @@ function clr(){for(const s of['l','r']){sd[s]=null;$('p'+s).classList.remove('on
 // 立ち位置：エルンストは右。ほかの人は左。エルンストのいない場面では、話した順に左・右
 function place(d){const w=d.w;let s=sd.l==w?'l':sd.r==w?'r':null;if(!s){if(w=='エルンスト')s='r';else{let er=false;for(let j=k+1;j<L.length&&!(L[j].bg||L[j].cut||/^― /.test(L[j].t));j++)if(L[j].w=='エルンスト'){er=true;break;}
   s=!sd.l?'l':!sd.r&&!er?'r':sd.r&&sd.r!='エルンスト'?(cur=='l'?'r':'l'):'l';}
-  sd[s]=w;}cur=s;const e=$('p'+s),u=pu(d),i=e.firstElementChild;if(!i||i.dataset.u!=u){const n=i&&e.dataset.w==w;if(!n)e.classList.remove('on');const g=new Image();g.alt=w;g.dataset.u=u;g.onerror=()=>{g.style.visibility='hidden';};g.src=u;e.dataset.w=w;e.replaceChildren(g);if(!n)e.offsetWidth;}
+  sd[s]=w;}cur=s;const e=$('p'+s),u=pu(d),i=e.firstElementChild;if(!i||i.dataset.u!=u){const n=i&&e.dataset.w==w;if(!n)e.classList.remove('on');const g=new Image();g.alt=w;g.dataset.u=u;/* 新しい絵の人は右向き。右に立つときは、相手の方を向くように反転 */if(w!='エルンスト'&&(D.X||[]).includes(D.F[w]))g.className='fl';g.onerror=()=>{g.style.visibility='hidden';};g.src=u;e.dataset.w=w;e.replaceChildren(g);if(!n)e.offsetWidth;}
  for(const z of['l','r'])if(sd[z]){$('p'+z).classList.add('on');$('p'+z).classList.toggle('dim',z!=s);}return s;}
 function fx(d){if(d.m)bgm(d.m);if(d.mk!==undefined)mark=d.mk;if(d.bg){if(d.bg!='map')mark=d.mk||null;setBg(d.bg);}else if(d.om)setBg('field_'+E.id,true);else if(d.sl&&bgk.startsWith('field_'))setBg(LB||'hq');}
 let LB='';
