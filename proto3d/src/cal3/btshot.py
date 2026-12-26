@@ -1,6 +1,7 @@
 """戦闘用の絵を撮る：GD=b btshot.py 出力フォルダ 倍率(1で高さ1000) [test] [real]"""
 import sys,os,json
 from scipy.ndimage import gaussian_filter
+GA,GB=float(os.environ.get('GA','1.0')),float(os.environ.get('GB','1.6'))
 GAM,GAIN,SHD,SAT=.95,1.0,1.0,1.25
 A_=sys.argv[1:];OUT=A_[0];KS=float(A_[1]);TEST='test' in A_;AN=0 if 'real' in A_ else 1;os.makedirs(OUT,exist_ok=True)
 sys.argv=['x','o','64','64','x']
@@ -27,11 +28,17 @@ with sync_playwright() as p:
     for (n,) in J:
         us=g.evaluate("([n,q,p])=>__bt.shot(n,q,p)",[n,AN,PADX])
         ar=[np.asarray(Image.open(io.BytesIO(base64.b64decode(u.split(',')[1]))).convert('RGBA')).astype(np.float32)/255 for u in us]
-        m,sh=ar;c=m[...,:3];c=np.clip(c**GAM*GAIN,0,1);g_=c@np.float32([.3,.59,.11]);c=np.clip(g_[...,None]+(c-g_[...,None])*SAT,0,1);al=m[...,3:]
+        m,sh,gm=ar;c=m[...,:3];c=np.clip(c**GAM*GAIN,0,1);g_=c@np.float32([.3,.59,.11]);c=np.clip(g_[...,None]+(c-g_[...,None])*SAT,0,1);al=m[...,3:]
         dn=lambda x:np.asarray(Image.fromarray(x.astype(np.float32),'F').resize((W8,H8),Image.LANCZOS))
         s_=gaussian_filter(dn(sh[...,3]),3.0*Q)*SHD
         A=np.clip(dn(al[...,0]),0,1);P=np.stack([np.clip(dn(c[...,k]*al[...,0]),0,1) for k in range(3)],-1)
         o=A+s_*(1-A);sc=np.array([10,13,8])/255;P=P+sc*(s_*(1-A))[...,None]
+        e=np.clip((dn(gm[...,0]*gm[...,3])-.1)/.9,0,1)        # 目の光：芯は白に近い金、まわりへ金色がにじむ
+        if e.max()>.3:
+            w=float(np.sqrt((e>.5).sum()));w=max(w,4*Q);core=np.clip(gaussian_filter(e,w*.07)*1.5-.55,0,1)*e;G1=gaussian_filter(e,w*.16);G2=gaussian_filter(e,w*.62)
+            P=P*(1-e[...,None])+e[...,None]*(np.float32([1.,.78,.26])*(1-core[...,None])+np.float32([1.,.97,.80])*core[...,None])
+            H=np.clip(G1*GA+G2*GB,0,1)*(1-e);P=P+(1-P)*H[...,None]*np.float32([1.,.70,.20]);o=1-(1-o)*(1-H*.85)
+            P=np.minimum(P,o[...,None])
         rgb=np.where(o[...,None]>.004,P/np.maximum(o[...,None],.004),0)
         Image.fromarray((np.clip(np.concatenate([rgb,o[...,None]],2),0,1)*255+.5).astype(np.uint8),'RGBA').save(f'{OUT}/c_{n}.png')
     b.close()
