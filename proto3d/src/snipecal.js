@@ -50,7 +50,7 @@ async function kneelshot(a,d,B){const hf=!!B.hit;talk(a,a.ln.shot);S.servo();
    if(F>=J_F&&F<J_F+5){const k=1-(F-J_F)/5;star(tx+ax*18,ty+ay*18,330*k+60,k,8);spin(tx+ax*190,ty+ay*190,420*k+60,46*k+5,k,an);for(const o of[-.62,.62])spin(tx+80*Math.cos(an+o),ty+80*Math.sin(an+o),200*k,18*k,k,an+o);glow(tx+ax*40,ty+ay*40,420*k,'y',.9*k,200*k);}
    fxpart(false);
    // 空薬莢：機関部の上へはじき出され、銃と胴のあいだから手前の地面へ落ちて弾む。機体や顔の前は通らない（ユーザーの希望）
-   {const T_=(F-J_F-1)/24,G=2600,v0=880,y0=by-16,yf=905,tf=(v0+Math.sqrt(v0*v0+2*G*(yf-y0)))/G;if(T_>0){const k=T_<tf,u=k?T_:T_-tf,x=bx-6-95*T_,y=k?y0-v0*u+G/2*u*u:yf-Math.max(0,330*u-G/2*u*u),L=62+34*Math.min(1,T_/tf);on('cl',(J_F+1)/24+tf,()=>S.ping());if(k&&(cur.c=(cur.c||0)+cur.dt)>.03){cur.c=0;P('smoke',x,y,.4,20,-50,{r:12,dr:2,a:.4});}brass(3+(k?T_*40:tf*40+u*16),x,y,L);}}},
+   {const T_=(F-J_F-1)/24,G=2600,v0=880,y0=by-16,yf=905,tf=(v0+Math.sqrt(v0*v0+2*G*(yf-y0)))/G;if(T_>0){const k=T_<tf,u=k?T_:T_-tf,x=bx-6-95*T_,y=k?y0-v0*u+G/2*u*u:yf-Math.max(0,330*u-G/2*u*u),L=36+16*Math.min(1,T_/tf);on('cl',(J_F+1)/24+tf,()=>S.ping());if(k&&(cur.c=(cur.c||0)+cur.dt)>.03){cur.c=0;P('smoke',x,y,.4,20,-50,{r:8,dr:2,a:.35});}brass(3+(k?T_*40:tf*40+u*16),x,y,L);}}},
   {yw:128,v:e=>{const F=e*24,k=F>=J_F?Math.exp(-(F-J_F)*.34):0;return[1.03+.05*k,400,500,20*k*(k>.02),F>=J_F&&F<J_F+1?.8:F>19?.6:0];}});
  // CUT D 弾が飛ぶ：弾と並んで走るカメラ。回る弾、空気の壁、尾を引く渦。最後に弾が前へ抜ける
  const TD=.92;

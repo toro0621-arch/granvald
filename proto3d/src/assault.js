@@ -31,7 +31,7 @@ async function assault(a,d,B){const hf=!!B.hit,H7=hor(17,2.8,15.4,6.33)-HY,h0=d.
  // CUT 3 踏みこんで三連斬り：斬り上げ → 斬り下ろし → 横なぎ。敵を画面の外へ弾き、剣を引いて切っ先を向ける
  const LD=7,SW=27+AS*3,WT=17,dxC=225,cE=pt(d.idle,'chest',0,.94)[0],XE=205-cE;S.boost();
  const fx_=F=>{let k=F-LD;if(k<0)return[0,-1];let hit=-1;for(let j=0;j<3;j++){if(k>=AH[j]){hit=j;const o=k-AH[j];k=o<AS?AH[j]:k-AS;if(o<AS)return[AH[j],j,1];}}return[Math.min(26.99,k),hit];};
- await cut((LD+SW+WT)/24,e=>{const F=e*24,f=F|0,[k,hit,stop]=fx_(F),W=Math.max(0,F-LD-SW),q=slow(cl(W/12)),n=W>0?'c_e'+(W<2?'00':W<4?'04':'08'):'c_'+'x'+String(k|0).padStart(2,0),in_=slow(cl(F/LD)),dx=dxC+90*(1-in_)-[0,10,34,60][hit+1]-26*q+(stop?rnd(-2,2):0),out=cl((F-LD-SW+4)/9)**1.4,HX=XE+[0,-8,-30,-54][hit+1];
+ await cut((LD+SW+WT)/24,e=>{const F=e*24,f=F|0,[k,hit,stop]=fx_(F),W=Math.max(0,F-LD-SW),q=slow(cl(W/12)),n=W>0?'c_e'+(W<1.5?'00':W<3?'02':W<4.5?'04':W<6?'06':'08'):'c_'+'x'+String(k|0).padStart(2,0),in_=slow(cl(F/LD)),dx=dxC+90*(1-in_)-[0,10,34,60][hit+1]-26*q+(stop?rnd(-2,2):0),out=cl((F-LD-SW+4)/9)**1.4,HX=XE+[0,-8,-30,-54][hit+1];
    wr(()=>bg(25-F*.16-W*.10,F<LD?.7:.16,2),['big',1.28,H7]);if(F<LD+2)speed(.5,f);
    if(out<1){const ex=HX-(700+WX)*(1-in_)-(900+WX)*out+(stop?rnd(-7,7):0),en=hit<0?d.Q+'y03':d.Q+'y0'+(stop?0:[1,2,1][hit]+(hit==2&&out>0?1:0));shade([[415+ex,925,175,26]],.5);fig(en,ex,0,.94);}
    shade(FT(dx),.6);fxpart(true);const jt=F<LD+3?1.6:stop?.5:W>0?.5+1.6*q:.45;flame(n,dx,0,1,jt*(.85+.15*Math.sin(e*60)),-.08,30,0);if(!W&&k>1&&!stop)for(const j of[2,1])fig(XT[Math.max(0,(k|0)-j)],dx+10*j,0,1,.16);fig(n,dx);

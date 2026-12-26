@@ -1,0 +1,132 @@
+"""戦闘アニメのハウンド・ゴルム改・ゼクト・キャノン。前のモデルのポーズ指定（src/bfig.py）を、新しいモデル（pages/*.glb）の骨組みで解き直す。 python3 ub.py hound|golm|cannon 出力.json"""
+import sys,json,math,struct,os,pickle
+who,OUTJ=sys.argv[1],sys.argv[2];R_='/home/claude/granvald/proto3d/'
+GLB=dict(hound='pages/hound/hound.glb',golm='pages/golm/golm.glb',cannon='pages/zektc/zektc.glb')[who];MAPD=dict(hound=('hm','hound3/map/hrun.py','righ'),golm=('gm','golm3/map/grun.py','rigg'),cannon=('km','zektc3/map/krun.py','rigk'))[who]
+import numpy as np,bpy
+from mathutils import Vector as V,Matrix as M
+# ---- モデルから関節と形を取り出す ----
+b=open(R_+GLB,'rb').read();l=struct.unpack('<I',b[12:16])[0];G=json.loads(b[20:20+l]);BIN=b[28+l:]
+def acc(i):
+    a=G['accessors'][i];v=G['bufferViews'][a['bufferView']];ty={5120:'i1',5121:'u1',5122:'<i2',5123:'<u2',5125:'<u4',5126:'<f4'}[a['componentType']];n={'SCALAR':1,'VEC2':2,'VEC3':3}[a['type']];st=v.get('byteStride') or np.dtype(ty).itemsize*n;o=v.get('byteOffset',0)+a.get('byteOffset',0);raw=np.frombuffer(BIN,np.uint8,offset=o,count=st*(a['count']-1)+np.dtype(ty).itemsize*n)
+    x=np.lib.stride_tricks.as_strided(raw,(a['count'],np.dtype(ty).itemsize*n),(st,1)).copy().view(ty).reshape(-1,n).astype(float)
+    if a.get('normalized'):x=np.maximum(x/{'i1':127,'u1':255,'<i2':32767,'<u2':65535}[ty],-1)
+    return x
+PIV={};GEO={}
+def walk(i,off,par):
+    q=G['nodes'][i];t=np.array(q.get('translation',[0,0,0]),float);p=off+t
+    if 'mesh' in q:
+        s=np.array(q.get('scale',[1,1,1]),float);assert 'rotation' not in q
+        for pr in G['meshes'][q['mesh']]['primitives']:x=acc(pr['attributes']['POSITION'])*s+p;x=np.stack([x[:,0],-x[:,2],x[:,1]],1);GEO.setdefault(par,[]).append(x-np.array(PIV[par][0]))
+    if q.get('children') :
+        if 'mesh' not in q:PIV[q['name']]=((p[0],-p[2],p[1]),par);par=q['name']
+        for c in q['children']:walk(c,p,par)
+for i in G['scenes'][0]['nodes']:walk(i,np.zeros(3),None)
+GEO={k:np.concatenate(v) for k,v in GEO.items()}
+class _R:pass
+rig=type(sys)(MAPD[2]);rig.PIV=PIV;rig.GEO={k:[v[::7].tolist() if 'foot' in k else [],[]] for k,v in GEO.items()};rig.V=V;rig.M=M;rig.BVHTree=None;rig.math=math;sys.modules[MAPD[2]]=rig
+av=sys.argv;sys.argv=['x','walk'];src_=open(R_+'src/'+MAPD[1]).read();GE_=GEO;exec(src_[:src_.index("if __name__=='__main__'")]);MAIN_=src_[src_.index("if __name__=='__main__'"):];sys.argv=['x','walk',f'/home/claude/z/ub/sp/{who}/run.json'];(exec(MAIN_) if os.environ.get('RUNJ') else 0);sys.argv=av;GEO=GE_
+KS=dict(hound=1.56,golm=1.90,cannon=1.70)[who];U_=1/KS;LEG=L1+L2;BY=V((0,1,0));SHO=V((1.72,0,2.0));I3=M.Identity(3)
+Pv=lambda v,sg=1:V((-v[0]*sg,-v[1],v[2]))
+def fr3(a,b,c):return M((a,b,c)).transposed()
+def fr(a,b,back):zz=(a-b).normalized();y=back-zz*back.dot(zz);y=y.normalized() if y.length>1e-4 else zz.orthogonal().normalized();return M((y.cross(zz),y,zz)).transposed()
+def ik(a,t,l1,l2,pole):
+    d=t-a;L=max(abs(l1-l2)+.05,min(d.length,(l1+l2)*.9985));u=d.normalized();c=(l1*l1+L*L-l2*l2)/(2*l1*L);q=(pole-u*pole.dot(u)).normalized();return a+u*(l1*c)+q*l1*math.sqrt(max(0,1-c*c)),a+u*L
+def fu(f,u):f=V(f).normalized();u=V(u);u=(u-f*u.dot(f)).normalized();return fr3(f.cross(u),f,u)
+MISS=[]
+END={'R':'drill' if who=='hound' else 'hand_R','L':'hand_L'};PALM={}
+for q in 'RL':
+    if who!='hound':PALM[q]=V(GEO['hand_'+q].mean(0))*.95
+def arm(W,bd,BP,q,G_,pole,Hf=None,grip=None):
+    """手首（ハウンドの右はドリルの付け根）を G_ へ。Hf＝手の向き、grip＝手首から見た、にぎる点"""
+    A=BP+bd@(J['arm_'+q]-J['body']);e_=END[q];l1=(J['arm_'+q]-J['fore_'+q]).length;l2=(J['fore_'+q]-J[e_]).length;h=V(G_)-(Hf@grip if grip else V())
+    e,h2=ik(A,h,l1,l2,pole);MISS.append((q,round((h-h2).length,2)))
+    W['arm_'+q]=fr(A,e,pole)@fr(J['arm_'+q],J['fore_'+q],BY).inverted();Fo=fr(e,h2,pole)@fr(J['fore_'+q],J[e_],BY).inverted();W['fore_'+q]=Fo;W['hand_'+q]=Hf or Fo;return e,h2
+tipv=lambda n,d:V(max(GEO[n].tolist(),key=lambda v:V(v).dot(d)))
+def ends(n,d,r=.12):
+    """部品 n の、向き d のいちばん先（先端の断面のまん中）"""
+    g=GEO[n];s=g@np.array(d);m=g[s>s.max()-r];return V(m.mean(0))
+if who=='hound':
+    DRA=(V(ends('drill',V((-.24,-.42,-1)).normalized(),.05))).normalized();GD=(J['hand_L']-J['fore_L']).normalized();g=GEO['gun'];x=g-g.mean(0);GD2=V(np.linalg.svd(x[::5],full_matrices=False)[2][0]);GD=GD2 if GD2.dot(GD)>0 else -GD2;TIPD,TIPG=ends('drill',DRA,.05),ends('gun',GD)
+if who=='golm':
+    g=GEO['hammer'];c=g.mean(0);ax=V(np.linalg.svd((g-c)[::7],full_matrices=False)[2][0]);s=g@np.array(ax);sp=lambda lo,hi:np.ptp(g[(s>=lo)&(s<=hi)]@np.array(ax.orthogonal().normalized()));lo,hi=s.min(),s.max()
+    if sp(hi-.3,hi)<sp(lo,lo+.3):ax=-ax;s=-s;lo,hi=-hi,-lo
+    HB=float(lo);HT=float(hi);hd=g[s>hi-.45];hc=hd.mean(0);y=hd-hc;y=y-np.outer(y@np.array(ax),np.array(ax));ED=V(np.linalg.svd(y[::3],full_matrices=False)[2][0]);HAX=ax;print('槌：柄の向き',[round(v,2) for v in ax],'柄の下',round(HB,2),'頭の先',round(HT,2),'打つ面',[round(v,2) for v in ED]);HTIP=V(hc);GRP=J['hammer']-J['hand_R']
+    CB=(ends('cannon',V((0,-1,0)))+J['cannon'])-J['pack'];CB0=CB+V((0,1.2,0))
+if who=='cannon':
+    K_=pickle.load(open('/home/claude/z/zm/consts.pkl','rb'));RF,RU=V(K_['R']['f']),V(K_['R']['u']);R0=fu(RF,RU);g=GEO['rifle'];print('銃の向き',[round(v,2) for v in RF],'先端',[round(v,2) for v in ends('rifle',RF)]);RT=ends('rifle',RF);GRP=J['rifle']-J['hand_R'];SX=V(GEO['shield'].mean(0));SX.z=0;SX.y=0;SX=SX.normalized()
+    c=GEO['cannon'];cy=c[c[:,1]<-.9];CD=V(np.linalg.svd((cy-cy.mean(0))[::5],full_matrices=False)[2][0]);CD=CD if CD.y<0 else -CD;CT=ends('cannon',CD);print('砲の向き',[round(v,2) for v in CD],'先端',[round(v,2) for v in CT])
+AK={q:((J['arm_'+q]-J['fore_'+q]).length+(J['fore_'+q]-J[END[q]]).length)/2.88 for q in 'RL'}
+def solve(p):
+    W={};hip=R3(p['hr']);HP=V((-p['hip'][0]*U_,-p['hip'][1]*U_,J['foot_R'].z+(p['hip'][2]-.78)/HZ*LEG-(J['thigh_R'].z-J['hip'].z)));bd=hip@R3(p['tr']);W.update(hip=hip,body=bd,pack=bd,head=bd@R3(p['hd'] if who!='hound' else tuple(v*.6 for v in p['hd'])));F={}
+    for q,g in(('R',1),('L',-1)):x,y,up,yaw,pt=p['f'+q];F[q]=(-g*max(WD,abs(x)*U_*.92),-y*U_*YS,max(0,up)*U_,pt,yaw,up<=0.02,-.08)
+    legs(W,hip,HP,F);BP=HP+hip@(J['body']-J['hip']);at=lambda v,q='R':BP+bd@(J['arm_'+q]-J['body'])+bd@Pv(V(v)-SHO,1 if q=='R' else -1)*AK[q];w=lambda v,g=1:(bd@Pv(v,g)).normalized();PR=w(p['eR']);PL=w(p['eL'],-1);X={}
+    if who=='hound':
+        arm(W,bd,BP,'R',at(p['hR']),PR);W['drill']=W['fore_R']@M.Rotation(p.get('spin',0),3,DRA);arm(W,bd,BP,'L',at(p['hL'],'L'),PL);W['gun']=W['fore_L'];W.pop('hand_R',None)
+    if who=='golm':
+        d,u=w(p['wR']),w(p['uR']);H=fu(d,u)@fu(HAX,ED).inverted();P=at(p['hR']);arm(W,bd,BP,'R',P,PR,Hf=H,grip=GRP);W['hammer']=H
+        # 実際に届いた所を、柄の位置にする
+        fo=W['fore_R'];A=BP+bd@(J['arm_R']-J['body']);e=A+W['arm_R']@(J['fore_R']-J['arm_R']);hp=e+fo@(J['hand_R']-J['fore_R']);G_=hp+H@GRP
+        if 'two' in p:
+            s=max(HB+.18,-.62);t=G_+d*s;pL=PALM['L'];zz=d;f=(t-(BP+bd@(J['arm_L']-J['body']))).normalized();f=(f-zz*f.dot(zz)).normalized();H2=fr3(zz,f,zz.cross(f))@fr3(V((1,0,0)),V((0,-.35,-1)).normalized(),V((1,0,0)).cross(V((0,-.35,-1)).normalized())).inverted();arm(W,bd,BP,'L',t,PL,Hf=H2,grip=pL)
+        else:arm(W,bd,BP,'L',at(p['hL'],'L'),PL)
+        c=p.get('cn',-8);X['cn']=max(0,min(1,(c+8)/80));W['mt1']=W['mt2']=W['cannon']=bd
+    if who=='cannon':
+        H=fu(w(p['wR']),w(p['uR']))@R0.inverted();arm(W,bd,BP,'R',at(p['hR']),PR,Hf=H,grip=GRP);W['rifle']=H;arm(W,bd,BP,'L',at(p['hL'],'L'),PL)
+        fo=W['fore_L'];ax=(J['hand_L']-J['fore_L']).normalized();wa=(fo@ax).normalized();n=w(p['sn'],1);n=(n-wa*n.dot(wa));sx=fo@SX;sx=sx-wa*sx.dot(wa)
+        if n.length>.05:
+            a=math.atan2(wa.dot(sx.cross(n)),sx.dot(n));fo=M.Rotation(a,3,wa)@fo
+        W['fore_L']=W['hand_L']=W['shield']=fo
+        for q in 'RL':W['shoulder_'+q]=bd@I3.to_quaternion().slerp((bd.inverted()@W['arm_'+q]).to_quaternion(),.24).to_matrix()
+        W.update(mnt=bd,hose1=bd,hose2=bd);cw=bd@CD;el=0
+        if p.get('lv') is not None:
+            f=V((bd@V((0,-1,0))));f.z=0;now=math.degrees(math.asin(max(-1,min(1,cw.z))));el=p['lv']-now;el=max(-24,min(16,el))
+        W['cannon']=bd@Rx(-el);X['el']=el
+    for k in PIV:
+        if k not in W:W[k]=W[PIV[k][1]]
+    return W,{'hip':HP},X
+WD=dict(hound=.62,golm=.78,cannon=.50)[who];HZ=dict(hound=5.02,golm=4.98,cannon=5.04)[who];YS=1.
+# ---- ポーズ（前のモデルの指定を読む） ----
+b_=open('/home/claude/proto/bfig.py').read();m_=open('/home/claude/proto/mech.py').read();a_=open('/home/claude/proto/anim.py').read()
+def mix(a,b,t):
+    o={}
+    for k in {**a,**b}:
+        x,y=a.get(k,b.get(k)),b.get(k,a.get(k));o[k]=tuple(i+(j-i)*t for i,j in zip(x,y)) if isinstance(x,tuple) else x+(y-x)*t if isinstance(x,(int,float)) else (y if t>=.5 else x)
+    return o
+NS=dict(math=math,json=json,os=os,V=V,mix=mix,MG=None,who=who,out='/nonexist');exec(m_[m_.index('IDLE_C=dict('):m_.index('\n',m_.index('IDLE_Z=dict('))],NS)
+i=m_.index('IDLE_H=dict(');exec(m_[i:m_.index('\n',m_.index('IDLE_G=dict('))],NS);exec('STAND_C=dict(IDLE_C);STAND_Z=dict(IDLE_Z);ONLY=None',NS);sys.path.insert(0,'/home/claude/proto')
+i=b_.index('SIDE=dict(');exec(b_[i:b_.index("if who=='cal':")],NS);T=lambda *a:tuple(a)
+if who!='cannon':
+    h_=type(sys)('hound_anim');h_.IDLE_H=NS['IDLE_H'];sys.modules['hound_anim']=h_;q=type(sys)('mech');q.__dict__.update({k:v for k,v in NS.items() if k[:2]!='__'});q.__dict__.update(K=lambda a,**k:dict(a,**k),r=r);sys.modules['mech']=q
+    k="elif who=='%s':"%who;i=b_.index(k)+len(k);j=b_.index('\nelif who==',i);s=b_[i:j];import textwrap;exec(textwrap.dedent(s),NS)
+else:exec(open('/home/claude/z/ub/cposes.py').read(),NS)
+FIG=NS['FIG']
+P_=f'/home/claude/z/ub/{who}_fix.py'
+if os.path.exists(P_):exec(open(P_).read())
+def camera(f,O,pos,X):
+    c=f['cam'];Y=M.Rotation(r(f['yaw']),3,'Z');w=lambda k,v:Y@(O[k][1]+O[k][0]@V(v))*KS;W=O;pts={}
+    if who=='hound':
+        hc=(V((-.43,-.52,5.63))-J['head']);pts.update(head=w('head',hc),chest=w('body',V((0,-.75,.75))));dr=f.get('drill',c.get('drill') or n[0] in 'wfg' and n!='front' or n[:4]=='dash')
+        k,t,a=('drill',TIPD,DRA) if dr else ('gun',TIPG,GD);pts['tip']=w(k,t);pts['base']=w(k,t-a*(1.3 if dr else 1.0))
+    if who=='golm':
+        pts.update(head=w('head',V((0,-.67,5.70))-J['head']),chest=w('body',V((0,-.70,.60))))
+        if n in('aim','rec','front','k2'):pts['tip']=w('pack',CB);pts['base']=w('pack',CB0)
+        else:pts['tip']=w('hammer',HTIP);pts['base']=w('hammer',V())
+    if who=='cannon':
+        pts.update(head=w('head',V((0,-.47,5.42))-J['head']),chest=w('body',V((0,-.55,.65))))
+        if n[0]=='m':pts['tip']=w('rifle',RT);pts['base']=w('rifle',RT-RF*1.2)
+        else:pts['tip']=w('cannon',CT);pts['base']=w('cannon',CT-CD*1.4)
+    if 'muz' in c:
+        a,b=pts['tip'],pts['base'];d=(a-b).normalized();r_=d.cross(V((0,0,1))).normalized();u=r_.cross(d);q=c['muz'];lo=a+d*q[0]+r_*q[1]+u*q[2];tg=a.lerp(pts['head'],c['look'][1])+r_*c['look'][0]+u*c['look'][2];vh=36/c['lens'];sh=roll=0
+    else:x=c.get('x',0);lo=V((x,-c['d'],c['z']));tg=V((x,0,c.get('t',c['z'])));vh=c['h']/c['d'];sh=c.get('shift',0)/c['h'];roll=c.get('roll',0)
+    Rm=(tg-lo).to_track_quat('-Z','Y').to_matrix()
+    if roll:Rm=Rm@M.Rotation(r(roll),3,'Z')
+    pr={}
+    for k,v in pts.items():l=Rm.inverted()@(v-lo);z=max(.05,-l.z);pr[k]=[round(.5+l.x/z/vh*1000/800,4),round(.5-(l.y/z/vh-sh),4)]
+    q=lambda v:[round(v.x,4),round(v.z,4),round(-v.y,4)]
+    return dict(eye=q(lo),up=q(Rm.col[1]),to=q(lo-Rm.col[2]*10),vh=round(vh,5),sh=round(sh,5)),pr
+O_={};h3=lambda h:[round(h.x,4),round(h.z,4),round(-h.y,4)]
+for n,f in FIG.items():
+    MISS.clear();W,pos,X=solve(f['p']);cam,pr=camera(f,world(W,pos),pos,X);O_[n]=dict(hip=h3(pos['hip']),q=LOC(W),yaw=f['yaw'],cam=cam,pt=pr,**X)
+    m=[v for v in MISS if v[1]>.25]
+    if m:print(n,'届かない',m)
+json.dump(dict(k=KS,w=who,f=O_),open(OUTJ,'w'));print(who,len(O_),'足',round(max(GAP),2))
