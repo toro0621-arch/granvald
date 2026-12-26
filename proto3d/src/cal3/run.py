@@ -49,7 +49,7 @@ def pose(T):
     bd=hip@R3((13+4*n,2.5*sw,-15*s+4));W['body']=bd;BP=HP+hip@(J['body']-J['hip']);W['head']=bd@R3((-25-2*n+4*drop(u-.06),0,8*s-3))
     lift={}
     for q,g in(('R',1),('L',-1)):
-        ff,fu,p,gr=foot(T if g==1 else T+1);A=HP+hip@(J['thigh_'+q]-J['hip']);Fo=Rz(g*9)@Rx(p)
+        ff,fu,p,gr=foot(T if g==1 else T+1);A=HP+hip@(J['thigh_'+q]-J['hip']);Fo=Rz(g*15)@Rx(p)
         lo=min((Fo@v).z for v in FV[q]);ground=-lo;az=ground if gr else max(ground+.015,J['foot_R'].z+fu)
         t=V((-g*(.36+(.02 if gr else .04)),-ff,az));fw=hip@V((-g*.22,-1,0))*.6+(Fo@V((0,-1,0)))*.4
         XA=V((1,0,0));lat=((hip@XA)*.6+(Fo@XA)*.4+V((0,0,0))).normalized();lat=(lat+(hip@V((0,g*-.12,0)))).normalized();k,t2=ikl(A,t,L1,L2,lat,.965);lg.setdefault(q,[]).append(((t-t2).length,round(az-ground,3)))
@@ -82,7 +82,7 @@ def stance(P):
     """止まったポーズ。手・足の位置から関節を計算する"""
     W={};pos={};hip=R3(P['hr']);HP=V(P['hip']);W['hip']=hip;pos['hip']=HP;bd=hip@R3(P['tr']);W['body']=bd;W['head']=bd@R3(P['hd']);BP=HP+hip@(J['body']-J['hip']);lift={};XA=V((1,0,0))
     for q,g in(('R',1),('L',-1)):
-        x,y,yaw=P['f'+q];Fo=Rz(-g*yaw+g*15);lo=min((Fo@v).z for v in FV[q]);t=V((x,y,-lo));A=HP+hip@(J['thigh_'+q]-J['hip']);lat=((hip@XA)*.35+(Rz(-g*yaw)@XA)*.65).normalized();k,t2=ikl(A,t,L1,L2,lat,.985)
+        x,y,yaw=P['f'+q];Fo=Rz(-g*yaw+g*21);lo=min((Fo@v).z for v in FV[q]);t=V((x,y,-lo));A=HP+hip@(J['thigh_'+q]-J['hip']);lat=((hip@XA)*.35+(Rz(-g*yaw)@XA)*.65).normalized();k,t2=ikl(A,t,L1,L2,lat,.985)
         if (t-t2).length>.02:print('足がとどかない',q,round((t-t2).length,3))
         W['thigh_'+q]=fl(A,k,lat)@fl(J['thigh_'+q],J['shin_'+q],XA).inverted();W['shin_'+q]=fl(k,t2,lat)@fl(J['shin_'+q],J['foot_'+q],XA).inverted();W['foot_'+q]=Fo
         dl=hip.inverted()@(k-A);lift[q]=math.degrees(math.atan2(-dl.y,-dl.z));out_=math.degrees(math.atan2(-g*dl.x,-dl.z));f=max(0,lift[q]*1.16+4);W['fskirt_'+q]=hip@Rx(-min(105,f));W['rskirt_'+q]=hip@Rx(min(40,max(0,-lift[q])*.9));W['sskirt_'+q]=hip@Ry(g*max(0,min(38,out_-10)))@Rx(-min(14,f*.18))
