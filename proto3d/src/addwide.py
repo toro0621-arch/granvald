@@ -89,12 +89,48 @@ r(" talk();S.servo();const WN=",""" if(!C&&a.Q==p){talk();S.servo();
 r("zekt:[0,0,1,2,3,3,3,3,4,5,6]}","zekt:[0,0,1,2,3,3,3,3,4,5,6,7]}")
 r("c=='melee'?['b_basea','b_axe']","c=='melee'?['b_base','b_basea','b_axe']")
 r("e=='melee'?['z_basea','z_axe']","e=='melee'?['z_base','z_basea','z_axe']")
+# ---- 絵コンテ CUT01・02（剣）。タイムシート：[絵, コマ数]。1コマ＝1/24秒 ----
+r("const dustOnce=","""const XS=(...a)=>{const o=[];for(const[n,k]of a)for(let i=0;i<k;i++)o.push(n);return o;};
+const KX=XS(['k00',6],['k02',2],['k04',2],['k06',1],['k07',1],['k08',1],['k09',1],['k10',3],['k12',2],['k14',2],['k15',1],['k16',1],['k17',1],['k18',1],['k19',1],['k20',1],['k21',1],['k22',1],['k24',2],['k27',3],['k30',3],['k33',3],['k36',4],['k37',1],['k38',1],['k39',1],['k40',1],['k41',1]),KL=KX.length,K_D=24,K_S=30,K_G=43;
+const QX=XS(['q00',2],['q02',2],['q04',1],['q05',1],['q06',1],['q07',1],['q08',1],['q09',1],['q10',2],['q12',2],['q14',3],['q17',3],['q20',2],['q22',2],['q24',2],['q26',2],['q28',2],['q30',2],['q33',9]),QH=8,QT=['q04','q05','q06','q07','q08','q09','q10','q12'].map(n=>'c_'+n);
+// ブーストの炎：背中から、体の後ろへ
+function flame(n,dx,dy,s,k,ang,ox=0,oy=0){if(k<=0)return;const[a,b]=['jet','jet2'].map(w=>{const[x,y]=pt(n,w,dx,s);return[x+ox,y+dy+oy];}),u=ang??Math.atan2(b[1]-a[1],b[0]-a[0]);for(const o of[-26,26]){const L=(200+90*Math.random())*k*s,x=a[0]-Math.sin(u)*o*.55*s,y=a[1]+Math.cos(u)*o*.55*s;g.save();g.translate(x,y);g.rotate(u);add(()=>{spr(GL.o,L*.62,0,L*.95,46*s*k+10,.95);spr(GL.y,L*.40,0,L*.62,28*s*k+6,1);spr(GL.w,L*.22,0,L*.36,17*s+4,1);});g.restore();glow(x,y,95*s*k,'o',.8);}}
+async function slash(a,d,B){const E=d.D,hf=B.hit?1:0;talk(a,a.ln.melee);S.servo();a.Q='c_';a.idle='c_talk';
+ // CUT01 抜刀 → 沈んで溜める → ブースト加速
+ await cut((KL+17)/24,e=>{const f=e*24|0,n='c_'+(f<KL?KX[f]:'l'+(f-KL)%6),go=cl((f-K_G)/5),c=cl((f-K_S)/12),t=Math.max(0,e-K_G/24),v=go*2.3,z=(1+.04*c+.16*cl((f-K_G)/21)**1.3)*(wide?.86:1),dx=go?-34*cl(t/.2)+26*cl((t-.2)/.7):0,dy=go?-10*go+Math.sin(e*41)*5*go:0;
+   wr(()=>bg(a.cx+7-t*t*20-t*26*go,v),['tilt',-3-3*go,1.12],['big',1.35,HD]);if(go)speed(.85*go,f);
+   on('g',10/24,()=>S.cock());on('d',(K_D-4)/24,()=>{S.zipp();S.swing();});on('c',K_S/24,()=>S.charge());on('go',K_G/24,()=>{S.boost();S.boom(.5);S.stomp();cur.h=cur.e;for(let j=0;j<30;j++)P('smoke',470+rnd(-60,60),930,rnd(.6,1.2),rnd(60,1100),-rnd(10,260),{r:rnd(60,140),dr:2.6,sq:.65,c:1,a:.8});rocks(450,935,12,.7);P('ring',450,930,.4,0,0,{r:420,sq:.2,c:'w'});});
+   if(!go){shade([[420,925,220,34]],.45);if(c>0&&(cur.a=(cur.a||0)+cur.dt)>.05){cur.a=0;P('smoke',480+rnd(-60,90),930,.7,rnd(80,420),-rnd(20,120),{r:rnd(40,80),sq:.6,c:1,a:.5*c});}}
+   if(go&&(cur.b=(cur.b||0)+cur.dt)>.03){cur.b=0;P('smoke',430+rnd(-60,60),935,.5,rnd(800,1500),-rnd(30,170),{r:rnd(50,110),sq:.6,c:1});}
+   flame(n,dx,dy,z,go?2.1:c*.6*(.7+.3*Math.sin(e*50)),-.16,120*z,35*z);if(go)for(const q of[2,1])fig(n,dx+30*q,dy-6*q,z,.16);fig(n,dx,dy,z);
+   if(f>K_D+1&&f<K_D+7){const[x,y]=pt(n,'tip',dx,z);star(x,y,130*(1-Math.abs(f-K_D-4)/4),1,20);}if(f>=K_S+3&&f<K_S+10){const q=1-Math.abs(f-K_S-6.5)/3.5,[x,y]=pt(n,'head',dx,z);star(x-6,y,80*q+8,q*.9,-10);}fxdraw();},
+  {v:e=>{const f=e*24,g_=cl((f-K_G)/4);return[1.05+.09*slow(cl((f-K_S)/10))-.10*g_,410,520,cur.h!=null?24*Math.exp(-(e-cur.h)*7)+4:cl((f-K_S)/12)*2.5,f>=K_G&&f<K_G+1?.5:f>KL+15?.5:0];}});talk();
+ // CUT02 高速ですれ違いざまに斬る → 滑って止まる
+ const PX_=[[0,1000+WX],[4,760],[6,570],[7,465],[8,365],[9,150],[10,-60],[12,-330],[14,-450],[17,-520],[22,-545],[60,-552]],dxf=f=>{let i=0;while(i<PX_.length-2&&PX_[i+1][0]<=f)i++;const[p,q]=[PX_[i],PX_[i+1]];return p[1]+(q[1]-p[1])*cl((f-p[0])/(q[0]-p[0]));},HS=hf?6:0,ed=-70*-E*-1;S.boost();
+ await cut((QX.length+HS)/24,e=>{let f=e*24;const stop=f>=QH&&f<QH+HS;if(f>=QH)f=Math.max(QH,f-HS);const i=Math.min(QX.length-1,f|0),n='c_'+QX[i],dx=dxf(f),fast=f<13,af=Math.max(0,f-QH);
+   wr(()=>bg(26-Math.min(f,14)*.10,f<8?.8:0,2),['big',1.3,HD]);if(fast)speed(f<QH?.8:.45,i);mul(f<QH+2?'#8793b4':`rgb(${[135,147,180].map(c=>Math.round(c+(255-c)*cl((af-2)/12))).join()})`);
+   // 敵
+   const eo=45,en=!hf?(f<5?d.idle:d.Q+'ev'):af<=0&&!stop?d.idle:stop?d.Q+'y01':d.Q+'y'+String(Math.min(3,1+(af/4|0))).padStart(2,0),mv=!hf?-E*(150*slow(cl((f-5)/6))):E*-1*(stop?rnd(-6,6):10+af*2.2);shade([[400+eo+mv,915,180,28]],.5);fig(en,eo+mv,-14,.94);if(!hf)on('ms',5/24,S.hop);
+   if(!fast||f>=QH)shade([[400+dx,945,220,32]],.5);
+   on('sw',4/24,()=>S.swing());
+   if(hf)on('hit',QH/24,()=>{S.hit();S.hit();S.boom(.45);const X=465,Y=450+(d.cy||0)*.8;for(let j=0;j<130;j++){const t=Math.PI+gs()*.42,v=rnd(500,2600);P('spark',X,Y+rnd(-20,20),rnd(.2,.8),Math.cos(t)*v*pick([1,1,1,-.6]),Math.sin(t)*v-90,{g:900,dr:1.4,w:pick([2,3,4,6]),c:pick(['#ffebbe','#ffc86e','#ffffff'])});}P('ring',X,Y,.4,0,0,{r:430});P('glow',X,Y,.35,0,0,{r:480,c:'w'});});
+   fxr=stop?.10:1;
+   flame(n,dx,0,1,f<QH+1?1.1:Math.max(0,.9-af*.14));if(fast)for(const q of[3,2,1])fig(n,dx+q*(f<QH?46:24),0,1,.13);fig(n,dx);
+   if(f>=5&&f<17){const u=Math.min(QT.length-1,f<=10?f-4+(f-(f|0)):6+(f-10)/2);g.save();g.translate(dx,0);trail(QT,Math.max(.01,u),Math.min(u,2.6),(1-cl((f-11)/6))**1.3,NVC);g.restore();}
+   if(f>=9&&f<24&&(cur.a=(cur.a||0)+cur.dt)>.03){cur.a=0;for(let j=0;j<2;j++)P('smoke',400+dx+rnd(-120,170),940,rnd(.6,1.1),rnd(-240,420),-rnd(20,190),{r:rnd(45,105),dr:2.6,sq:.6,c:1,a:.7});if(f<18)P('spark',400+dx-120,938,.3,rnd(100,700),-rnd(60,420),{g:1200,w:2});}on('sk',(9+HS)/24,()=>S.stomp());
+   if(hf&&af>0){const X=400+eo+mv,Y=455+(d.cy||0)*.8,q=1-cl((af-1)/12);g.save();g.translate(X,Y);g.rotate(-.05);add(()=>spr(GL.o,0,0,300,40*q+4,q));g.globalAlpha=q;g.fillStyle='#fffaeb';g.beginPath();g.moveTo(-250,0);g.lineTo(0,9*q+1);g.lineTo(250,0);g.lineTo(0,-9*q-1);g.fill();g.restore();g.globalAlpha=1;if(af>21)glow(X,Y,360*cl((af-21)/6),'w',cl((af-21)/6));}
+   if(stop)star(465,450+(d.cy||0)*.8,320,1,10);fxdraw();if(!hf)big('MISS',(f-7)/24,190);
+   if(f>26&&f<33){const q=1-Math.abs(f-29.5)/3.5,[x,y]=pt(n,'tip',dx);star(x,y,110*q+8,q,20);}},
+  {yw:120,v:e=>{const f=e*24,h=QH/24,t=e-h;return[1.02+(hf&&t>=0?.10*Math.exp(-t*3.2):0)+(f>14?.03*cl((f-14)/18):0),430-130*cl((f-9)/12),500,!hf?5*cl(1-f/14):t<0?5:t<HS/24?24:15*Math.exp(-(t-HS/24)*5),hf&&t>=0&&t<.042?.8:0];}});
+ if(hf)await stagger(d,B.dmg,1,1);else await evadeEnd(d);}
+const dustOnce=""")
+r("async function attack(q){orient(q);const a=q.k=='cal'?AL:FO,d=q.k=='cal'?FO:AL;await(","async function attack(q){orient(q);const a=q.k=='cal'?AL:FO,d=q.k=='cal'?FO:AL;await(a==U.cal&&q.w=='melee'&&a.Q!='c_'?slash:")
 # ---- 読み込む絵 ----
-r("melee:['c_base','c_sword'],cross:['c_base','c_sword','c_cross'],shot:['c_gun','c_baseg'],mg:['c_mg','c_basem']}[c]);","melee:['c_n','c_draw','c_base','c_sword','c_fin'],cross:['c_n','c_draw','c_base','c_sword','c_cross','c_fin'],shot:['c_gun','c_baseg'],mg:['c_mg','c_basem']}[c]);")
-r("const ATL=['c_base',","const WIDE={hound:['h_wide'],golm:['g_wide'],truck:['t_wide'],graywolf:['w_wide'],cannon:['k_wide']};\nconst ATL=[...Object.values(WIDE).flat(),'c_n','c_draw','c_fin','c_base',")
+r("melee:['c_base','c_sword'],cross:['c_base','c_sword','c_cross'],shot:['c_gun','c_baseg'],mg:['c_mg','c_basem']}[c]);","melee:['c_n','c_sla','c_slb','c_base','c_fin'],cross:['c_n','c_draw','c_base','c_sword','c_cross','c_fin'],shot:['c_gun','c_baseg'],mg:['c_mg','c_basem']}[c]);")
+r("const ATL=['c_base',","const WIDE={hound:['h_wide'],golm:['g_wide'],truck:['t_wide'],graywolf:['w_wide'],cannon:['k_wide']};\nconst ATL=[...Object.values(WIDE).flat(),'c_n','c_draw','c_sla','c_slb','c_fin','c_base',")
 r(" for(const k of ATL)if(IM[k]"," for(const u of[AL,FO])for(const k of WIDE[u.k]||[])K_.add(k);\n for(const k of ATL)if(IM[k]")
-r("const SH=['c_base','c_gun','c_sword',","const SH=['c_n','c_draw','c_base','c_gun','c_sword',")
-r("'cut_golm','b_basea'","'cut_golm','c_fin','h_wide','g_wide','t_wide','b_basea'")
+r("const SH=['c_base','c_gun','c_sword',","const SH=['c_n','c_sla','c_slb','c_base','c_gun',")
+r("'cut_golm','b_basea'","'cut_golm','c_fin','c_draw','c_sword','h_wide','g_wide','t_wide','b_basea'")
 r("graywolf:['w_base','w_run'","graywolf:['w_base','w_wide','w_run'")
 r("cla:['k_base','k_gun'","cla:['k_base','k_wide','k_gun'")
 r("window.__ok=1;requestAnimationFrame(loop);","size();window.__ok=1;requestAnimationFrame(loop);")

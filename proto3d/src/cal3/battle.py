@@ -19,7 +19,7 @@ def solve(p):
     HP=V((-hx*U_,-hy*U_,zj-(J['thigh_R'].z-J['hip'].z)));pos['hip']=HP
     bd=hip@R3(p['tr']);W['body']=bd;W['head']=bd@R3(p['hd']);BP=HP+hip@(J['body']-J['hip']);lift={};XA=V((1,0,0))
     for q,g in(('R',1),('L',-1)):
-        x,y,up,yaw,pt=p['f'+q];Fo=Rz(-g*yaw+g*21)@Rx(pt);lo=min((Fo@v).z for v in FV[q]);t=V((-g*x*U_*1.12,-y*U_,-lo+max(0,up)*U_))
+        x,y,up,yaw,pt=p['f'+q];Fo=Rz(-g*yaw+g*21)@Rx(pt);lo=min((Fo@v).z for v in FV[q]);t=V((-x*U_*1.12,-y*U_,-lo+max(0,up)*U_))   # x は右がプラス。左足はもともとマイナス
         A=HP+hip@(J['thigh_'+q]-J['hip']);lat=((hip@XA)*.35+(Rz(-g*yaw)@XA)*.65).normalized();kn,t2=ikl(A,t,L1,L2,lat,.985)
         if (t-t2).length>.05:print('　足',q,round((t-t2).length,2),end='')
         W['thigh_'+q]=fl(A,kn,lat)@fl(J['thigh_'+q],J['shin_'+q],Rz(-g*20)@XA).inverted();W['shin_'+q]=fl(kn,t2,lat)@fl(J['shin_'+q],J['foot_'+q],Rz(-g*20)@XA).inverted();W['foot_'+q]=Fo
@@ -39,7 +39,9 @@ def solve(p):
         for fl_ in(0,180):        # 剣は裏表が同じなので、楽なほうの握りを選ぶ
             H=(Sh@SF@M.Rotation(math.radians(fl_),3,'Y'))@F.inverted();G=sho+Sh@(So-J['shield'])+H@(_g-o)+ax*pull;h=G-H@(_g-J['hand_R']);e,h2=ik(A,h,l1,l2,pole);fo=fr(e,h2,pole)@fr(J['fore_R'],J['hand_R'],BY).inverted();sw_,tw_=st(fo,H);c=sw_+.35*abs(tw_)
             if best is None or c<best[0]:best=(c,H,e,h2,(h-h2).length)
-        _,H,e,h2,miss=best
+        _,H,e,h2,miss=best;pb=p.get('pb',1)
+        if pb<1:
+            G0=A+bd@Pv(V(p['hR'])-SHO)*U_*1.1;e0,h0=ik(A,G0,l1,l2,pole);H0=fr(e0,h0,pole)@fr(J['fore_R'],J['hand_R'],BY).inverted();h=h0.lerp(h2,pb);H=H0.to_quaternion().slerp(H.to_quaternion(),pb).to_matrix();e,h2=ik(A,h,l1,l2,pole)
     else:
         G=A+bd@Pv(V(p['hR'])-SHO)*U_*1.1
         if wp in('rifle','mg'):
@@ -64,7 +66,7 @@ def T(*a):return tuple(a)
 NS=dict(math=math,json=json,os=os,V=V);exec(open('/home/claude/cal3d/bposes.py').read(),NS);FIG,stag,YT,IC=(NS[k] for k in('FIG','stag','YT','IC'))
 def camera(f,X):
     c=f['cam'];Y=M.Rotation(math.radians(f['yaw']),3,'Z');w=lambda k,v:Y@(X[k][1]+X[k][0]@V(v))*KS
-    pts=dict(head=w('head',(0,-.42,.42)),chest=w('body',(0,-.45,.75)))
+    pts=dict(head=w('head',(0,-.42,.42)),chest=w('body',(0,-.45,.75)),jet=w('body',(0,.62,.40)),jet2=w('body',(0,2.2,-.55)))
     wp=f['p']['wp'];wp=wp if wp in CA['ext'] else 'sword';t=CA['ext'][wp];ax=V(t['f']);pts['tip']=w(wp,t['tip']);pts['base']=w(wp,ax*(t['len']*(.30 if wp=='sword' else .45)) if wp=='sword' else V(t['tip'])-ax*(t['len']*.45))
     if 'muz' in c:
         a,b=pts['tip'],pts['base'];d=(a-b).normalized();r_=d.cross(V((0,0,1))).normalized();u=r_.cross(d);q=c['muz'];lo=a+d*q[0]+r_*q[1]+u*q[2];tg=a.lerp(pts['head'],c['look'][1])+r_*c['look'][0]+u*c['look'][2];vh=36/c['lens'];sh=0;roll=0

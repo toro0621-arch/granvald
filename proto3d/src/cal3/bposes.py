@@ -32,3 +32,51 @@ for k,x in(('wn',-.35),('kn',-.2)):
     fr_,yw,v=S[k]
     for i,p in enumerate(fr_):add(f'{k}{i}',dict(p,ws=.4,ph=i*.6),yw,VW(*v,13,x))
 FIG['front']['cam']=dict(muz=(1.55,-.50,-.42),lens=22,look=(.05,.42,-.05));FIG['mfront']['cam']=dict(muz=(1.5,-.62,.52),lens=21,look=(.05,.42,.30))
+# ---- 足：この向き（左向き）では、右足を前・左足を後ろにしないと、両足が重なって見える（ユーザーの指摘） ----
+def SWF(p):
+    a,b=p['fR'],p['fL'];return dict(p,fR=T(a[0],*b[1:]),fL=T(b[0],*a[1:]))
+ST=dict(hip=T(0,.0,5.38),hr=T(1,0,-4),fR=T(1.50,.55,0,14,0),fL=T(-1.60,-.55,0,34,0))
+for n in('talk','ntalk','talkg','mtalk'):
+    p=FIG[n]['p'];FIG[n]['p']=dict(p,**ST,tr=T(2,0,p['tr'][2]))
+for n in('aim','rec','front','maim','mrec','mfront')+tuple(f'{q}{i:02d}' for q in('y','gy','my','ny') for i in range(12)):FIG[n]['p']=SWF(FIG[n]['p'])
+for n in('maim','mrec','mfront'):FIG[n]['p']=dict(FIG[n]['p'],fR=T(1.6,1.35,0,6,0),fL=T(-1.6,-1.45,0,40,0))
+for i in range(7):UP(f'kn{i}',hL=T(3.0,.35,.15))
+# ==== 絵コンテ CUT01・02（剣）：中割り ====
+DLY=dict(hip=0,hr=0,fR=0,fL=0,tr=.8,hd=1.6,hL=1.4,eL=1.4,sn=1.6,hR=1.2,eR=1.2,wR=1.9,uR=1.9,pull=0,pb=0,ws=0,su=1.6,sf=1.6,kn=0)     # 足→腰→胸→腕→剣の順に遅れる（コマ）
+def anim(K_,f,fin):
+    """K_=[(コマ, ポーズ, 入り方)…]。入り方：o＝はじめ速く・i＝だんだん速く・s＝なめらか"""
+    o={}
+    for k,v in K_[-1][1].items():
+        t=max(K_[0][0],min(fin,f-DLY.get(k,0)*(1 if f<fin else 0)));j=max(0,min(len(K_)-2,sum(x[0]<=t for x in K_)-1));(f0,a,_),(f1,b,e)=K_[j],K_[j+1];q=max(0,min(1,(t-f0)/(f1-f0)));q={'o':1-(1-q)**2.6,'i':q**2.4,'s':q*q*(3-2*q),'l':q}[e];x,y=a.get(k,v),b.get(k,v)
+        o[k]=tuple(m+(n-m)*q for m,n in zip(x,y)) if isinstance(v,tuple) else (x+(y-x)*q if isinstance(v,(int,float)) else (y if q>=1 else x))
+    return o
+C1=dict(d=12.5,z=2.3,h=14.6,t=5.6,x=-.7,roll=-3);YA=-28
+b0=dict(FIG['ntalk']['p'],wp='sword',pull=.42,pb=0.,su=T(0,0,1),sf=.35,ws=.2)
+gr=dict(b0,hip=T(0,.05,4.95),hr=T(5,0,-2),tr=T(8,0,12),hd=T(-6,0,-4),hL=T(1.75,1.55,-.45),eL=T(1,-.5,-.6),sn=T(-.50,1,.05),su=T(1.0,.1,.62),sf=0.,eR=T(1,-.35,.35),fR=T(1.5,.75,0,12,0),fL=T(-1.6,-.75,0,36,0))
+g1=dict(gr,pull=.0,pb=1.,hip=T(0,.05,4.75),tr=T(9,0,15))
+g2=dict(g1,pull=2.0,hip=T(0,.0,5.0),tr=T(3,0,-14),hd=T(-2,0,16))
+SG=[(0,b0,'s'),(7,gr,'s'),(8,dict(gr,pb=.6),'s'),(10,g1,'o'),(14,dict(g1,hip=T(0,.05,4.62),tr=T(10,0,18)),'s'),(18,g2,'i')]
+def ph(p,**k):q={a:b for a,b in p.items() if a not in('pull','pb','grab')};return dict(q,**k)
+s0=ph(g2,hR=T(2.35,.75,4.1),eR=T(1,-.4,-.1),wR=T(.35,-.25,1),uR=T(1,0,0))
+s1=ph(s0,hip=T(0,.0,4.15),hr=T(12,0,-10),tr=T(14,0,4),hd=T(-16,0,4),fR=T(1.45,1.45,0,8,0),fL=T(-1.6,-1.75,.05,34,18),hL=T(2.65,.75,.15),eL=T(1,-.6,-.2),sn=T(-.80,.80,.08),su=T(0,0,1),sf=.15,hR=T(3.05,.45,.55),eR=T(.8,-1,.1),wR=T(.90,.42,-.22),uR=T(0,.3,1),ws=.5)
+s2=dict(s1,hip=T(0,-.15,3.78),hr=T(15,0,-12),tr=T(17,0,2),hR=T(3.10,.25,.50),ws=.7)
+s3=dict(s2,hip=T(0,1.0,4.35),hr=T(27,0,-6),tr=T(14,0,4),hd=T(-34,0,4),fR=T(1.15,1.9,.45,6,-14),fL=T(-1.05,-2.7,.30,8,56),hL=T(2.70,.55,.45),hR=T(3.10,.05,1.05),wR=T(.95,.22,-.02),ws=1.3)
+s4=dict(s3,hip=T(0,.8,5.15),hr=T(27,0,-6),fR=T(1.1,1.95,1.60,6,-4),fL=T(-1.0,-2.55,1.15,8,50),ws=1.5)
+SS=[(18,s0,'l'),(24,s1,'o'),(36,s2,'s'),(39,s3,'i'),(43,s4,'o')]
+KA=[0,2,4,6,7,8,9,10,12,14,15,16,17,18]
+for f in KA:add(f'k{f:02d}',dict(anim(SG,f,99 if f<18 else f),wp='sword',grab=1 if f>=10 else 0,ph=f*.25),YA,C1)
+KB=[19,20,21,22,24,27,30,33,36,37,38,39,40,41]
+for f in KB:add(f'k{f:02d}',dict(anim(SS,f,99),wp='sword',ph=f*.25),YA,C1)
+import random as _r
+for i in range(6):   # 滑空：風でふるえる
+    q=_r.Random(i);w=lambda v,a:T(*[x+q.uniform(-a,a) for x in v]);add(f'l{i}',dict(s4,hip=w(s4['hip'],.05),tr=w(s4['tr'],1.2),hL=w(s4['hL'],.04),hR=w(s4['hR'],.06),wR=w(s4['wR'],.03),wp='sword',ph=i*1.05),YA,C1)
+# CUT02 すれ違い斬り（真横に近いカメラ）
+C2=dict(d=17,z=2.6,h=15.6,t=5.3,x=-.4);YB=-78
+r0=dict(s4,hip=T(0,.7,4.55),tr=T(12,0,-44),hr=T(20,0,-14),hd=T(-26,0,50),fR=T(1.2,2.1,.35,6,-10),fL=T(-1.1,-2.6,.55,8,52),hR=T(2.75,-1.15,1.75),wR=T(.62,-.75,.22),uR=T(0,0,1),hL=T(2.1,1.35,.4),sn=T(-.85,.75,.1))
+r1=dict(r0,hip=T(0,.9,4.35),tr=T(12,0,-20),hd=T(-24,0,26),fR=T(1.3,2.3,0,6,0),hR=T(3.0,1.2,1.85),wR=T(.98,.18,.10),hL=T(2.4,.4,.2))
+r2=dict(r1,hip=T(0,1.0,4.20),hr=T(18,0,4),tr=T(12,0,22),hd=T(-22,0,-16),hR=T(1.6,2.95,1.75),wR=T(.10,1,.05),hL=T(2.55,-.35,.1),sn=T(-1,-.1,.1))
+r3=dict(r2,hip=T(0,.6,4.0),hr=T(14,0,16),tr=T(9,0,44),hd=T(-16,0,-36),hR=T(-.55,2.75,1.75),eR=T(1,.3,-.3),wR=T(-.88,.45,.12),hL=T(2.6,-.8,.2),fR=T(1.5,2.4,0,4,-6),fL=T(-1.4,-2.3,.1,24,26))
+r4=dict(r3,hip=T(0,-.5,3.62),hr=T(2,0,20),tr=T(6,0,40),hd=T(-6,0,-34),fR=T(1.6,2.5,0,4,-4),fL=T(-1.6,-2.2,0,40,10),hR=T(-.35,2.5,1.45),wR=T(-.95,.20,.02),ws=.9)
+r5=dict(r4,hip=T(0,-.05,4.05),hr=T(6,0,14),tr=T(6,0,14),hd=T(-10,0,-10),hR=T(2.75,1.0,.55),eR=T(.8,-1,0),wR=T(.55,.75,-.35),uR=T(0,.4,1),hL=T(2.4,.4,.1),sn=T(-1,.45,.05),fR=T(1.6,2.1,0,8,0),fL=T(-1.6,-1.9,0,36,0),ws=.3)
+SQ_=[(0,r0,'s'),(4,dict(r0,tr=T(13,0,-50),hR=T(2.6,-1.35,1.85)),'s'),(5.6,r1,'i'),(6.8,r2,'l'),(8.6,r3,'o'),(14,r4,'o'),(19,dict(r4,hip=T(0,-.35,3.75)),'s'),(30,r5,'s')]
+for f in(0,2,4,5,6,7,8,9,10,12,14,17,20,22,24,26,28,30,33):add(f'q{f:02d}',dict(anim(SQ_,f,40),wp='sword',ph=f*.3),YB,C2)

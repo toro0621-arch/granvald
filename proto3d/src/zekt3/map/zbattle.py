@@ -39,7 +39,7 @@ def solve(p):
     W={};wp=p.get('wp','rifle');hip=R3(p['hr']);HP=V((-p['hip'][0]*U_,-p['hip'][1]*U_,J['foot_R'].z+(p['hip'][2]-.78)/5.04*LEG-(J['thigh_R'].z-J['hip'].z)));bd=hip@R3(p['tr']);W.update(hip=hip,body=bd,pack=bd,pod=bd,head=bd@R3(p['hd']));F={}
     if p.get('rest'):HP=J['hip'].copy();hip=bd=M.Identity(3);W={n:M.Identity(3) for n in PIV};W['head']=R3(p['hd'])
     else:
-        for q,g in(('R',1),('L',-1)):x,y,up,yaw,pt=p['f'+q];F[q]=(-g*max(.45,x*U_*.92),-y*U_,max(0,up)*U_,pt,yaw,up<=0.02,-.08)
+        for q,g in(('R',1),('L',-1)):x,y,up,yaw,pt=p['f'+q];F[q]=(-g*max(.45,abs(x)*U_*.92),-y*U_,max(0,up)*U_,pt,yaw,up<=0.02,-.08)
         legs(W,hip,HP,F)
     BP=HP+hip@(J['body']-J['hip']);at=lambda v,q='R':BP+bd@(J['arm_'+q]-J['body'])+bd@Pv(V(v)-SHO,1 if q=='R' else -1)*U_*1.1;w=lambda v,g=1:(bd@Pv(v,g)).normalized();PR=w(p['eR']);PL=w(p['eL'],-1);pk=lambda v:BP+bd@(V(v)-J['body'])
     axm=p.get('axm','back');rot=lambda R,o:(R,o)
