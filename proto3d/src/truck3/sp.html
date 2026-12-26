@@ -1,0 +1,28 @@
+<!DOCTYPE html><meta charset="utf-8"><body><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module">
+import * as T from 'three';import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+// マップ用の撮影：光と質感はカラドリウスのマップ用（src/cal3/sp/index.html）と同じ
+const R=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});document.body.append(R.domElement);R.shadowMap.enabled=true;R.shadowMap.type=T.PCFShadowMap;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.12;R.setClearColor(0,0);
+const S=new T.Scene();S.add(new T.HemisphereLight('#dfe8f6','#8b8782',.25));
+{const s=new T.Scene();s.add(new T.Mesh(new T.SphereGeometry(10,48,32),new T.ShaderMaterial({side:T.BackSide,vertexShader:'varying vec3 d;void main(){d=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec3 d;void main(){vec3 n=normalize(d);float up=smoothstep(-.35,.95,n.y);float k=pow(max(0.,dot(n,normalize(vec3(-.45,.72,.55)))),3.);vec3 c=mix(vec3(.30,.29,.28),vec3(1.0,1.03,1.08),up)+vec3(1.9,1.85,1.75)*k;gl_FragColor=vec4(c,1.);}'})));S.environment=new T.PMREMGenerator(R).fromScene(s,.02).texture;S.environmentIntensity=.80}
+const key=new T.DirectionalLight('#fff6ea',3.3);key.position.set(-.457,.669,.585).multiplyScalar(40);key.castShadow=true;key.shadow.mapSize.set(4096,4096);Object.assign(key.shadow.camera,{left:-16,right:16,top:16,bottom:-16,near:1,far:90});key.shadow.radius=3;key.shadow.bias=-.0004;key.shadow.normalBias=.03;S.add(key,key.target);
+const rim=new T.DirectionalLight('#dbe7ff',1.7);rim.position.set(6,6,-8);S.add(rim);
+const fl=new T.Mesh(new T.CircleGeometry(40,64),new T.ShadowMaterial({opacity:.5,color:'#0a0d08'}));fl.rotation.x=-Math.PI/2;fl.receiveShadow=true;S.add(fl);
+const tex=async(u,c)=>{const t=new T.Texture(await createImageBitmap(await(await fetch(u)).blob(),{colorSpaceConversion:'none',imageOrientation:'none'}));t.flipY=false;t.colorSpace=c?T.SRGBColorSpace:T.NoColorSpace;t.anisotropy=8;t.wrapS=t.wrapT=T.RepeatWrapping;t.needsUpdate=true;return t};
+const[g,col,orm]=await Promise.all([new GLTFLoader().loadAsync('truck.glb'),tex('color.jpg',1),tex('orm.jpg',0)]);
+const W=__WHEELS__,mat=new T.MeshStandardMaterial({map:col,aoMap:orm,roughnessMap:orm,metalnessMap:orm,roughness:1,metalness:.75,aoMapIntensity:1,color:new T.Color().setRGB(__GAIN__,T.LinearSRGBColorSpace)});
+const ink=new T.ShaderMaterial({side:T.BackSide,uniforms:{uW:{value:.014}},vertexShader:'attribute vec3 sn;uniform float uW;void main(){vec4 v=modelViewMatrix*vec4(position,1.);v.xyz+=normalize(normalMatrix*sn)*uW;gl_Position=projectionMatrix*v;}',fragmentShader:'void main(){gl_FragColor=vec4(.035,.042,.055,1.);}'});
+function sn(g){const p=g.attributes.position,n=g.attributes.normal,M=new Map(),A=[],id=[];for(let i=0;i<p.count;i++){const k=[p.getX(i),p.getY(i),p.getZ(i)].map(v=>Math.round(v*2e3)).join();let q=M.get(k);if(q===undefined){q=A.length;M.set(k,q);A.push(new T.Vector3())}id.push(q);A[q].x+=n.getX(i);A[q].y+=n.getY(i);A[q].z+=n.getZ(i)}const s=new Float32Array(p.count*3);id.forEach((q,i)=>A[q].clone().normalize().toArray(s,i*3));g.setAttribute('sn',new T.BufferAttribute(s,3))}
+const m=g.scene,L=[];m.updateMatrixWorld(true);m.traverse(o=>{if(o.isMesh){o.material=mat;o.castShadow=o.receiveShadow=true;L.push(o)}});
+for(const o of L){sn(o.geometry);const q=new T.Mesh(o.geometry,ink);q.name='ink';q.userData.ink=1;o.add(q)}
+// 車輪は車体と別にして、車体だけゆれるようにする
+const all=new T.Group(),bodyG=new T.Group(),WL=[];S.add(all);all.add(bodyG);const w0=m.getObjectByName('wheel');w0.removeFromParent();bodyG.add(m);
+for(const[x,y,z]of W){const w=new T.Group();w.position.set(x,y,z);w.rotation.y=x<0?Math.PI:0;const s=new T.Group();s.add(...w0.clone().children.slice());w.add(s);all.add(w);WL.push([s,x<0?-1:1,WL.length*.7])}
+let c=null,K=1;
+window.__sp={init(px,k){K=k;R.setPixelRatio(1);R.setSize(px,px,false);all.scale.setScalar(k);const w=17.5,e=22*Math.PI/180;c=new T.OrthographicCamera(-w/2,w/2,w/2,-w/2,.1,200);c.position.set(0,4.6+Math.sin(e)*60,Math.cos(e)*60);c.lookAt(0,4.6,0);c.updateMatrixWorld()},
+ // a=車輪の角度 up=車体の上下 pt=前後の傾き rl=左右の傾き
+ shot(d,a,up,pt,rl,mode){all.rotation.y=d*Math.PI/4;for(const[s,k,p]of WL)s.rotation.x=k*a+p;bodyG.position.y=up;bodyG.rotation.set(pt,0,rl);S.updateMatrixWorld(true);R.shadowMap.needsUpdate=true;
+  if(mode=='c'){fl.visible=false;R.render(S,c);return R.domElement.toDataURL('image/png')}
+  fl.visible=true;const v=new T.MeshBasicMaterial({colorWrite:false,depthWrite:false,side:2}),B=[];all.traverse(o=>{if(o.isMesh){B.push([o,o.material]);if(o.userData.ink)o.visible=false;else o.material=v}});R.render(S,c);const u=R.domElement.toDataURL('image/png');for(const[o,q]of B){o.material=q;o.visible=true}return u}};
+window.__ok=1;
+</script>

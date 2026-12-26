@@ -194,4 +194,6 @@
 - 作業場所は `/home/claude/z/tk`（`ref/full.jpg`・`ref/gun.jpg`、`npm i three@0.170.0`）
 - `pages/truck`：回して見るページ。関節は body・crane・turret（旋回）・gun（上下）・wheel
 - 資料の中で食いちがう所：斜めの図だけにある荷台の後ろのT字の柱は、横と後ろの図にないので付けていない。読めない小さい文字は線にした
-- マップと戦闘の整備車両は、まだ前のモデルのまま
+- マップの絵：`src/truck3/mapshot.py 出力 1.0`（52枚。走りは車輪が回るぶれと車体のゆれ入り、`b*_00`〜`02` は発進・停車・もどり）→ `mappack.py 出力 pages/e1map src` → `truck2.webp`・`truck2_s.webp`・`truck.json`（ほかの機体の `meta.json` とは別ファイル）。走らせる確認は `maptest.py 出力.png [pc|land]`（鳴った音の種類も数える）
+- マップの走り：`pages/e1map/drive.js`（加速・減速、エンジン音、停車のブレーキ音。足音は鳴らさない）。ページへの差し込みは `src/addtruck.py`。1マス＝12コマ＝車輪1.5回転で、タイヤがすべって見えない
+- 戦闘の整備車両は、まだ前のモデルのまま
