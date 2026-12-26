@@ -77,12 +77,15 @@ function worn(s,k){s.vertexShader=s.vertexShader.replace('#include <common>','#i
  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vE;varying vec3 vL;'+NOISE).replace('#include <map_fragment>',`#include <map_fragment>
  {float px=length(fwidth(vL)),n1=vn(vL*13.),n2=vn(vL*47.),n3=vn(vL*120.),fd=1.-smoothstep(.004,.012,px);
  diffuseColor.rgb*=mix(1.,.90+.20*n3,fd)*(.95+.10*n2);
- float e=vE.g*(.72+.28*smoothstep(.30,.62,n1*.60+n2*.40));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.215,.225,.230),e*${k});
+ float e=vE.g*mix(.34,1.,smoothstep(.28,.66,n1*.55+n2*.45));diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.205,.225,.255),vec3(.225,.150,.090),smoothstep(.58,.70,vn(vL*6.+3.))*.75),e*${k});
  float c=smoothstep(.80,.86,vn(vL*95.+7.))*smoothstep(.60,.74,vn(vL*9.))*step(.9,vE.b)*fd;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.12,.13,.135),c*.32);}`)}
-const real=(o,orm)=>{const m=new T.MeshStandardMaterial({roughness:.8,metalness:0,fog:false,...o,...(orm?{roughnessMap:orm,metalnessMap:orm,roughness:1,metalness:1}:{})});m.onBeforeCompile=orm?s=>worn(s,'.92'):s=>{Object.assign(s.uniforms,wind);s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nuniform float uW,uT;').replace('#include <begin_vertex>','#include <begin_vertex>\n'+WIND)};return m};
+// 半つや：光の当たり方を、筆で塗ったような段のある濃淡に寄せる
+function paint(s){s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>',`{vec3 W=vec3(.30,.59,.11);float a=max(dot(diffuseColor.rgb,W),.012),r=dot(outgoingLight,W)/a,j=(vn(vL*9.)*.6+vn(vL*31.)*.4-.5)*.34,x=r/.42+j,f=fract(x),q=(floor(x)+smoothstep(.22,.78,f)-j)*.42;float r2=mix(r,max(q,.03),.62*(1.-smoothstep(2.4,4.,r)));r2=r2>2.2?2.2+(r2-2.2)*.55:r2;outgoingLight*=r2/max(r,.02);outgoingLight=mix(outgoingLight,outgoingLight*vec3(1.03,1.,.985),step(.9,vE.b));}
+#include <opaque_fragment>`)}
+const real=(o,orm)=>{const m=new T.MeshStandardMaterial({roughness:.8,metalness:0,fog:false,...o,...(orm?{roughnessMap:orm,metalnessMap:orm,roughness:1,metalness:1}:{})});m.onBeforeCompile=orm?s=>{worn(s,'.86');paint(s)}:s=>{Object.assign(s.uniforms,wind);s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nuniform float uW,uT;').replace('#include <begin_vertex>','#include <begin_vertex>\n'+WIND)};return m};
 let looks=null;
-function look(anime){for(const[o,h]of lines)o.material=looks[anime?'a':'r'][h?1:0];ink.uniforms.uP.value=anime?1:.42;inkH.uniforms.uP.value=anime?1:.5;
- R.toneMapping=anime?T.NoToneMapping:T.ACESFilmicToneMapping;R.toneMappingExposure=anime?1:1.06;hemi.intensity=anime?1.75:.25;key.intensity=anime?4.3:3.3;rim.intensity=anime?.9:1.7;key.shadow.radius=anime?1.6:5;S.environmentIntensity=anime?0:.80;for(const l of eyes)l.intensity=anime?0:l.userData.i;fl.material.emissiveIntensity=anime?0:1;$('#cel').setAttribute('aria-pressed',!!anime);glowM&&glowM.color.set(anime?'#ffcf63':'#ffe08a');LOOK=anime}
+function look(anime){for(const[o,h]of lines)o.material=looks[anime?'a':'r'][h?1:0];ink.uniforms.uP.value=anime?1:.78;inkH.uniforms.uP.value=anime?1:.5;
+ R.toneMapping=anime?T.NoToneMapping:T.ACESFilmicToneMapping;R.toneMappingExposure=anime?1:1.12;hemi.intensity=anime?1.75:.25;key.intensity=anime?4.3:3.3;rim.intensity=anime?.9:1.7;key.shadow.radius=anime?1.6:5;S.environmentIntensity=anime?0:.80;for(const l of eyes)l.intensity=anime?0:l.userData.i;fl.material.emissiveIntensity=anime?0:1;$('#cel').setAttribute('aria-pressed',!!anime);glowM&&glowM.color.set(anime?'#ffcf63':'#ffe08a');LOOK=anime}
 let glowM=null;
 let LOOK=0;const eyes=[];
 const KD={value:new T.Vector3()},lines=[],inks=[];
@@ -96,13 +99,13 @@ function smooth(g,h,k){const p=g.attributes.position,n=g.attributes.normal,c=g.a
 let RUN=null,now='stand',k=1,w=0,ph=0,slow=1,trav=0,held=null;
 const HOLD={stand:null,run:'rifle',rifle:'rifle',mg:'mg',sword:'sword'};
 async function setupRun(m){const d=JSON.parse(await(await get('run.json')).text()),b=Object.keys(d.q).map(n=>({n,o:m.getObjectByName(n),q:d.q[n],from:new T.Quaternion()}));
- RUN={d,b,hip:m.getObjectByName('hip'),hand:m.getObjectByName('hand_R'),arms:{}};RUN.h0=RUN.hip.position.clone();RUN.hf=RUN.h0.clone();
- for(const n of['rifle','mg','sword']){const o=m.getObjectByName(n);RUN.arms[n]={o,home:o.parent,p:o.position.clone(),q:o.quaternion.clone()}}}
+ RUN={d,b,hip:m.getObjectByName('hip'),hand:m.getObjectByName('hand_R'),mount:m.getObjectByName('smount'),arms:{}};RUN.h0=RUN.hip.position.clone();RUN.hf=RUN.h0.clone();
+ for(const n of['rifle','mg','sword']){const o=m.getObjectByName(n);RUN.arms[n]={o,home:o.parent,p:o.position.clone(),q:o.quaternion.clone()}}take(null)}
 // 武器を持ちかえる：手に持つ物は手の子に、ほかはしまう場所の子にする
-function take(n){held=n;for(const k in RUN.arms){const a=RUN.arms[k];if(k===n){const s=RUN.d.slot[k];RUN.hand.add(a.o);a.o.position.fromArray(s,0);a.o.quaternion.fromArray(s,3)}else{a.home.add(a.o);a.o.position.copy(a.p);a.o.quaternion.copy(a.q)}}}
+function take(n){held=n;for(const[k,v]of[['hopen',!n],['hgun',n==='rifle'||n==='mg'],['hsword',n==='sword']]){const o=RUN.hand.getObjectByName(k);if(o)o.visible=v}for(const k in RUN.arms){const a=RUN.arms[k];if(k===n){const s=RUN.d.slot[k];RUN.hand.add(a.o);a.o.position.fromArray(s,0);a.o.quaternion.fromArray(s,3)}else{a.home.add(a.o);a.o.position.copy(a.p);a.o.quaternion.copy(a.q)}}}
 const qa=new T.Quaternion(),qb=new T.Quaternion(),va=new T.Vector3(),vb=new T.Vector3();
 function runStep(dt){if(!RUN)return;const d=RUN.d,on=now==='run';k=Math.min(1,k+dt/.45);w=Math.min(1,Math.max(0,w+(on?dt/.35:-dt/.35)));const e=k*k*(3-2*k),g=w*w*(3-2*w);
- if(k>.45&&held!==HOLD[now])take(HOLD[now]);
+ if(k>.45&&held!==HOLD[now])take(HOLD[now]);if(k>.12)RUN.mount.visible=now!=='run';
  const di=x=>{const f=(x%1)*d.n,i=Math.floor(f);return Math.floor(x)*2+d.dist[i]+(d.dist[i+1]-d.dist[i])*(f-i)},a=di(ph);if(w>0)ph+=dt*slow/d.time;trav+=(di(ph)-a)*d.step*g;gt.offset.y=(trav/7)%1;grid.material.opacity=g*.55;grid.visible=g>0;
  const f=(ph%1)*d.n,i=Math.floor(f)%d.n,j=(i+1)%d.n,t=f-Math.floor(f),P=d.pose[now];
  for(const b of RUN.b){if(on){qa.fromArray(b.q,i*4);qb.fromArray(b.q,j*4);qa.slerp(qb,t)}else if(P)qa.fromArray(P.q[b.n]);else qa.identity();b.o.quaternion.copy(b.from).slerp(qa,e)}
@@ -127,6 +130,6 @@ try{
 }catch(e){console.error(e);$('#msg').textContent='読み込めなかったよ。ページを開き直してみてね。'}
 const ck=new T.Clock();
 function frame(fx){const dt=typeof fx==='number'&&fx<1?fx:Math.min(.05,ck.getDelta());if(go){go.t=Math.min(1,go.t+dt/.8);const e=1-(1-go.t)**3,a=go.a,b=go.b,s=new T.Spherical(a.radius+(b.radius-a.radius)*e,a.phi+(b.phi-a.phi)*e,a.theta+(b.theta-a.theta)*e);oc.target.lerpVectors(go.c,go.d,e);cam.position.setFromSpherical(s).add(oc.target);if(go.t>=1)go=null}runStep(dt);oc.update(dt);KD.value.copy(key.position).sub(key.target.position).transformDirection(cam.matrixWorldInverse);R.render(S,cam)}
-window.__v={S,view,spin,frame,R,mode,set:(a,b)=>{ph=a;w=b;k=1},ortho:(m,x,z,w,hide)=>{S.getObjectByName('thigh_L').visible=true;for(const n of hide)S.getObjectByName(n).visible=false;const c=new T.OrthographicCamera(-w/2,w/2,w/2,-w/2,.1,60);if(m==='f'){c.position.set(x,z,20);c.lookAt(x,z,0)}else if(m==='b'){c.position.set(x,z,-20);c.lookAt(x,z,0)}else{c.position.set(-20,z,x);c.lookAt(0,z,x)}c.updateMatrixWorld();runStep(.0001);R.render(S,c)},held:()=>[held,...['rifle','mg','sword'].map(n=>S.getObjectByName(n).parent.name)],links:()=>{const o={};for(const n of['shin_R','foot_R','shin_L','foot_L','hand_R','shield']){const q=S.getObjectByName(n),v=new T.Vector3(.3,.2,.3);q.updateWorldMatrix(true,false);o[n]=v.applyMatrix4(q.matrixWorld).toArray()}return o}};
+window.__v={S,view,spin,frame,R,mode,set:(a,b)=>{ph=a;w=b;k=1},ortho:(d,x,y,z,w,hide,fix)=>{S.getObjectByName('thigh_L').visible=true;for(const n of hide)S.getObjectByName(n).visible=false;const c=new T.OrthographicCamera(-w/2,w/2,w/2,-w/2,.1,60),t=new T.Vector3(x,y,z);c.position.set(...d).normalize().multiplyScalar(20).add(t);c.lookAt(t);c.updateMatrixWorld();runStep(.0001);for(const n in fix||{})S.getObjectByName(n).quaternion.set(...fix[n]);S.updateMatrixWorld(true);R.shadowMap.needsUpdate=true;R.render(S,c)},held:()=>[held,...['rifle','mg','sword'].map(n=>S.getObjectByName(n).parent.name)],links:()=>{const o={};for(const n of['shin_R','foot_R','shin_L','foot_L','hand_R','shield']){const q=S.getObjectByName(n),v=new T.Vector3(.3,.2,.3);q.updateWorldMatrix(true,false);o[n]=v.applyMatrix4(q.matrixWorld).toArray()}return o}};
 if(!location.hash.includes('still'))R.setAnimationLoop(frame);
 </script></body></html>

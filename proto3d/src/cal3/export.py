@@ -37,7 +37,7 @@ uv=np.zeros(len(A.data.loops)*2,np.float32);UL=A.data.uv_layers.active.data;UL.f
 bpy.ops.object.mode_set(mode='EDIT');bpy.ops.mesh.select_all(action='SELECT');bpy.ops.uv.select_all(action='SELECT');bpy.ops.uv.pack_islands(margin=.0014,rotate=True,scale=True);bpy.ops.object.mode_set(mode='OBJECT')
 UL=A.data.uv_layers.active.data;UL.foreach_get('uv',(q:=np.zeros(len(A.data.loops)*2,np.float32)));print('uvrange',q.min(),q.max())
 print('uv',time.time()-T,len(A.data.polygons),flush=True)
-PR={'navy':(.50,.30),'navy2':(.54,.30),'edge':(.46,.40),'decal':(.7,0),'gold':(.42,.80),'gun':(.50,.50),'rifle':(.58,.30),'rifle2':(.62,.25),'steel':(.36,.85),'steel2':(.45,.8),'olive':(.60,.08),'brown':(.66,0),'dark':(.9,0),'inner':(.58,.30)}
+PR={'mount':(.50,.45),'navy':(.50,.30),'navy2':(.54,.30),'edge':(.46,.40),'decal':(.7,0),'gold':(.42,.80),'gun':(.50,.50),'rifle':(.58,.30),'rifle2':(.62,.25),'steel':(.36,.85),'steel2':(.45,.8),'olive':(.60,.08),'brown':(.66,0),'dark':(.9,0),'inner':(.58,.30)}
 ic=D.images.new('col',SZ,SZ);io=D.images.new('orm',SO,SO);io.colorspace_settings.name='Non-Color'
 s=C.scene;s.render.engine='CYCLES';s.cycles.device='CPU';s.cycles.samples=SPP;s.render.bake.margin=6;s.render.bake.use_clear=True
 def nodes(m,mode):
@@ -59,6 +59,9 @@ def nodes(m,mode):
     big=nz(1.5,5);fine=nz(26,6);strk=nz(11,6,(1,1,.09));blot=nz(4.2,7);speck=nz(85,2)
     edge=mth('MULTIPLY',mth('SUBTRACT',1,ao(.022,True)),1.7,True);edge=mth('MULTIPLY',edge,mth('ADD',.35,mth('MULTIPLY',mth('SUBTRACT',fine,.42),3.4)),True)
     if n in('dark','steel','steel2','decal','edge'):edge=mth('MULTIPLY',edge,0)
+    warm=nz(7.5,4);brush=nz(5.5,5,(1,.35,1.6))
+    # 斜めの細いすり傷
+    s1=mth('MULTIPLY',mth('SUBTRACT',nz(9,3,(26,26,1.1)),.665),16,True);s2=mth('MULTIPLY',mth('SUBTRACT',nz(8,3,(1.4,24,20)),.675),16,True);scr=mth('MULTIPLY',mth('ADD',s1,s2,True),mth('MULTIPLY',mth('SUBTRACT',blot,.50),7,True))
     chip=mth('MULTIPLY',mth('SUBTRACT',speck,.735),14,True)
     def mix(f,a,b):
         q=new('ShaderNodeMix',data_type='RGBA');L.new(f,q.inputs['Factor'])
@@ -71,14 +74,16 @@ def nodes(m,mode):
         paint=n in('navy','navy2','edge','gun','rifle','rifle2','olive','inner')
         b0=COL['navy'] if n=='edge' else c
         # 汚れ：灰緑のくすみ、茶色のにじみ、たての流れ
-        col=mix(mth('MULTIPLY',mth('SUBTRACT',blot,.47),3.2 if paint else 1.2,True),b0,tuple(q*.62+w for q,w in zip(b0,(.030,.034,.031) if paint else (.03,.02,.008))))
-        col=mix(mth('MULTIPLY',mth('SUBTRACT',big,.55),2.2,True),col,tuple(q*.75+w for q,w in zip(b0,(.022,.014,.006))))
+        col=mix(mth('MULTIPLY',mth('SUBTRACT',blot,.47),3.2 if paint else 1.2,True),b0,tuple(q*.62+w for q,w in zip(b0,(.026,.032,.042) if paint else (.03,.02,.008))))
+        col=mix(mth('MULTIPLY',mth('SUBTRACT',big,.55),2.2,True),col,tuple(q*.75+w for q,w in zip(b0,(.016,.014,.013))))
         cv=ao(.11);cav=mth('SUBTRACT',1,cv,True)
         col=mix(mth('MULTIPLY',cav,1.25 if n!='decal' else 0,True),col,(.011,.0085,.0065) if n!='gold' else (.060,.030,.010))
         e=tuple(min(.9,q*(1.45 if n=='gold' else 2.6)+(.03 if n!='gold' else 0)) for q in c)
-        col=mix(mth('MULTIPLY',edge,.55),col,e)
+        if paint:e=mix(mth('MULTIPLY',mth('SUBTRACT',warm,.52),9,True),e,(.200,.135,.080))      # 角の擦れは所どころ茶色
+        col=mix(mth('MULTIPLY',edge,.62),col,e)
+        if paint:col=mix(mth('MULTIPLY',scr,.42),col,(.17,.19,.22))
         if paint:col=mix(mth('MULTIPLY',chip,.5),col,(.17,.18,.18))
-        sc=new('ShaderNodeVectorMath',operation='SCALE');L.new(col,sc.inputs[0]);L.new(mth('ADD',.72,mth('ADD',mth('MULTIPLY',strk,.32),mth('MULTIPLY',big,.24))),sc.inputs['Scale']);L.new(sc.outputs[0],em.inputs[0])
+        sc=new('ShaderNodeVectorMath',operation='SCALE');L.new(col,sc.inputs[0]);L.new(mth('ADD',.36,mth('ADD',mth('ADD',mth('MULTIPLY',strk,.26),mth('MULTIPLY',big,.52)),mth('MULTIPLY',brush,.50))),sc.inputs['Scale']);L.new(sc.outputs[0],em.inputs[0])
     else:
         cb=new('ShaderNodeCombineColor');L.new(ao(1.1,k=10),cb.inputs[0]);L.new(mth('ADD',ro-.20,mth('SUBTRACT',mth('ADD',mth('MULTIPLY',blot,.24),mth('MULTIPLY',strk,.16)),mth('MULTIPLY',edge,.06)),True),cb.inputs[1]);L.new(mth('ADD',me,mth('MULTIPLY',edge,.25 if n not in('dark','brown') else 0),True),cb.inputs[2]);L.new(cb.outputs[0],em.inputs[0])
     im=new('ShaderNodeTexImage');im.image=ic if mode=='c' else io;nt.nodes.active=im;im.select=True

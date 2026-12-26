@@ -1,5 +1,8 @@
 import sys;sys.argv=['x']
 from run import *
+for o in PARTS:
+    if o['bone']=='hgun':o['bone']='hand_R'
+PARTS[:]=[o for o in PARTS if o['bone'] not in('hopen','hsword')]
 G={}
 for o in PARTS:
     g=G.setdefault(o['bone'],[[],[]]);b=len(g[0]);g[0]+=[v.co-J[o['bone']] for v in o.data.vertices];g[1]+=[tuple(b+i for i in p.vertices) for p in o.data.polygons]
