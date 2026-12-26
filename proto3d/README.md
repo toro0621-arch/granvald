@@ -188,3 +188,10 @@
 - 関節は body・head（カメラ）・pack・arm・fore・hand_L・gun・drill・thigh・shin・foot（_R/_L）の入れ子。動きはまだ付けていない。マップと戦闘のハウンドは前のモデル（`hound_hd.py`）のまま
 - 資料どうしが食いちがう所の選び方：機銃は腕の資料にないが全身の絵にあるので付けた。指の色は手の資料（黄色）に合わせた。肩の横は灰色の×の板（斜めの絵だけ赤い×）
 - さび・汚れは `export.py` の「さび・こげ・雨だれ」で付ける。黄色と金属で濃さと色を変えてある
+
+## 整備車両の新しいモデル（2026-12-26、設定画 `docs/ref/truck-v2-sheet.jpg`・`truck-v2-gun-detail.jpg` から）
+- `src/truck3`：設定画の横の図（3倍に拡大した px）の座標でそのまま形を書く（`kit.py` の `P(x,y,X)`）。`truck.py`（車体・荷台・底）・`crane.py`・`gun.py`（2枚目の px）・`wheel.py`（1輪だけ作り、ページで8か所に置く）→ `decal.py`（しま・印の絵）→ `export.py 出力 4096 2048 10 > 出力.log`（約15分）→ `pack.sh 出力`。向きごとの確認は `shot.py L,F,B,U,q 1000 8`、ページの確認は `ui.py`
+- 作業場所は `/home/claude/z/tk`（`ref/full.jpg`・`ref/gun.jpg`、`npm i three@0.170.0`）
+- `pages/truck`：回して見るページ。関節は body・crane・turret（旋回）・gun（上下）・wheel
+- 資料の中で食いちがう所：斜めの図だけにある荷台の後ろのT字の柱は、横と後ろの図にないので付けていない。読めない小さい文字は線にした
+- マップと戦闘の整備車両は、まだ前のモデルのまま
