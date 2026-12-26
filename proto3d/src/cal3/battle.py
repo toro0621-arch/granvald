@@ -13,6 +13,7 @@ AXR=(J['hand_R']-J['fore_R']).normalized()
 def st(Fo,H):
     """手首の曲がり（曲げ・ひねり）"""
     q=(Fo.inverted()@H).to_quaternion();sw=math.degrees(AXR.angle(q.to_matrix()@AXR));v=V((q.x,q.y,q.z)).dot(AXR);tw=math.degrees(2*math.atan2(v,q.w));return sw,(tw+180)%360-180
+EDU=int(os.environ.get('EDU','1'))
 def solve(p):
     W={};pos={};wp=p['wp'];hx,hy,hz=p['hip'];hr=p['hr'];hip=R3(hr);W['hip']=hip
     zj=J['foot_R'].z+(hz-.1-.68)/5.04*LEG                      # 股関節の高さ
@@ -51,7 +52,7 @@ def solve(p):
         else:                 # 剣は、刃の軸まわりの向きを手首がいちばん楽な所にする
             o,F=HANDF('sword');d=(bd@Pv(p['wR'])).normalized();best=None;s=V((0,0,1)) if abs(d.z)<.9 else V((0,1,0));u0=(s-d*s.dot(d)).normalized();ed=(bd@Pv(p['uR'])).normalized()
             for a in range(0,360,12):
-                u=M.Rotation(math.radians(a),3,d)@u0;H=FR(d,u)@F.inverted();h=G-H@(_g-J['hand_R']);e,h2=ik(A,h,l1,l2,pole);fo=fr(e,h2,pole)@fr(J['fore_R'],J['hand_R'],BY).inverted();sw_,tw_=st(fo,H);c=sw_+.35*abs(tw_)
+                u=M.Rotation(math.radians(a),3,d)@u0;H=FR(d,u)@F.inverted();h=G-H@(_g-J['hand_R']);e,h2=ik(A,h,l1,l2,pole);fo=fr(e,h2,pole)@fr(J['fore_R'],J['hand_R'],BY).inverted();sw_,tw_=st(fo,H);c=sw_+.35*abs(tw_)+p.get('ed',0)*400*(1-abs((u if EDU else d.cross(u)).dot((ed-d*ed.dot(d)).normalized())))      # ed＝刃を uR（刃の平らな面の向き）にそろえる強さ
                 if best is None or c<best[0]:best=(c,H,e,h2,(h-h2).length)
             _,H,e,h2,miss=best
     if miss>.12:print('　手',round(miss,2),end='')

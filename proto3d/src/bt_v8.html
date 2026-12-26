@@ -265,7 +265,7 @@ async function evade(d,shot){const D=d.D;S.hop();await cut(1.15,e=>{const q=slow
   shade([[400+dx,925,180,28]],.5);const n=e<.68?d.Q+'ev':d.idle;if(e<.32)for(const k of[2,1])fig(n,dx+D*46*k*(1-q*.5),-up,1,.2);fig(n,dx,-up);fxdraw();big('MISS',e-.08);},{v:e=>[1,400,500,shot?6*Math.exp(-e*6):0]});}
 async function stagger(d,dmg,n,cutLine,total=dmg,huge=0){const D=d.D,dx=D<0?30:-30,HX=400+dx+(D<0?10:-10),h0=d.hp,cy=d.cy||0;d.hp=Math.max(0,d.hp-dmg);const off=cutLine?.1:-.04,dur=d.hp>0?(cutLine?1.35:1.75):1.2;let pc=yR(Math.max(0,off))*.79*.7*D;
  await cut(dur,e=>{const t=Math.max(cutLine?.1:e<.1?.06:0,e+off),i=yi(t),r=yR(t),cc=r*.79*.7*D;cur.sx=0;const v=cur.dt?(cc-pc)/(cur.dt*30):0;pc=cc;cur.sx=-(cc-pc);bg(d.cx+cc,v,D<0?1+cc:undefined);const ox=dx+D*r*YS*.3;fxr=!cutLine&&e<.1?.25:1;
-  on('hp',0,()=>{hp();if(cutLine){for(let q=0;q<5;q++)P('boom',430+rnd(-80,80),470+cy+rnd(-90,110),rnd(.6,1),-D*40,-80,{r:rnd(70,125),dr:2,t:.12});}else{S.hit();S.boom(.7);explode(HX,460+cy,n>1?.75:1.1);if(huge){S.boom(1.2);explode(HX,600+cy*.6,1.5);}}});
+  on('hp',0,()=>{hp();if(cutLine){S.boom(1);S.tat();for(let q=0;q<5;q++)P('boom',430+rnd(-80,80),470+cy+rnd(-90,110),rnd(.6,1),-D*40,-80,{r:rnd(70,125),dr:2,t:.03});}else{S.hit();S.boom(.7);explode(HX,460+cy,n>1?.75:1.1);if(huge){S.boom(1.2);explode(HX,600+cy*.6,1.5);}}});
   for(let k=1;k<n;k++)on('m'+k,k*.14,()=>{S.tat();S.boom(.5);explode(HX+rnd(-60,60),460+cy+[0,-90,80][k],.6);});
   on('s1',.38-off,()=>{dust(400+ox);S.step();});on('s2',.66-off,()=>{dust(400+ox);S.step();});
   shade([[400+ox-D*20,925,200,30]],.5);if(t>.15&&t<1.2&&(cur.sm=(cur.sm||0)+cur.dt)>.066){cur.sm=0;const[x,y]=pt(d.Q+'y'+String(i).padStart(2,0),'chest',ox);P('smoke',x,y,.8,-D*rnd(20,90),-rnd(60,160),{r:rnd(28,55),a:.55,c:2});}

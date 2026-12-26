@@ -63,7 +63,11 @@ def solve(p):
     if who=='hound':
         arm(W,bd,BP,'R',at(p['hR']),PR);W['drill']=W['fore_R']@M.Rotation(p.get('spin',0),3,DRA);arm(W,bd,BP,'L',at(p['hL'],'L'),PL);W['gun']=W['fore_L'];W.pop('hand_R',None)
     if who=='golm':
-        d,u=w(p['wR']),w(p['uR']);H=fu(d,u)@fu(HAX,ED).inverted();P=at(p['hR']);arm(W,bd,BP,'R',P,PR,Hf=H,grip=GRP);W['hammer']=H
+        d,u=w(p['wR']),w(p['uR']);P=at(p['hR']);best=None
+        for sg in(1,-1):      # 槌の頭は表裏が同じなので、手首の曲がりが小さいほうの握りを選ぶ
+            H=fu(d,u*sg)@fu(HAX,ED).inverted();arm(W,bd,BP,'R',P,PR,Hf=H,grip=GRP);c=math.degrees((W['fore_R'].inverted()@H).to_quaternion().angle);c=min(c,360-c)
+            if best is None or c<best[0]:best=(c,H,sg)
+        H=best[1];arm(W,bd,BP,'R',P,PR,Hf=H,grip=GRP);W['hammer']=H;X['wr']=round(best[0]*best[2])
         # 実際に届いた所を、柄の位置にする
         fo=W['fore_R'];A=BP+bd@(J['arm_R']-J['body']);e=A+W['arm_R']@(J['fore_R']-J['arm_R']);hp=e+fo@(J['hand_R']-J['fore_R']);G_=hp+H@GRP
         if 'two' in p:
