@@ -41,7 +41,7 @@ r("x=(n_>5?88:118)+k*st_-o*o*700","x=(n_>5?88:118)-WX*.62+k*st_*(1+WX/2200)-o*o*
 a=s.index("let FR;\nasync function front(");b=s.index("async function attack(q)")
 s=s[:a]+"""let FR;
 async function front(k,fire,line,u){MIR=false;const cal=k=='wn'||k=='kn',G=k=='gw'||k=='gm',grp=cal?'c_fin':'f_'+k;if(!IM.plate||!G&&!IM[grp])return;if(line)talk(u,line);k=='kn'?S.step():S.swing();
- await cut(1.35,e=>{const q=e/1.35,i=Math.min((FN[k]||1)-1,q/.5*(FN[k]||1)|0),nm=(cal?'c_':'F_')+k+i,c=G?[.4,.3]:cal?M.pt[nm].head:FR[k][i],ex=c[0]*800,ey=c[1]*1000,z0=1.06+.05*q,pw=wide?980:800,ph=pw*1.25,pt_=wide?-235:0;
+ await cut(1.35,e=>{const q=e/1.35,i=Math.min((FN[k]||1)-1,q/.5*(FN[k]||1)|0),nm=(cal?'c_':'F_')+k+i,c=G?[.4,.3]:cal||k[0]=='z'?M.pt[nm].head:FR[k][i],ex=c[0]*800,ey=c[1]*1000,z0=1.06+.05*q,pw=wide?980:800,ph=pw*1.25,pt_=wide?-235:0;
   {const x=400-pw/2;g.save();g.translate(ex*(1-z0),ey*(1-z0));g.scale(z0,z0);for(let n=Math.floor((XL-x)/pw);x+n*pw<XR;n++){if(n&1){g.save();g.translate(x+(n+1)*pw,0);g.scale(-1,1);g.drawImage(IM.plate,0,0,1000,1250,0,pt_,pw+1,ph);g.restore();}else g.drawImage(IM.plate,0,0,1000,1250,x+n*pw,pt_,pw+1,ph);}g.restore();}
   if(fire){const f=g.createLinearGradient(0,200,0,1000);f.addColorStop(0,'rgba(60,18,8,.55)');f.addColorStop(1,'rgba(255,120,30,.7)');g.fillStyle=f;g.fillRect(XL,-50,XR-XL,1100);if((cur.a=(cur.a||0)+cur.dt)>.05){cur.a=0;const rx=()=>rnd(-WX,800+WX);for(let n=0;n<VW/800;n++){P('boom',rx(),rnd(820,1000),1.1,0,-190,{r:rnd(80,150)});P('smoke',rx(),rnd(700,900),1.4,rnd(-30,30),-220,{r:rnd(90,160),c:2});P('spark',rx(),1000,1.2,rnd(-60,60),-rnd(300,700),{w:3});}}fxdraw();}
   if(k=='gm'){const z=1.18+.08*q;g.save();g.translate(400-400*z,330-330*z);g.scale(z,z);fig(u.P+'win');const[hx,hy]=pt(u.P+'win','head'),f=Math.sin(cl((q-.2)/.4)*Math.PI);g.restore();if(f>0){const X_=400+(hx-400)*z,Y_=330+(hy-330)*z;star(X_,Y_,110*f,f);glow(X_,Y_,190*f,'r',f);}}else if(k=='gw'){const tk=AL.k=='truck',z=(tk?1.05:AL.k=='cannon'?1.35:1.62)+.1*q;g.save();g.translate(...(tk?[400-400*z,640-700*z]:AL.k=='zekt'?[420-400*z,330-330*z]:AL.k=='cannon'?[470-400*z,360-330*z]:[300-330*z,330-300*z]));g.scale(z,z);fig(AL.idle);g.restore();}else{const z=1+.07*q;g.save();g.translate(ex*(1-z),ey*(1-z));g.scale(z,z);fig(nm);g.restore();}const f=k=='za'?Math.sin(cl((q-.2)/.4)*Math.PI):0;if(f>0){star(ex,ey,70*f,f);glow(ex,ey,140*f,'r',f);}},{cine:1,yw:k=='wn'?55:k=='kn'?120:k=='gw'?80:85,v:e=>[1,400,500,0,cl(.5-e*4)]});talk();}
@@ -73,15 +73,28 @@ r("fig(d.Q+'y05',245+(e>.7?","fig(d.Q+'y05',245+WX*.42+(e>.7?")
 r("dx=-120-200*(1-q)+e*10","dx=-120-WX*.22-200*(1-q)+e*10")
 r("star(cl(tx,60,760),ty,130*f+10","star(tx,ty,130*f+10")
 r("g.strokeText(s,x,y-30*slow(q));","if(wide)y+=50;g.strokeText(s,x,y-30*slow(q));")
-r("s=.90+.22*e**1.6;if((cur.a","s=(.90+.22*e**1.6)*(wide?.90:1);if((cur.a")
+r("s=.90+.22*e**1.6;if((cur.a","s=(.90+.22*e**1.6)*(wide?(C?.90:.81):1);if((cur.a")
 r("s=.92+.20*e**1.6;wr(","s=(.92+.20*e**1.6)*(wide?.92:1);wr(")
 r("return[1.26-.10*slow(cl(e/.3))+.05*e,X(330),420,9*k,.13*k];}}","return[(wide?1.08:1.26)-.10*slow(cl(e/.3))+.05*e,X(330),420,9*k,.13*k];},yw:C?170:CN?120:100}")
+# ---- ゼクト：斧は背中。最初の一撃の前に左手で抜いて、両手で頭の上に掲げる ----
+r("u.idle=c?(w=='shot'?'c_talkg':'c_ntalk'):u.P+(w=='melee'?'aidle':'idle');","u.idle=c?(w=='shot'?'c_talkg':'c_ntalk'):u.P+'idle';if(!c)u.Q=u.P;")
+r("const WN=C?['w0','w1','w2','w3','w4']:['w1','w1','w2','w3','w4'];","const WN=['w0','w1','w2','w3','w4'];")
+r(" talk();S.servo();const WN=",""" if(!C&&a.Q==p){talk();S.servo();
+  await cut(.86,e=>{const k=e<.24?0:e<.36?1:e<.46?2:3,h=cl((e-.46)/.3);wr(()=>bg(a.cx+20+D*e*6,0),['tilt',D*6,1.2],['big',1.5,250]);mul('#9a6a62');speed(e<.24?.1:.45,e*30|0);glow(X(430),430,560,'r',.24);
+   on('gr',.06,()=>S.cock());on('dr',.24,()=>{S.zipp();S.swing();cur.h=cur.e;});on('st',.46,()=>{S.stomp();cur.h=cur.e;dust(400,10);});if(k&&e<.58)fig(p+'x'+(k-1),0,0,1,.3);const n=p+'x'+k;fig(n);
+   if(e>.08&&e<.30){const f=1-Math.abs(e-.19)/.11,[hx,hy]=pt(n,'head');star(hx,hy,95*f+10,f*.9);glow(hx,hy,140*f,'r',f);}
+   if(k==3){const t=pt(n);star(t[0],t[1],(130+60*h)*(1-Math.abs(h-.5)*.6),.95,20);}fxdraw();},{cine:1,v:e=>[1.02+.08*slow(cl(e/.24))-.09*slow(cl((e-.24)/.2))+.05*cl((e-.46)/.4),400,430,cur.h!=null?15*Math.exp(-(e-cur.h)*11):1.5],yw:5});
+  a.Q=p+'a';a.idle=p+'aidle';}
+ talk();S.servo();const WN=""")
+r("zekt:[0,0,1,2,3,3,3,3,4,5,6]}","zekt:[0,0,1,2,3,3,3,3,4,5,6,7]}")
+r("c=='melee'?['b_basea','b_axe']","c=='melee'?['b_base','b_basea','b_axe']")
+r("e=='melee'?['z_basea','z_axe']","e=='melee'?['z_base','z_basea','z_axe']")
 # ---- 読み込む絵 ----
 r("melee:['c_base','c_sword'],cross:['c_base','c_sword','c_cross'],shot:['c_gun','c_baseg'],mg:['c_mg','c_basem']}[c]);","melee:['c_n','c_draw','c_base','c_sword','c_fin'],cross:['c_n','c_draw','c_base','c_sword','c_cross','c_fin'],shot:['c_gun','c_baseg'],mg:['c_mg','c_basem']}[c]);")
-r("const ATL=['c_base',","const WIDE={zekt:['z_wide'],hound:['h_wide'],golm:['g_wide'],truck:['t_wide'],graywolf:['w_wide'],cannon:['k_wide']};\nconst ATL=[...Object.values(WIDE).flat(),'b_wide','c_n','c_draw','c_fin','c_base',")
-r(" for(const k of ATL)if(IM[k]"," for(const u of[AL,FO])for(const k of u.P=='b_'?['b_wide']:WIDE[u.k]||[])K_.add(k);\n for(const k of ATL)if(IM[k]")
+r("const ATL=['c_base',","const WIDE={hound:['h_wide'],golm:['g_wide'],truck:['t_wide'],graywolf:['w_wide'],cannon:['k_wide']};\nconst ATL=[...Object.values(WIDE).flat(),'c_n','c_draw','c_fin','c_base',")
+r(" for(const k of ATL)if(IM[k]"," for(const u of[AL,FO])for(const k of WIDE[u.k]||[])K_.add(k);\n for(const k of ATL)if(IM[k]")
 r("const SH=['c_base','c_gun','c_sword',","const SH=['c_n','c_draw','c_base','c_gun','c_sword',")
-r("'cut_golm','b_basea'","'cut_golm','c_fin','z_wide','h_wide','g_wide','t_wide','b_basea'")
+r("'cut_golm','b_basea'","'cut_golm','c_fin','h_wide','g_wide','t_wide','b_basea'")
 r("graywolf:['w_base','w_run'","graywolf:['w_base','w_wide','w_run'")
 r("cla:['k_base','k_gun'","cla:['k_base','k_wide','k_gun'")
 r("window.__ok=1;requestAnimationFrame(loop);","size();window.__ok=1;requestAnimationFrame(loop);")

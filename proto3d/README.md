@@ -151,7 +151,7 @@
 
 ## 戦闘画面の横長化と、新しいカラドリウス（2026-12-26、ユーザーの希望）
 - 戦闘はいつも画面いっぱいの横長で出す（`addbf.py`。縦持ちのときは90度回す。`battle/`＝前の画面はそのまま）。ページは `addwide.py bt_v8.html → pages/e1map/battle2/index.html`。世界の座標は前と同じ 800×1000 で、左右に広く（`WX`）、縦は 850 だけ見せる。カットごとの縦の位置は cut の `yw`。
-- 前のモデルの絵は、縦長の枠で切れていたコマだけ横に広く撮り直した：`PAD=400 bfig.py <機体> 800 12 bw <名前,…>`（`*_wide.webp`）、敵の締めは `PAD=400 frontnew.py 800 1000 12 bf za,zr`・`ha,hr`（`f_*.webp`）。まとめは `widepack.py cal|wide|front|old`。**ゼクトを新しいモデルに変えるときは `z_*`・`b_*`・`z_wide`・`b_wide`・`f_za`・`f_zr` を作り直す。**
+- 前のモデルの絵は、縦長の枠で切れていたコマだけ横に広く撮り直した：`PAD=400 bfig.py <機体> 800 12 bw <名前,…>`（`*_wide.webp`）、敵の締めは `PAD=400 frontnew.py 800 1000 12 bf za,zr`・`ha,hr`（`f_*.webp`）。まとめは `widepack.py cal|wide|front|old`。ゼクトは新しいモデルに変えたので、`bfig.py zekt` は使わない。
 - 新しいカラドリウス：`cal3/battle.py`（`bfig.py` の動きの指定を新しい骨組みに変換して解く。`bposes.py` に直し・素手・剣を抜く・締めのポーズ）→ `bt.json` → `GD=b PADX=400 btshot.py btf .8 real`（1コマ約5秒）→ `widepack.py cal`。塗りは半つや。
 - 剣は盾の裏に入れておき、最初の一太刀の前に引き抜く（`c_d0〜4`）。抜く前は素手の組 `c_n*`、抜いたあとは `c_*`。
 - 確認：`bts.py`（戦闘のコマを並べる）、`mapbt.py`（マップからの出入り。縦持ち・横画面・横持ち・PC）。
@@ -168,4 +168,8 @@
 - 手順：`zrun.py run run.json`・`zrun.py walk walk.json` → `zhit.py run|walk`（部品のぶつかりと、動きの跳び）→ `sp/r`・`sp/w` にページと `web/` の中身と `run.json` を置く → `GD=r`／`GD=w` で `zshot.py f 1.70` → `zpack_map.py f <e1map> <src>`（ゼクトと盗賊のゼクトだけ書きかえる）→ `maptest.py [pc]`
 - 倍率 1.70 は前の絵と兜の高さがそろう大きさ。変えたら `zrun.py` の `KS` も変える（足がすべる）
 - 斧は背中の左に、立体モデルのページより .59 高く背負わせる（走って沈むと柄が地面に刺さるため）
-- 戦闘の絵のゼクトは、まだ前のモデル
+
+### 戦闘の絵のゼクト（2026-12-26）
+- `src/zekt3/map/zbattle.py`（動きを新しい骨組みで解く。ポーズは `zposes.py`、手・銃・斧の定数は `consts.py`）→ `zt.json` → `GD=b PADX=400 zbshot.py ztf .8 real`（60枚で約4分。撮影ページは `battle.html` を `sp/b/index.html` に置く）→ `widepack.py zekt`（`z_*`＝盗賊の茶色、`b_*`＝味方の色、`f_za`・`f_zr`＝締め）。
+- 斧は背中に背負い、最初の一撃の前に左手で抜いて両手で掲げる（`x0〜3` → `w0〜4` → `f0〜7`）。抜いたあとは `ay*`・`aidle`（銃は背中）。盾はないので、撃たれたときは左腕でかばう。背中の発射筒は、武器にするか決まっていないので撃たない。
+- 大きさ `KS=1.72`（カラドリウスは 1.80）。

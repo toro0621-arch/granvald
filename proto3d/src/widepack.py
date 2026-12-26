@@ -30,6 +30,16 @@ if 'cal' in sys.argv:
     G=dict(c_n=['ntalk','nev']+['ny'+i for i in Y],c_draw=[f'd{i}' for i in range(5)],c_base=['talk','ev']+['y'+i for i in Y],c_sword=['dash']+[f'w{i}' for i in range(5)]+[f'f{i}' for i in range(10)],c_cross=[f'g{i}' for i in range(9)]+['zan'],c_gun=['talkg','aim','rec','front'],c_baseg=['gev']+['gy'+i for i in Y],c_mg=['mtalk','maim','mrec','mfront'],c_basem=['mev']+['my'+i for i in Y],c_fin=[f'{k}{i}' for k in('wn','kn') for i in range(7)])
     for g,L in G.items():atlas(g,[('c_'+n,rd(f'{S}/c_{n}.png'),PADW) for n in L],WW=3000 if g in('c_sword','c_cross','c_fin','c_draw') else 2400)
     M['pt'].update({'c_'+n:f['pt'] for n,f in B['f'].items()})
+if 'zekt' in sys.argv:       # 新しいゼクト（zekt3/map/zbattle.py → zbshot.py）。z＝盗賊の色、b＝味方の色
+    S='/home/claude/z/zm/ztf';B=json.load(open('/home/claude/z/zm/zt.json'))
+    for k in[k for k in M['at'] if k[:2] in('z_','b_')]:del M['at'][k];M['pt'].pop(k,None)
+    G=dict(base=['idle','ev']+['y'+i for i in Y],gun=['talkg','aim','rec','front'],axe=['dash']+[f'x{i}' for i in range(4)]+[f'w{i}' for i in range(5)]+[f'f{i}' for i in range(8)],basea=['aidle','aev']+['ay'+i for i in Y])
+    for c,t in(('z',.98),('b',0)):
+        for g,L in G.items():atlas(f'{c}_{g}',[(f'{c}_{n}',rd(f'{S}/z_{n}.png',t),PADW) for n in L],WW=3000 if g=='axe' else 2400)
+        M['pt'].update({f'{c}_'+n:f['pt'] for n,f in B['f'].items() if n[0]!='z'})
+    for k in('za','zr'):
+        atlas('f_'+k,[(f'F_{k}{i}',rd(f'{S}/z_{k}{i}.png',1.05),PADW) for i in range(5)],WW=2700)
+        for i in range(5):M['pt'][f'F_{k}{i}']=B['f'][f'{k}{i}']['pt']
 if 'wide' in sys.argv:
     fs={}
     for p in sorted(glob.glob('/home/claude/proto/bw/*_*.png')):
