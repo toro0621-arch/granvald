@@ -111,15 +111,15 @@ async function slash(a,d,B){const E=d.D,hf=B.hit?1:0;talk(a,a.ln.melee);S.servo(
    wr(()=>bg(26-Math.min(f,14)*.10,f<8?.8:0,2),['big',1.3,HD]);if(fast)speed(f<QH?.8:.45,i);mul(f<QH+2?'#8793b4':`rgb(${[135,147,180].map(c=>Math.round(c+(255-c)*cl((af-2)/12))).join()})`);
    // 敵
    const eo=45,en=!hf?(f<5?d.idle:d.Q+'ev'):af<=0&&!stop?d.idle:stop?d.Q+'y01':d.Q+'y'+String(Math.min(3,1+(af/4|0))).padStart(2,0),mv=!hf?-E*(150*slow(cl((f-5)/6))):E*-1*(stop?rnd(-6,6):10+af*2.2);shade([[400+eo+mv,915,180,28]],.5);fig(en,eo+mv,-14,.94);if(!hf)on('ms',5/24,S.hop);
-   if(!fast||f>=QH)shade([[400+dx,945,220,32]],.5);
+   if(!fast||f>=QH)shade([[250+dx,918,120,20],[660+dx,942,130,22]],.6);
    on('sw',4/24,()=>S.swing());
-   if(hf)on('hit',QH/24,()=>{S.hit();S.hit();S.boom(.45);const X=465,Y=450+(d.cy||0)*.8;for(let j=0;j<130;j++){const t=Math.PI+gs()*.42,v=rnd(500,2600);P('spark',X,Y+rnd(-20,20),rnd(.2,.8),Math.cos(t)*v*pick([1,1,1,-.6]),Math.sin(t)*v-90,{g:900,dr:1.4,w:pick([2,3,4,6]),c:pick(['#ffebbe','#ffc86e','#ffffff'])});}P('ring',X,Y,.4,0,0,{r:430});P('glow',X,Y,.35,0,0,{r:480,c:'w'});});
+   if(hf)on('hit',QH/24,()=>{S.hit();S.hit();S.boom(.45);const X=465,Y=520+(d.cy||0)*.45;for(let j=0;j<130;j++){const t=Math.PI+gs()*.42,v=rnd(500,2600);P('spark',X,Y+rnd(-20,20),rnd(.2,.8),Math.cos(t)*v*pick([1,1,1,-.6]),Math.sin(t)*v-90,{g:900,dr:1.4,w:pick([2,3,4,6]),c:pick(['#ffebbe','#ffc86e','#ffffff'])});}P('ring',X,Y,.4,0,0,{r:430});P('glow',X,Y,.35,0,0,{r:480,c:'w'});});
    fxr=stop?.10:1;
    flame(n,dx,0,1,f<QH+1?1.1:Math.max(0,.9-af*.14));if(fast)for(const q of[3,2,1])fig(n,dx+q*(f<QH?46:24),0,1,.13);fig(n,dx);
    if(f>=5&&f<17){const u=Math.min(QT.length-1,f<=10?f-4+(f-(f|0)):6+(f-10)/2);g.save();g.translate(dx,0);trail(QT,Math.max(.01,u),Math.min(u,2.6),(1-cl((f-11)/6))**1.3,NVC);g.restore();}
    if(f>=9&&f<24&&(cur.a=(cur.a||0)+cur.dt)>.03){cur.a=0;for(let j=0;j<2;j++)P('smoke',400+dx+rnd(-120,170),940,rnd(.6,1.1),rnd(-240,420),-rnd(20,190),{r:rnd(45,105),dr:2.6,sq:.6,c:1,a:.7});if(f<18)P('spark',400+dx-120,938,.3,rnd(100,700),-rnd(60,420),{g:1200,w:2});}on('sk',(9+HS)/24,()=>S.stomp());
-   if(hf&&af>0){const X=400+eo+mv,Y=455+(d.cy||0)*.8,q=1-cl((af-1)/12);g.save();g.translate(X,Y);g.rotate(-.05);add(()=>spr(GL.o,0,0,300,40*q+4,q));g.globalAlpha=q;g.fillStyle='#fffaeb';g.beginPath();g.moveTo(-250,0);g.lineTo(0,9*q+1);g.lineTo(250,0);g.lineTo(0,-9*q-1);g.fill();g.restore();g.globalAlpha=1;if(af>21)glow(X,Y,360*cl((af-21)/6),'w',cl((af-21)/6));}
-   if(stop)star(465,450+(d.cy||0)*.8,320,1,10);fxdraw();if(!hf)big('MISS',(f-7)/24,190);
+   if(hf&&af>0){const X=400+eo+mv,Y=522+(d.cy||0)*.45,q=1-cl((af-1)/12);g.save();g.translate(X,Y);g.rotate(-.05);add(()=>spr(GL.o,0,0,300,40*q+4,q));g.globalAlpha=q;g.fillStyle='#fffaeb';g.beginPath();g.moveTo(-250,0);g.lineTo(0,9*q+1);g.lineTo(250,0);g.lineTo(0,-9*q-1);g.fill();g.restore();g.globalAlpha=1;if(af>21)glow(X,Y,360*cl((af-21)/6),'w',cl((af-21)/6));}
+   if(stop)star(465,520+(d.cy||0)*.45,320,1,10);fxdraw();if(!hf)big('MISS',(f-7)/24,190);
    if(f>26&&f<33){const q=1-Math.abs(f-29.5)/3.5,[x,y]=pt(n,'tip',dx);star(x,y,110*q+8,q,20);}},
   {yw:120,v:e=>{const f=e*24,h=QH/24,t=e-h;return[1.02+(hf&&t>=0?.10*Math.exp(-t*3.2):0)+(f>14?.03*cl((f-14)/18):0),430-130*cl((f-9)/12),500,!hf?5*cl(1-f/14):t<0?5:t<HS/24?24:15*Math.exp(-(t-HS/24)*5),hf&&t>=0&&t<.042?.8:0];}});
  if(hf)await stagger(d,B.dmg,1,1);else await evadeEnd(d);}
@@ -150,6 +150,8 @@ r("shot:['c_gun','c_baseg']","shot:['c_gun','c_gunb','c_baseg']")
 r("if(cutLine&&e<.7)","if(cutLine==1&&e<.7)")
 s=s.replace("'c_gun',","'c_gun','c_gunb',").replace("'c_gun','c_gunb','c_gunb',","'c_gun','c_gunb',")
 # ---- 必殺技は src/assault.js ----
+r("st_=n_>5?100:132,fs=n_>5?112:138;","st_=n_>8?(wide?84:70):n_>5?100:132,fs=n_>8?(wide?96:80):n_>5?112:138,sd=n_>8?.05:.075;")
+r("e-.34-k*.075","e-.34-k*sd")
 r("const dustOnce=",open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'assault.js')).read()+"const dustOnce=")
 r("a==U.cal&&q.w=='shot'?kneelshot:","a==U.cal&&q.w=='shot'?kneelshot:a==U.cal&&q.w=='cross'?assault:")
 r("cross:['c_n','c_draw','c_base','c_sword','c_cross','c_fin']","cross:['c_n','c_as1','c_as2','c_base','c_fin']")
