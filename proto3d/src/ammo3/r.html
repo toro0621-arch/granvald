@@ -1,0 +1,6 @@
+<!doctype html><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script><script type="module">
+import * as T from 'three';import * as A from './ammo.js';
+const R=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});R.toneMapping=T.NeutralToneMapping;R.toneMappingExposure=1.0;const S=new T.Scene();S.environment=A.studio(R);const M=A.mats();const O={round:A.round(M),bullet:A.bullet(M,true),shell:A.shell(M,true),breech:A.breech(M)};for(const c of O.shell.children)c.position.x=-2;for(const o of Object.values(O))S.add(o);
+const K=new T.DirectionalLight('#fff2dc',2.2);K.position.set(-2,7,6);S.add(K);const V=new T.PerspectiveCamera(20,1,.1,200);
+window.shot=o=>{R.setSize(o.w,o.h,false);for(const k in O)O[k].visible=o.on.includes(k);for(const k in(o.p||{})){const q=o.p[k],x=k=='bolt'?O.breech.userData.bolt:O[k];x.position.set(...(q.pos||[0,0,0]));x.rotation.set(...(q.rot||[0,0,0]),q.ord||'XYZ');}V.fov=o.fov||20;V.aspect=o.w/o.h;V.position.set(...o.eye);V.up.set(0,1,0);V.lookAt(...o.at);V.updateProjectionMatrix();S.background=o.bg?new T.Color(o.bg):null;S.fog=o.fog?new T.Fog(o.bg,...o.fog):null;R.toneMappingExposure=o.ex||1;R.render(S,V);return R.domElement.toDataURL('image/png');};window.ok=1;
+</script>

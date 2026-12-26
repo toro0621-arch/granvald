@@ -149,6 +149,10 @@ r("a==U.cal&&q.w=='mg'?strafe:","a==U.cal&&q.w=='mg'?strafe:a==U.cal&&q.w=='shot
 r("shot:['c_gun','c_baseg']","shot:['c_gun','c_gunb','c_baseg']")
 r("if(cutLine&&e<.7)","if(cutLine==1&&e<.7)")
 s=s.replace("'c_gun',","'c_gun','c_gunb',").replace("'c_gun','c_gunb','c_gunb',","'c_gun','c_gunb',")
+# ---- ライフルの弾（src/ammo3 の立体モデル） ----
+r("shot:['c_gun','c_gunb','c_baseg']","shot:['c_gun','c_gunb','c_baseg','c_ammo','c_load']")
+r("'c_n','c_draw','c_sla'","'c_ammo','c_load','c_n','c_draw','c_sla'")
+r("'cut_golm','c_fin'","'cut_golm','c_ammo','c_load','c_fin'")
 # ---- 必殺技は src/assault.js ----
 r("st_=n_>5?100:132,fs=n_>5?112:138;","st_=n_>8?(wide?84:70):n_>5?100:132,fs=n_>8?(wide?96:80):n_>5?112:138,sd=n_>8?.05:.075;")
 r("e-.34-k*.075","e-.34-k*sd")
