@@ -185,7 +185,7 @@
 - `src/hound3`：ゼクト（`src/zekt3`）と同じ作り方。`body.py`（胴・腰・カメラ・背中）・`arms.py`（肩・腕・ドリル・機銃）・`hand.py`・`legs.py` → `model.py` → `export.py 出力 4096 2048 10`（約11分）→ `pack.sh 出力`。部位だけの見くらべは `pv.py leg|body|armL|armR`、全身を設定画に重ねるのは `shot.py s1.png cmpf,cmpb,cmpr,cmpq 1100 6` → `ov.py`
 - 作業場所は `/home/claude/z/hz`、資料はその中の `ref/`（full・body・arm・leg・hand の jpg）が前提。別の場所なら、スクリプトの中のパスを直す
 - `pages/hound`：指で回して見るページ。ドリルを回すボタンと、機銃を外すボタンがある。ドリルの軸の向きは `export.py` が出す `DRILL` の値（`page.html` の `DA`）
-- 関節は body・head（カメラ）・pack・arm・fore・hand_L・gun・drill・thigh・shin・foot（_R/_L）の入れ子。動きはまだ付けていない。マップと戦闘のハウンドは前のモデル（`hound_hd.py`）のまま
+- 関節は body・head（カメラ）・pack・arm・fore・hand_L・gun・drill・thigh・shin・foot（_R/_L）の入れ子。マップの絵と動きは新しいモデル（`src/hound3/map`）。戦闘のハウンドは前のモデル（`hound_hd.py`）のまま
 - 資料どうしが食いちがう所の選び方：機銃は腕の資料にないが全身の絵にあるので付けた。指の色は手の資料（黄色）に合わせた。肩の横は灰色の×の板（斜めの絵だけ赤い×）
 - さび・汚れは `export.py` の「さび・こげ・雨だれ」で付ける。黄色と金属で濃さと色を変えてある
 
@@ -229,3 +229,19 @@
 - `pages/case/c_case.webp`：回りながら飛ぶ24コマ（8×3、1コマ300×300、ふち取り付き。横向きのときの薬莢の長さは約254）
 - 作り方：`src/case3/build.py 2048`（形と絵。先に `web/` を作る）→ `src/case3/sheet.py 出力.webp`（`sp/` に `case.glb` を置いて撮る）
 - **戦闘アニメにはまだ入れていない**（ユーザーが「入れるのはいい、作ったものだけ」と言った）。入れるときは、大きい薬莢で機体や顔を隠さないこと
+
+## ゴルム改の新しいモデル（2026-12-26、設定画 `docs/ref/golm-v2-*.jpg` から）
+- `src/golm3`：ハウンドと同じ作り方（`model.py` → `export.py 出力 4096 2048 5` → `pack.sh 出力`）。頭は `head2.py`（ユーザーの指摘「ザクすぎ」で、新しい頭の資料に作り直した）。武器は `weapons.py`。作業場所は `/home/claude/z/gz`、資料はその中の `ref/`
+- `pages/golm`：回して見るページ。目は赤が初めの色で、赤／青を切りかえられる
+
+## ゼクト・キャノンの新しいモデル（2026-12-26、設定画 `docs/ref/zektc-v1-*.jpg` から）
+- `src/zektc3`：体は今のゼクトのまま（ユーザーの希望）。`gear.py` に大砲・取り付け部・盾・配線。取り付け部は、背中から前の砲の箱へ伸びる向き（資料の左上の絵は前後が逆、というユーザーの指摘）。配線は両端を必ずつなぐ（確認は `wire.py`）。作業場所は `/home/claude/z/kz`
+- `pages/zektc`：回して見るページ。砲を水平にするボタンがあり、配線も一緒に曲がる
+
+## 新しいモデルのマップの絵（ハウンド・ゴルム改・ゼクト・キャノン）
+- `src/hound3/map`・`src/golm3/map`・`src/zektc3/map`。流れはゼクト（`src/zekt3/map`）と同じ：rig → run（足運び）→ hit（めりこみの確認）→ shot（撮影）→ pack（まとめる）→ maptest／ktest。スクリプトの中の `/home/claude/z/hm`・`gm`・`km` は作業場所
+- 倍率：ハウンド 1.56、ゴルム改 1.90（歩きだけ）、キャノン 1.70。キャノンは `units.json` と `units/cannon*.webp`（第2話のクラーラ）
+- 戦闘の絵は、ハウンド・ゴルム改・キャノンとも前のモデルのまま
+
+## 直したこと
+- マップにさわる前に敵のボタンを押すと、機体が動かなくなることがあった（足音を鳴らす用意がまだだったため）。`addm.py`・`e2page_tpl.html`・`pages/e1map/index.html` を直した

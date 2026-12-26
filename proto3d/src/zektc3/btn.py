@@ -1,0 +1,12 @@
+s=open('web.py').read();a=s.index("    for v in views:");b=s.index("    b.close()")
+s=s[:a]+'''    sh=lambda:ims.append(Image.open(io.BytesIO(pg.screenshot())).convert('RGB'))
+    pg.evaluate("__v.spin(false);__v.view('正面',1);__v.frame()");sh();pg.click('#lvl')
+    for i in range(60):pg.wait_for_timeout(20);pg.evaluate("__v.frame()")
+    pg.evaluate("__v.view('横',1);__v.frame()");sh()
+    for n in('cannon','shield','rifle'):pg.click(f'[data-part={n}]')
+    pg.evaluate("__v.view('背面',1);__v.frame()");sh()
+    for n in('cannon','shield','rifle'):pg.click(f'[data-part={n}]')
+    pg.click('#cmp');pg.wait_for_timeout(300);pg.evaluate("__v.view('盾側',1);__v.frame()");sh()
+    print('はみ出し',pg.evaluate("document.documentElement.scrollWidth>innerWidth"),pg.evaluate("[...document.querySelectorAll('.row')].map(r=>[r.scrollWidth,r.clientWidth])"))
+'''+s[b:]
+exec(s)
