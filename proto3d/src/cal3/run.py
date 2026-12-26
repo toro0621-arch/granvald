@@ -14,7 +14,12 @@ def dist(T):
     k=math.floor(T);u=(T-k)*400;i=int(u);return k+(acc[i]+(acc[min(400,i+1)]-acc[i])*(u-i))/acc[-1]
 z=curve([(0,-.20),(.15,-.62),(.28,-.35),(.44,.25),(.70,.80)]);nod=curve([(0,-.2),(.20,1.),(.42,.2),(.72,-.4)]);drop=curve([(.04,0.),(.25,1.),(.50,-.1),(.78,-.5)]);side=curve([(0,-.2),(.22,1.),(.60,.2)])
 Y1=Y0-dist(OFF)*ST
+import os;WALK=os.environ.get('GAIT')=='walk'
+if os.environ.get('GAIT')=='map':ST=3.196;Y1=Y0-dist(OFF)*ST   # マップの1マスに歩幅を合わせる（2マスで1周）
+if WALK:
+    ST=1.598;OFF=1.16;Y0=.88;z=curve([(0,-.16),(.20,-.24),(.60,.02),(.85,-.08)]);nod=curve([(0,-.1),(.25,.4),(.7,-.2)]);drop=curve([(.04,0.),(.25,.45),(.6,-.1)]);Y1=Y0-dist(OFF)*ST
 KEY=[(OFF,Y1,.40,46),(.68,Y1-.22,.92,66),(.98,-.72,1.22,62),(1.22,.25,1.18,34),(1.46,1.02,.86,2),(1.74,1.22,.36,-14),(2.,Y0,0,-9)]
+if WALK:KEY=[(OFF,Y1,.10,30),(1.34,Y1+.18,.40,36),(1.58,.02,.42,14),(1.82,Y0*.86,.20,-12),(2.,Y0,0,-9)]
 def key(T,j):
     P=[(k[0],k[j]) for k in KEY];n=len(P)
     for i in range(n-1):
@@ -24,7 +29,7 @@ def key(T,j):
     return P[-1][1]
 def foot(T):   # 前後・高さ・つま先の角度
     T%=2
-    if T<OFF:return Y0-dist(T)*ST,0,(46*((T-.20)/(OFF-.20))**1.4 if T>.20 else -9*(1-T/.07) if T<.07 else 0),True
+    if T<OFF:return Y0-dist(T)*ST,0,((30*((T-.72)/(OFF-.72))**1.4 if T>.72 else 0) if WALK and T>.07 else 46*((T-.20)/(OFF-.20))**1.4 if T>.20 else -9*(1-T/.07) if T<.07 else 0),True
     return key(T,1),max(0,key(T,2)),key(T,3),False
 r=math.radians;Rx=lambda a:M.Rotation(r(a),3,'X');Ry=lambda a:M.Rotation(r(a),3,'Y');Rz=lambda a:M.Rotation(r(a),3,'Z')
 R3=lambda e:Rz(e[2])@Ry(-e[1])@Rx(e[0])
@@ -111,10 +116,12 @@ def stance(P):
     return hold(W,pos,k)
 # hip=腰の位置 hr=(前へ倒す,右へ倒す,左へひねる) f=(左右,前後,つま先の開き) gp=にぎる点（胴の立ち姿の座標） wd=銃口・刃の向き wu=上の向き sn=盾の表の向き al=左の上腕の向き
 POSE={
+ 'ready':dict(hold='rifle',hip=(0,0,3.20),hr=(2,0,-10),tr=(2,0,-3),hd=(-3,0,11),fR=(-1.02,.30,32),fL=(.98,-.36,20),gp=(-1.00,-.98,3.78),wd=(.20,-1,-.52),wu=(-.45,-.2,1),er=(-.7,.5,-1),sn=(.62,-1,.05),su=(.05,-.05,1),al=(.62,-.45,-.80)),
  'rifle':dict(hold='rifle',hip=(0,-.02,3.06),hr=(4,0,-24),tr=(3,0,-8),hd=(-5,0,30),fR=(-1.05,.62,42),fL=(.80,-.72,8),gp=(-.86,-1.16,4.42),wd=(.03,-1,-.02),wu=(-.24,0,1),er=(-.25,-.1,-1),sn=(.42,-1,.05),su=(.05,-.05,1),al=(.62,-.62,-.55)),
  'mg':dict(hold='mg',hip=(0,.04,2.78),hr=(9,0,-16),tr=(9,0,-8),hd=(-14,0,22),fR=(-1.22,.62,36),fL=(1.02,-.78,12),gp=(-1.05,-1.15,4.08),wd=(.06,-1,-.22),wu=(-1,0,.8),er=(.1,.6,-1),sn=(.62,-1,.05),su=(.10,-.08,1),al=(.75,-.52,-.55)),
  'sword':dict(hold='sword',sr=.06,hip=(0,.02,2.86),hr=(7,0,20),tr=(5,0,14),hd=(-8,0,-26),fR=(-.86,-.80,12),fL=(1.12,.58,38),gp=(-1.30,-.62,3.95),wd=(.18,-.72,.80),wu=(.1,.8,.6),er=(-1,.30,-.75),sn=(.75,-1,.05),su=(.0,-.10,1),al=(.60,-.60,-.60)),
 }
+POSE['ready1']=dict(POSE['ready'],hip=(0,.004,3.182),tr=(3.4,0,-3),hd=(-4,0,11))
 def rest():
     W={n:M.Identity(3) for n in PIV};return W,{'hip':J['hip'].copy()}
 def world(W,pos):

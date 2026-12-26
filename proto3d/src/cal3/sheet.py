@@ -7,7 +7,7 @@ for o in PARTS:o.data.transform(M.Translation(-J[o['bone']]))
 LST=[(q,vn) for q in a[3].split(',') for vn in a[2].split(',')] if not a[3].isdigit() else [(i,a[2]) for i in range(int(a[3]))]
 n=len(LST);w=int(a[4]);ims=[]
 for i,vn in LST:
-    v,t,sc=shot.VW[vn];W,pos=stance(POSE[i]) if isinstance(i,str) else pose(2*i/n);shot.VW['zz']=(v,world(W,pos)[a[6] if len(a)>6 and a[6]!='z' else 'hand_R'][1]-V((0,0,.2)),1.5) if len(a)>6 else (v,(0,0,2.9),7.2);X=world(W,pos);sh={'rifle':'hgun','mg':'hgun','sword':'hsword'}[i if isinstance(i,str) else 'rifle']
+    v,t,sc=shot.VW[vn];W,pos=stance(POSE[i]) if isinstance(i,str) else pose(2*i/n);shot.VW['zz']=(v,world(W,pos)[a[6] if len(a)>6 and a[6]!='z' else 'hand_R'][1]-V((0,0,.2)),1.5) if len(a)>6 else (v,(0,0,2.9),7.2);X=world(W,pos);sh={'sword':'hsword'}.get(i,'hgun')
     for o in PARTS:
         if o['bone'] in('hopen','hgun','hsword'):o.hide_render=o['bone']!=sh
         if o['bone']=='smount':o.hide_render=not isinstance(i,str)
