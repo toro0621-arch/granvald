@@ -49,7 +49,7 @@ S.environment=env();
 const key=new T.DirectionalLight('#fff6ea',4.3);key.position.set(-5,13,8);key.castShadow=true;key.shadow.mapSize.set(2048,2048);Object.assign(key.shadow.camera,{left:-4,right:4,top:5,bottom:-4,near:1,far:26});key.shadow.bias=-.0004;key.shadow.normalBias=.012;key.shadow.radius=1.6;key.target.position.set(0,2.6,0);S.add(key,key.target);
 const rim=new T.DirectionalLight('#dbe7ff',.9);rim.position.set(6,6,-8);S.add(rim);
 const fl=new T.Mesh(new T.CircleGeometry(40,64),new T.MeshLambertMaterial({color:'#b4bcc3',emissive:'#5f666d',emissiveIntensity:0}));fl.rotation.x=-Math.PI/2;fl.receiveShadow=true;S.add(fl);
-const VIEWS={ '斜め':[[.60,.10,1],[.12,3.02,0],15.5],'マップ風':[[-.9,.62,1.1],[0,2.6,.2],19],'正面':[[0,.02,1],[0,3.02,0],15.5],'横':[[-1,.02,0],[0,3.02,0],15.5],'背面':[[0,.02,-1],[0,3.02,0],15.5],'顔':[[.55,.02,1],[.1,5.38,.1],3.9],'上半身':[[.45,.12,1],[.1,4.5,.1],8],'右手':[[-.75,.05,1],[-1.2,3.1,.2],5],'盾':[[.89,.05,.5],[1.4,3.2,.4],8.5],'背中':[[-.35,.2,-1],[0,4.4,-.2],7.5],'腰':[[-.35,.12,1],[0,3.5,.3],4.6],'ひじ':[[-.45,.05,1],[-.95,4.0,0],2.6],'ひざ':[[-.14,.05,1],[-.66,2.0,.4],3],'盾の裏':[[-1,.05,.66],[1.12,3.75,.7],5.6],'腰の後ろ':[[-.3,.12,-1],[0,3.6,-.6],5],'足首':[[-.75,.15,1],[-.95,.7,.2],2.6],'足もと':[[-.6,.25,1],[0,1.1,0],8]};
+const VIEWS={ '斜め':[[.60,.10,1],[.12,3.02,0],15.5],'マップ風':[[-.9,.62,1.1],[0,2.6,.2],19],'正面':[[0,.02,1],[0,3.02,0],15.5],'横':[[-1,.02,0],[0,3.02,0],15.5],'背面':[[0,.02,-1],[0,3.02,0],15.5],'顔':[[.55,.02,1],[.1,5.38,.1],3.9],'上半身':[[.45,.12,1],[.1,4.5,.1],8],'右手':[[-.75,.05,1],[-1.2,3.1,.2],5],'盾':[[.89,.05,.5],[1.4,3.2,.4],8.5],'背中':[[-.35,.2,-1],[0,4.4,-.2],7.5],'腰':[[-.35,.12,1],[0,3.5,.3],4.6],'ひじ':[[-.45,.05,1],[-.95,4.0,0],2.6],'ひざ':[[-.14,.05,1],[-.66,2.0,.4],3],'盾の裏':[[-1,.05,.62],[1.25,3.85,.6],6],'腰の後ろ':[[-.3,.12,-1],[0,3.6,-.6],5],'足首':[[-.75,.15,1],[-.95,.7,.2],2.6],'足もと':[[-.6,.25,1],[0,1.1,0],8]};
 const POSED=()=>['rifle','mg','sword'].includes(document.querySelector('[data-mode][aria-pressed=true]')?.dataset.mode);
 let go=null,named='斜め';
 const TOP=()=>{const r=$('#ref');return !r.hidden&&innerWidth<=700?r.offsetTop+r.offsetHeight+6:innerHeight<480?8:62},UIH=()=>$('#ui').offsetHeight,fit=k=>k*Math.max(innerHeight/(innerHeight-UIH()-TOP()),.60/cam.aspect);
@@ -64,7 +64,7 @@ oc.addEventListener('start',()=>{go=null;named=null;for(const b of $('#views').c
 function size(){const w=innerWidth,h=innerHeight;R.setSize(w,h);cam.aspect=w/h;cam.setViewOffset(w,h,0,(UIH()-TOP())/2,w,h);cam.updateProjectionMatrix()}
 addEventListener('resize',()=>{size();if(named&&!go)view(named,1)});size();view('斜め',1);
 const spinOK=!matchMedia('(prefers-reduced-motion:reduce)').matches;spin(spinOK);
-let got=0;const TOTAL=9431852;
+let got=0;const TOTAL=9756346;
 async function get(u){const r=await fetch(u);if(!r.ok)throw Error(u+' '+r.status);const rd=r.body.getReader(),a=[];for(;;){const{done,value}=await rd.read();if(done)break;a.push(value);got+=value.length;$('#bar i').style.width=Math.min(100,got/TOTAL*100)+'%'}return new Blob(a)}
 // アニメ塗り：明るい面・中間・影をはっきり分ける。金属の部分だけ、するどい光を1つのせる
 const GR=(()=>{const n=256,d=new Uint8Array(n*4),st=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};for(let i=0;i<n;i++){const x=i/(n-1)*2-1,v=.52*st(.02,.09,x)+.48*st(.60,.67,x);d.set([v*255,v*255,v*255,255],i*4)}const t=new T.DataTexture(d,n,1);t.minFilter=t.magFilter=T.LinearFilter;t.needsUpdate=true;return t})();

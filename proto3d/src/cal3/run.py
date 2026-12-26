@@ -56,7 +56,7 @@ def pose(T):
         back=-fw;W['thigh_'+q]=fl(A,k,lat)@fl(J['thigh_'+q],J['shin_'+q],XA).inverted();W['shin_'+q]=fl(k,t2,lat)@fl(J['shin_'+q],J['foot_'+q],XA).inverted();W['foot_'+q]=Fo
         dl=hip.inverted()@(k-A);lift[q]=math.degrees(math.atan2(-dl.y,-dl.z))   # ＋：前に上がる
         f=max(0,lift[q]*1.32+8);W['fskirt_'+q]=hip@Rx(-min(118,f));b=max(0,-lift[q]-4);W['rskirt_'+q]=hip@Rx(min(45,b*.9));W['sskirt_'+q]=hip@Ry(g*(8+5*max(0,-d)+min(19,f*.20)))@Rx(-min(14,f*.18))
-    W['cskirt']=hip@Rx(-(4+.6*max(0,max(lift.values()))))
+    W['cskirt']=hip@Rx(-(4+1.1*max(0,max(lift.values()))))
     # 右腕：銃を低く構えて、足と逆に振る
     x=-s;W['shoulder_R']=bd@R3((-8*x-3,-4,0));ua=bd@Ry(13)@Rx(-1-15*x+3*d);W['arm_R']=ua;W['fore_R']=bd@Ry(7)@Rz(-6)@Rx(-50-18*x+5*d);W['hand_R']=W['fore_R']
     # 左腕：盾を前に。上半身の揺れは少しだけ受ける

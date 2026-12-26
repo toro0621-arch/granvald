@@ -4,7 +4,7 @@ _t=math.radians(27);SN=(math.cos(_t),-math.sin(_t),0);SW=(math.sin(_t),math.cos(
 _p=lambda u,v,k:tuple(SC[i]+SW[i]*u+(v if i==2 else 0)+SN[i]*k for i in range(3))
 _a=math.radians(9)
 # (銃床の端／柄の端, 前の向き, 上の向き)
-STOW={'rifle':((-.775,.55,5.80),(0,0,-1),(1,0,0)),'mg':((-1.34,.70,3.74),(math.cos(_a),0,-math.sin(_a)),(math.sin(_a),0,math.cos(_a))),'sword':(_p(-.31,2.05,-.022),(0,0,-1),SN)}
+STOW={'rifle':((-.775,.55,5.80),(0,0,-1),(1,0,0)),'mg':((-1.34,.70,3.74),(math.cos(_a),0,-math.sin(_a)),(math.sin(_a),0,math.cos(_a))),'sword':(_p(0,2.18,.100),(0,0,-1),SN)}
 PIV={'body':((0,-.05,3.95),'hip'),'hip':((0,-.08,3.3),None),'head':((0,-.10,4.95),'body'),'sword':(STOW['sword'][0],'shield'),'mg':(STOW['mg'][0],'hip'),'rifle':(STOW['rifle'][0],'body')}
 for q,g in(('R',1),('L',-1)):
     for b,p,a in(('shoulder',(-.62,0,4.74),'body'),('arm',(-.80,.0,4.74),'body'),('fore',(-.945,.015,4.0),'arm_'),('hand',(-1.165,-.10,3.10),'fore_'),('thigh',(-.40,-.08,3.25),'hip'),('shin',(-.62,0,2.175),'thigh_'),('foot',(-.94,.0,.50),'shin_')):PIV[f'{b}_{q}']=((p[0]*g,p[1],p[2]),a+(q if a.endswith('_') else ''))
