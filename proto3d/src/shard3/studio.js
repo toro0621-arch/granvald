@@ -1,0 +1,2 @@
+import * as T from 'three';
+export function studio(R){const s=new T.Scene();s.background=new T.Color('#3a3b3e');const q=(w,h,x,y,z,c,i)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({color:new T.Color(c).multiplyScalar(i),side:T.DoubleSide}));m.position.set(x,y,z);m.lookAt(0,0,0);s.add(m);};q(16,3.6,0,6.5,5.5,'#fff8ee',11);q(16,2,0,2.2,8.5,'#e0dedb',1.5);q(18,5,0,-7,3,'#e6dccb',1.7);q(4,7,-9,3,2,'#e8f0ff',5);q(4,7,9,2,3,'#ffe3bd',4);q(16,3,0,6,-7,'#dfe4ee',4);const p=new T.PMREMGenerator(R),t=p.fromScene(s,.015).texture;return t;}

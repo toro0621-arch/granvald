@@ -1,0 +1,7 @@
+<!doctype html><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script><script type="module">
+import * as T from 'three';import * as A from './shard.js';import {studio} from './studio.js';
+const R=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});R.toneMapping=T.NeutralToneMapping;const S=new T.Scene();S.environment=studio(R);S.environmentIntensity=.8;
+const M=new T.MeshStandardMaterial({vertexColors:true,metalness:.55,roughness:.62}),MS=new T.MeshStandardMaterial({vertexColors:true,metalness:0,roughness:.95}),MK=new T.ShaderMaterial({vertexShader:'attribute vec3 mask;varying float m;void main(){m=mask.x;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying float m;void main(){gl_FragColor=vec4(vec3(m),1.);}'});
+const O=[...A.SH.map(a=>new T.Mesh(A.plate(...a),M)),...[3,8,14].map(s=>new T.Mesh(A.stone(s),MS))];for(const o of O)S.add(o);const K=new T.DirectionalLight('#fff2dc',2.6);K.position.set(-3,7,6);S.add(K);const V=new T.PerspectiveCamera(20,1,.1,100);
+window.shot=o=>{R.setSize(o.w,o.h,false);O.forEach((m,i)=>{m.visible=i==o.i;if(i<6)m.material=o.mask?MK:M;m.rotation.set(...o.rot,'XYZ');});V.aspect=o.w/o.h;V.fov=o.fov;V.position.set(0,0,20);V.lookAt(0,0,0);V.updateProjectionMatrix();R.render(S,V);return R.domElement.toDataURL('image/png');};window.ok=1;
+</script>

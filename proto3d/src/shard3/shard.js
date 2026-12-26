@@ -1,0 +1,26 @@
+// 爆発で飛ぶ鉄片：薄い鉄板が裂けて、ふちがギザギザに曲がった形。石ころも同じ仕組みで作る（形はすべて乱数で作る）
+import * as T from 'three';
+export const rng=s=>()=>{s=Math.imul(s^s>>>15,1|s);s^=s+Math.imul(s^s>>>7,61|s);return((s^s>>>14)>>>0)/4294967296;};
+function noise(seed){const r=rng(seed),G=[...Array(256)].map(()=>r()*2-1),h=(x,y)=>G[(Math.imul(x,73)+Math.imul(y,151)+seed*7)&255],s=t=>t*t*(3-2*t);return(x,y)=>{const i=Math.floor(x),j=Math.floor(y),u=s(x-i),v=s(y-j);return(h(i,j)*(1-u)+h(i+1,j)*u)*(1-v)+(h(i,j+1)*(1-u)+h(i+1,j+1)*u)*v;};}
+// o: L長さ W幅 bend曲げ twistねじれ curlふちのめくれ slit裂け目
+export function plate(seed,o){const r=rng(seed),n=noise(seed),NX=150,NY=Math.round(150*Math.min(1,o.W/o.L*1.25)),w=o.L*1.1,h=NY/NX*w,K=(i,j)=>j*(NX+1)+i;
+ // 輪郭：折れ線（裂けた直線）＋細かい歯
+ const N=o.pts||11,P=[];for(let i=0;i<N;i++){const a=(i+(r()-.5)*.75)/N*Math.PI*2,k=.62+.40*r();P.push([Math.cos(a)*o.L*.5*k*(1.05),Math.sin(a)*o.W*.5*k*1.15]);}
+ const edge=(x,y)=>{let d=1e9,ins=false;for(let i=0,j=N-1;i<N;j=i++){const[ax,ay]=P[i],[bx,by]=P[j];if((ay>y)!=(by>y)&&x<(bx-ax)*(y-ay)/(by-ay)+ax)ins=!ins;const vx=bx-ax,vy=by-ay,t=Math.max(0,Math.min(1,((x-ax)*vx+(y-ay)*vy)/(vx*vx+vy*vy)));d=Math.min(d,Math.hypot(x-ax-vx*t,y-ay-vy*t));}return ins?d:-d;};
+ const sl=o.slit?{x:(r()-.5)*o.L*.3,a:1.57+(r()-.5)*.7,s:r()<.5?1:-1}:null;
+ const dist=(x,y)=>{let d=edge(x,y)+.050*n(x*9,y*9)+.045*Math.abs(n(x*21+5,y*21))-.02;if(sl){const cx=x-sl.x,cy=y,c=Math.cos(sl.a),s=Math.sin(sl.a),u=(cx*c+cy*s)*sl.s,v=-cx*s+cy*c+.05*n(u*7,3);d=Math.min(d,Math.abs(v)-.075*Math.max(0,u+.10)*1.6+(u<-.10?1:0));}return d;};
+ const V=[],D=[];for(let j=0;j<=NY;j++)for(let i=0;i<=NX;i++){const x=(i/NX-.5)*w,y=(j/NY-.5)*h,d=dist(x,y);D.push(d);
+   const e=Math.exp(-Math.max(0,d)*7),b=o.bend,tw=o.twist*x,cu=o.curl*e*(.5+n(x*2.2+9,y*2.2))*.42;let X=x,Y=y*Math.cos(tw),Z=y*Math.sin(tw)+cu+.05*n(x*2.6,y*2.6)+.018*n(x*8,y*8);if(b){const R=1/b,t=X*b;X=Math.sin(t)*(R-Z);Z=R-Math.cos(t)*(R-Z);}if(o.fold){const q=Math.max(0,x-o.fold[0]);const a=o.fold[1]*Math.min(1,q*4);X-=q*(1-Math.cos(a));Z+=q*Math.sin(a);}V.push([X,Y,Z]);}
+ const pos=[],kind=[],dd=[],uv=[],th=.030;const nr=(i,j)=>{const a=V[K(Math.min(NX,i+1),j)],b=V[K(Math.max(0,i-1),j)],c=V[K(i,Math.min(NY,j+1))],d=V[K(i,Math.max(0,j-1))];const q=new T.Vector3(a[0]-b[0],a[1]-b[1],a[2]-b[2]).cross(new T.Vector3(c[0]-d[0],c[1]-d[1],c[2]-d[2])).normalize();return q;};
+ const nor=[],put=(i,j,s,k,N_)=>{const v=V[K(i,j)],q=nr(i,j);pos.push(v[0]+q.x*th*s,v[1]+q.y*th*s,v[2]+q.z*th*s);const m=N_||q.clone().multiplyScalar(s);nor.push(m.x,m.y,m.z);kind.push(k);dd.push(D[K(i,j)]);uv.push(i/NX*1.6,j/NX*1.6);};
+ const on=(i,j)=>i>=0&&j>=0&&i<NX&&j<NY&&(D[K(i,j)]+D[K(i+1,j)]+D[K(i,j+1)]+D[K(i+1,j+1)])/4>0;
+ for(let j=0;j<NY;j++)for(let i=0;i<NX;i++)if(on(i,j)){for(const[a,b,c]of[[[0,0],[1,0],[1,1]],[[0,0],[1,1],[0,1]]]){for(const q of[a,b,c])put(i+q[0],j+q[1],1,0);for(const q of[a,c,b])put(i+q[0],j+q[1],-1,1);}
+   for(const[di,dj,A,B]of[[1,0,[1,0],[1,1]],[-1,0,[0,1],[0,0]],[0,1,[1,1],[0,1]],[0,-1,[0,0],[1,0]]])if(!on(i+di,j+dj)){const p=V[K(i,j)],q=V[K(Math.min(NX,Math.max(0,i+di)),Math.min(NY,Math.max(0,j+dj)))],m=new T.Vector3(q[0]-p[0],q[1]-p[1],q[2]-p[2]).normalize();for(const[c,s]of[[A,1],[A,-1],[B,-1],[A,1],[B,-1],[B,1]])put(i+c[0],j+c[1],s,2,m);}}
+ // 色：外側は塗装（ふちとすれた所ははげる）、内側はすすけた鉄、切れ口は明るい地金
+ const col=[],mask=[];for(let i=0;i<kind.length;i++){const x=uv[i*2]*9,y=uv[i*2+1]*9,d=dd[i],q=n(x*1.1,y*1.1),f=n(x*3.7+3,y*3.7),so=Math.max(0,Math.min(1,.55*(q+.35)+.35*Math.exp(-d*9)));let c,m=0;
+   if(kind[i]==0){m=d>.034+.030*f&&q*.7+f*.45<.66?1:0;c=m?.86-.62*so+.08*f:.20+.07*f-.10*so;}else if(kind[i]==1)c=.17+.07*f-.09*so;else c=.30+.10*f;col.push(c*(m?1:.95),c*(m?1:.98),c*(m?1:1.04));mask.push(m*(1-.45*so),m*(1-.45*so),m*(1-.45*so));}
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('normal',new T.Float32BufferAttribute(nor,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setAttribute('color',new T.Float32BufferAttribute(col,3));g.setAttribute('mask',new T.Float32BufferAttribute(mask,3));g.computeBoundingBox();const c=g.boundingBox.getCenter(new T.Vector3());g.translate(-c.x,-c.y,-c.z);return g;}
+export function stone(seed){const n=noise(seed),r=rng(seed),g=new T.IcosahedronGeometry(1,14).toNonIndexed?new T.IcosahedronGeometry(1,14):0,p=g.attributes.position,v=new T.Vector3(),sx=1.15+.3*r(),sy=.75+.2*r(),cut=[...Array(9)].map(()=>[new T.Vector3(r()*2-1,r()*2-1,r()*2-1).normalize(),.62+.24*r()]),col=[];
+ for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).normalize();let k=1;for(const[a,d]of cut){const q=v.dot(a);if(q>0)k=Math.min(k,d/q);}k+=.045*n(v.x*5+v.z*3,v.y*5)+.02*n(v.x*14,v.y*14+v.z*9);p.setXYZ(i,v.x*k*sx,v.y*k*sy,v.z*k);const f=.5+.22*n(v.x*4+7,v.y*4+v.z*4)+.10*n(v.x*15,v.y*15);col.push(.40*f+.03,.31*f+.025,.215*f+.02);}
+ g.setAttribute('color',new T.Float32BufferAttribute(col,3));g.computeVertexNormals();return g;}
+export const SH=[[11,{L:2.7,W:1.05,bend:.38,twist:.12,curl:.9,slit:1,pts:12}],[25,{L:2.1,W:1.5,bend:-.55,twist:.3,curl:1.2,pts:9}],[38,{L:2.8,W:.75,bend:.2,twist:.75,curl:.7,pts:10}],[47,{L:1.9,W:1.4,bend:.3,twist:-.2,curl:1,fold:[.15,1.1],pts:10}],[59,{L:2.4,W:1.25,bend:.9,twist:0,curl:.8,slit:1,pts:13}],[64,{L:1.7,W:1.2,bend:-.2,twist:-.5,curl:1.5,pts:8}]];

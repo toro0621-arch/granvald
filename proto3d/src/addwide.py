@@ -153,6 +153,19 @@ s=s.replace("'c_gun',","'c_gun','c_gunb',").replace("'c_gun','c_gunb','c_gunb',"
 r("shot:['c_gun','c_gunb','c_baseg']","shot:['c_gun','c_gunb','c_baseg','c_ammo','c_load']")
 r("'c_n','c_draw','c_sla'","'c_ammo','c_load','c_n','c_draw','c_sla'")
 r("'cut_golm','c_fin'","'cut_golm','c_ammo','c_load','c_fin'")
+# ---- 飛び散る破片（src/shard3 の立体モデル）：裂けた鉄板6種・石3種を12コマで回す。塗装の色は、やられた機体の色を重ねる ----
+r("['sky','fx','star',","['sky','deb','case','fx','star',")
+r("function fxdraw(){","""const DBC={cal:'#4f5a74',zekt:'#a8694a',hound:'#d3a238',golm:'#96352f',graywolf:'#7b8796',truck:'#74745c',cannon:'#5a667e'},DBT={};let DBK='zekt';
+function debimg(k){if(DBT[k])return DBT[k];const im=IM.deb,W_=im.naturalWidth||im.width,H_=960,m=canv(W_,H_),c=canv(W_,H_),x=m.getContext('2d'),y=c.getContext('2d');x.drawImage(im,0,1440,W_,H_,0,0,W_,H_);x.globalCompositeOperation='source-in';x.fillStyle=DBC[k]||'#8a8a88';x.fillRect(0,0,W_,H_);y.drawImage(im,0,0,W_,H_,0,0,W_,H_);y.globalCompositeOperation='multiply';y.drawImage(m,0,0);y.globalCompositeOperation='destination-in';y.drawImage(im,0,0,W_,H_,0,0,W_,H_);return DBT[k]=c;}
+function shard(p,x,y,r,e){const a=p.a0+p.t*p.w0,n=(p.v??=Math.random()*60|0),f=((a/6.2832*12|0)%12+12)%12,st=p.st,w=r*(st?2.7:5.4),i=st?6+n%3:n%6;if(!st&&e<.3)glow(x,y,w*.34,'o',.55*(1-e/.3));g.save();g.translate(x,y);g.rotate(n+a*.22);g.drawImage(st?IM.deb:debimg(DBK),f*160,i*160,160,160,-w/2,-w/2,w,w);g.restore();}
+// マシンガンの空薬莢（src/case3 の立体モデル。24コマ）。小さく描いて、機体や顔を隠さない
+function mgcase(p,x,y,r){const f=(((p.a0+p.t*p.w0)/6.2832*24|0)%24+24)%24,L=r*4.4,w=L*300/254;g.save();g.translate(x,y);g.rotate((p.v??=Math.random()*6.28));g.drawImage(IM.case,f%8*150,(f/8|0)*150,150,150,-w/2,-w/2,w,w);g.restore();}
+function fxdraw(){""")
+r("else if(p.k=='deb'){const a=","else if(p.k=='deb')p.c=='#e1aa3c'?mgcase(p,x,y,r):shard(p,x,y,r,e);\n else if(p.k=='_deb'){const a=")
+r("c:pick(['#6b5636','#4f4230','#7d6a45'])","st:1")
+r("P('deb',hx+dx,930,","P('deb',hx+dx,930,",1);r("{g:1700,r:rnd(5,11),a0:rnd(0,6),w0:rnd(-16,16)});}}","{g:1700,r:rnd(5,11),a0:rnd(0,6),w0:rnd(-16,16),st:1});}}")
+r("async function attack(q){orient(q);const a=q.k=='cal'?AL:FO,d=q.k=='cal'?FO:AL;","async function attack(q){orient(q);const a=q.k=='cal'?AL:FO,d=q.k=='cal'?FO:AL;DBK=d.k=='zekt'&&d==AL?'cannon':d.k;")
+r("P('ring',x,y,.45,0,0,{r:430*R});P('ring',x,y,.6","if(R>.9)for(let i=0;i<6;i++){const a=rnd(-2.75,-.4),v=rnd(420,900);P('deb',x+rnd(-40,40),y+rnd(-40,40),rnd(1.1,1.7),Math.cos(a)*v,Math.sin(a)*v,{g:1350,r:rnd(20,34)*Math.min(1.25,R),a0:rnd(0,6),w0:rnd(-9,9),fl:rnd(905,955)});}P('ring',x,y,.45,0,0,{r:430*R});P('ring',x,y,.6")
 # ---- 必殺技は src/assault.js ----
 r("st_=n_>5?100:132,fs=n_>5?112:138;","st_=n_>8?(wide?84:70):n_>5?100:132,fs=n_>8?(wide?96:80):n_>5?112:138,sd=n_>8?.05:.075;")
 r("e-.34-k*.075","e-.34-k*sd")
