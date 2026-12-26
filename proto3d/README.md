@@ -179,3 +179,12 @@
 - コマ割りは 1コマ=1/24秒のタイムシート（`XS([絵の名前,コマ数],…)`、`src/addwide.py` の `slash()`）。中割りは `src/cal3/bposes.py` の `anim(keys,f,fin)`。部位ごとの遅れ（足→腰→胸→腕→剣）は `DLY`。
 - 絵は `c_sla`（CUT 01）と `c_slb`（CUT 02）。`src/widepack.py cal` でまとめる。
 - 古いポーズの値は、左足の x がすでにマイナス。骨組みに渡すとき符号をもう一度反転させない（左右の足が入れ替わって、脚が交差した立ち姿になる）。
+
+## ハウンドの新しいモデル（2026-12-26、設定画 `docs/ref/hound-v2-*.jpg` から）
+
+- `src/hound3`：ゼクト（`src/zekt3`）と同じ作り方。`body.py`（胴・腰・カメラ・背中）・`arms.py`（肩・腕・ドリル・機銃）・`hand.py`・`legs.py` → `model.py` → `export.py 出力 4096 2048 10`（約11分）→ `pack.sh 出力`。部位だけの見くらべは `pv.py leg|body|armL|armR`、全身を設定画に重ねるのは `shot.py s1.png cmpf,cmpb,cmpr,cmpq 1100 6` → `ov.py`
+- 作業場所は `/home/claude/z/hz`、資料はその中の `ref/`（full・body・arm・leg・hand の jpg）が前提。別の場所なら、スクリプトの中のパスを直す
+- `pages/hound`：指で回して見るページ。ドリルを回すボタンと、機銃を外すボタンがある。ドリルの軸の向きは `export.py` が出す `DRILL` の値（`page.html` の `DA`）
+- 関節は body・head（カメラ）・pack・arm・fore・hand_L・gun・drill・thigh・shin・foot（_R/_L）の入れ子。動きはまだ付けていない。マップと戦闘のハウンドは前のモデル（`hound_hd.py`）のまま
+- 資料どうしが食いちがう所の選び方：機銃は腕の資料にないが全身の絵にあるので付けた。指の色は手の資料（黄色）に合わせた。肩の横は灰色の×の板（斜めの絵だけ赤い×）
+- さび・汚れは `export.py` の「さび・こげ・雨だれ」で付ける。黄色と金属で濃さと色を変えてある
