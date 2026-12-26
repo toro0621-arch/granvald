@@ -270,3 +270,8 @@
 - `pages/grauwolf`：回して見るページ。「目の光」と「暗く」のボタンあり
 - マップの絵は `src/grauwolf3/map`：rigv → vrun（足運び）→ vhit（めりこみの確認）→ vshot（撮影）→ vpack（まとめる）→ gtest／ftest。作業場所は `/home/claude/z/vm`。倍率 1.42。`units.json` の `graywolf` と `units/graywolf*.webp`（第2話）
 - 戦闘の絵は前のモデルのまま
+
+## スマホで軽くするしくみ（`src/addlight.py`）
+- 戦闘の絵は、開いたときに全部読まない（増えるたびに重くなるため）。どの戦闘でも使うものだけ先に読み、敵を選んだときに、その組み合わせで使う分だけ先読みする（`want`）。戦闘が終わって8秒たったら、広げた絵を片づける。
+- **`addwide.py` で戦闘ページを作り直したら、最後に必ず `python3 addlight.py - <battle2/index.html>` を実行する**（しないと、また全部先読みする版に戻る）。マップのページは `mkall.sh` に入っている。
+- 戦闘に新しい絵を足すときは、起動時の先読みの一覧ではなく、`need`（その戦闘で使う絵の一覧。元は `prep` の中）に足す。

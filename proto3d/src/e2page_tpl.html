@@ -54,6 +54,7 @@ body.ls #bh{inset:auto;left:50%;top:0;width:400px;height:592px;transform-origin:
 
 #tk{position:absolute;inset:0;width:100%;height:100%;border:0;z-index:8;background:#07080c;display:none}body.tk #tk{display:block}
 #tkb{position:absolute;left:8px;bottom:8px;min-height:44px;padding:0 14px;font-size:15px;background:#5a1a22e8}body.ls #tkb{display:none}
+#wipe{display:grid;place-items:center;color:#3a3f4c;font-size:17px}
 </style></head><body><main>
 <div id="top"><div id="stage"><canvas id="cv" width="800" height="1000"></canvas><canvas id="mm" width="560" height="310" role="img" aria-label="全体の地図。タップした場所へ画面が動きます"></canvas><div id="ml" role="status" hidden></div><button id="tkb">会話を見る</button><button id="lsb">横画面にする</button><div id="load">絵を読み込んでいます<div><i id="lb"></i></div></div></div>
 <div id="msg"><img id="face" alt="" src="ernst.png"><div><b id="who">カラドリウス（エルンスト）</b><p id="say">青いマスをタップすると、そこまで歩きます。</p></div></div>
@@ -145,12 +146,16 @@ const got=t=>new Promise(r=>onMsg[t]=r);
 const RD={bt:false,bh:false},BSRC={bt:'battle2/index.html',bh:'battle/index.html'};let oldB=false;
 const bfr=o=>{const k=oldB&&o.k!='golm'&&o.k!='graywolf'&&sel=='cal'?'bh':'bt';if(!$(k).getAttribute('src'))$(k).src=BSRC[k];return k;};
 addEventListener('message',e=>{const k=['bt','bh'].find(k=>e.source==$(k).contentWindow);if(!k)return;const t=e.data?.t;if(t=='ready'||t=='fail'){RD[k]=t=='ready'||null;vdraw();if(k=='bt')setTimeout(preAll,2500);if(tgt)aim(tgt);if(k=='bh')return;}onMsg[t]?.();delete onMsg[t];});
+/*light*/// 選んだ敵との戦闘で使う絵だけを、武器を選んでいるあいだに先読みする
+function wantB(me,o,D){if(!RD.bt||bfr(o)!='bt')return;const F=WP[o.k]||[],inr=l=>l.filter(q=>D>=q.r[0]&&D<=q.r[1]),A=inr(WP[me.id]||WP[me.k]||[]),c=inr(F)[0],L=[];for(const w of A)L.push({ally:me.id,foe:{m:o.k},turns:[{k:'cal',w:w.w},...(c?[{k:'zekt',w:c.w}]:[])]});if(o.k=='graywolf'&&D==1&&A[0])L.push({ally:me.id,foe:{m:o.k},turns:[{k:'cal',w:A[0].w},{k:'zekt',w:'cross'}]});if(L.length)$('bt').contentWindow.postMessage({t:'want',L},'*');}
+// 絵がそろうのを待つ。長いときは、待っていることを画面に出す
+async function opened(o,ms){let ok=false;const w=$('wipe'),t=setTimeout(()=>{if(!ok)w.textContent='絵を読み込み中……';},700);await Promise.race([o,sleep(ms)]);ok=true;clearTimeout(t);w.textContent='';}
 function war(o){tgt=o;warP=!!o;$('war').hidden=!o;if(!o)$('wb').innerHTML='';}
 const face4=(a,b)=>{const x=b.i-a.i,y=b.j-a.j;return Math.abs(x)>=Math.abs(y)?(x>0?3:7):(y>0?5:1);};
 function aim(o){if(U[sel].busy||inB)return;const me=U[sel];$('who').textContent=o.name;$('face').src=o.face;const D=dist(me,o),at=`${here(o)}にいます。HP ${o.hp}／${o.max}。`;
  if(!WP[o.k]||!WA[me.id]){war(null);$('say').textContent=at+`${WP[o.k]?me.name.replace(/（.*/,''):o.name.replace(/（.*/,'')}の戦闘アニメは、まだありません。`;return;}
  $('say').textContent=at+`ここから${D}マスです。`;war(o);$('wt').textContent='どの武器で攻撃しますか';$('wb').innerHTML='';
- const btReady=RD[bfr(o)];for(const w of WP[me.id]||WP[me.k]){const b=document.createElement('button'),ok=D>=w.r[0]&&D<=w.r[1],c=calcHit(me,o,w);b.innerHTML=`${w.n}<small>${btReady===null?'読み込めませんでした':!btReady?'準備中……':ok?`命中${c.rate}％　威力${c.dmg}`:`射程 ${w.r[0]==w.r[1]?w.r[0]:w.r.join('〜')}　届きません`}</small>`;b.disabled=!ok||!btReady;b.onclick=()=>fight(me,o,w);$('wb').append(b);}
+ const btReady=RD[bfr(o)];if(btReady)wantB(me,o,D);for(const w of WP[me.id]||WP[me.k]){const b=document.createElement('button'),ok=D>=w.r[0]&&D<=w.r[1],c=calcHit(me,o,w);b.innerHTML=`${w.n}<small>${btReady===null?'読み込めませんでした':!btReady?'準備中……':ok?`命中${c.rate}％　威力${c.dmg}`:`射程 ${w.r[0]==w.r[1]?w.r[0]:w.r.join('〜')}　届きません`}</small>`;b.disabled=!ok||!btReady;b.onclick=()=>fight(me,o,w);$('wb').append(b);}
  const x=document.createElement('button');x.id='wx';x.textContent='やめる';x.onclick=()=>{war(null);say('青いマスをタップすると、そこまで歩きます。');};$('wb').append(x);}
 // ---- 戦闘を自由に見る：マップの位置やHPに関係なく、選んだ技だけを流す ----
 const AN2={cal:'カラドリウス',bru:'ブルーノ（ゼクト）',otto:'オットー（ゼクト）',mat:'整備車両',cla:'クラーラ（ゼクト・キャノン）',leo:'レオ（ゼクト）'},AK={cal:'cal',bru:'zekt',otto:'zekt',mat:'truck',cla:'cannon',leo:'zekt'},AH={cal:4000,bru:2200,otto:2200,mat:3000,cla:2400,leo:3000};const VW={a:'cal',e:'zekt',o:'hit',s:'1'},FN2={zekt:'盗賊のゼクト',hound:'ハウンド',golm:'ゴルム改',graywolf:'グラウヴォルフ'},MH={zekt:2200,hound:1500,golm:5000,graywolf:5500};
@@ -160,14 +165,14 @@ document.querySelectorAll('#vw .vr button').forEach(b=>b.onclick=()=>{const[k,v]
 let BF=false;function bfs(on){BF=on;const b=document.body,vw=innerWidth,vh=innerHeight,q=vh>vw;b.classList.toggle('bf',on);b.classList.toggle('bfr',on&&q);b.style.setProperty('--bw',(q?vh:vw)+'px');b.style.setProperty('--bh',(q?vw:vh)+'px');}
 addEventListener('resize',()=>{if(BF)bfs(true);});
 async function view(me,w){if(inB||Object.values(U).some(u=>u.busy))return;inB=true;war(null);const y0=scrollY,bt=$('bt'),hit=VW.o!='miss',hp=me?MH[VW.e]:AH[VW.a],P1={k:AK[VW.a],id:VW.a,i:0,j:0},P2={k:VW.e,i:0,j:0},c=me?calcHit(P1,P2,w):calcHit(P2,P1,w),dmg=VW.o=='kill'?Math.max(hp,c.dmg):Math.min(c.dmg,Math.round(hp*.8));scrollTo({top:0,behavior:'smooth'});
- const o=got('open'),f=got('done');bfs(true);$('wipe').classList.add('on');await sleep(230);bt.contentWindow.postMessage({t:'battle',ally:VW.a,cal:{hp:AH[VW.a],max:AH[VW.a]},zekt:{hp:MH[VW.e],max:MH[VW.e]},turns:[{k:me?'cal':'zekt',w:w.w,hit,dmg:hit?dmg:0}],snd,solo:1,rate:+VW.s,foe:{m:VW.e,name:FN2[VW.e]}},'*');await Promise.race([o,sleep(9000)]);bt.classList.add('on');await sleep(40);$('wipe').classList.remove('on');
+ const o=got('open'),f=got('done');bfs(true);$('wipe').classList.add('on');await sleep(230);bt.contentWindow.postMessage({t:'battle',ally:VW.a,cal:{hp:AH[VW.a],max:AH[VW.a]},zekt:{hp:MH[VW.e],max:MH[VW.e]},turns:[{k:me?'cal':'zekt',w:w.w,hit,dmg:hit?dmg:0}],snd,solo:1,rate:+VW.s,foe:{m:VW.e,name:FN2[VW.e]}},'*');await opened(o,25000);bt.classList.add('on');await sleep(40);$('wipe').classList.remove('on');
  await Promise.race([f,sleep(60000)]);$('wipe').classList.add('on');await sleep(230);bt.classList.remove('on');bfs(false);$('wipe').classList.remove('on');inB=false;scrollTo({top:y0,behavior:'smooth'});}
 async function fight(a,d,w){if(inB||Object.values(U).some(u=>u.busy))return;inB=true;const bt=$(bfr(d));war(null);scrollTo({top:0,behavior:'smooth'});range=new Map();const roll=(x,y,q)=>{const c=calcHit(x,y,q),hit=Math.random()*100<c.rate;return{k:x.foe?'zekt':'cal',w:q.w,hit,dmg:Math.max(10,Math.round(c.dmg*(.9+Math.random()*.2)))};};
  a.busy=d.busy=true;await turn(a,face4(a,d));await turn(d,face4(d,a));a.busy=d.busy=false;
  const D=dist(a,d),turns=[roll(a,d,w)],e0=a.hp;let dh=d.hp-(turns[0].hit?turns[0].dmg:0),ah=a.hp;
  if(dh>0){let c=WP[d.k].find(q=>D>=q.r[0]&&D<=q.r[1]);if(d.k=='graywolf'&&D==1&&dh<d.max/2)c=WP.graywolf[2];if(c){const t=roll(d,a,c);turns.push(t);if(t.hit)ah-=t.dmg;}}
  const o=got('open'),f=got('done');if(bt.id=='bt')bfs(true);$('wipe').classList.add('on');cam.tz=Math.max(cam.z*1.5,1);{const[x,y]=scr((a.x+d.x)/2,(a.y+d.y)/2,0);goal=[x,y-42];}const z0=+document.querySelector('[data-z][aria-pressed=true]').dataset.z;await sleep(230);
- bt.contentWindow.postMessage({t:'battle',cal:{hp:a.hp,max:a.max},zekt:{hp:d.hp,max:d.max},turns:bt.id=='bh'?turns.map(q=>q.w=='mg'?{...q,w:'shot'}:q.w=='cross'?{...q,w:'melee'}:q):turns,snd,dot:MODE=='dot',ally:a.id,foe:{m:d.k,name:d.name.replace(/（.*/,'')}},'*');await Promise.race([o,sleep(6000)]);bt.classList.add('on');await sleep(40);$('wipe').classList.remove('on');
+ bt.contentWindow.postMessage({t:'battle',cal:{hp:a.hp,max:a.max},zekt:{hp:d.hp,max:d.max},turns:bt.id=='bh'?turns.map(q=>q.w=='mg'?{...q,w:'shot'}:q.w=='cross'?{...q,w:'melee'}:q):turns,snd,dot:MODE=='dot',ally:a.id,foe:{m:d.k,name:d.name.replace(/（.*/,'')}},'*');await opened(o,25000);bt.classList.add('on');await sleep(40);$('wipe').classList.remove('on');
  await Promise.race([f,sleep(45000)]);$('wipe').classList.add('on');await sleep(230);bt.classList.remove('on');bfs(false);a.hp=Math.max(0,ah);d.hp=Math.max(0,dh);cam.tz=cam.z=z0;$('wipe').classList.remove('on');
  let m=d.hp<=0?`${d.name}を倒しました！`:(turns[0].hit?`${turns[0].dmg}のダメージを与えました。`:'攻撃は外れました。')+(turns[1]?(turns[1].hit?`反撃で${turns[1].dmg}のダメージを受けました。`:'反撃はかわしました。'):'敵の反撃は届きません。');
  if(d.hp<=0)delete U[d.id];if(a.hp<=0){a.hp=a.max;m+=a.name.replace(/（.*/,'')+'がやられました（試作なので、HPを元に戻しました）。';}inB=false;calc();say(m);}
