@@ -4,7 +4,10 @@ from model import *
 from rig import PIV
 src=open('/home/claude/granvald/proto3d/src/gait3.py').read();ns={'math':math}
 exec(src[src.index('def curve('):src.index('CF=dict')],ns);curve=ns['curve']
-build();FV={q:[v.co-V(PIV['foot_'+q][0]) for o in PARTS if o['bone']=='foot_'+q for v in o.data.vertices] for q in 'RL'}
+import os,pickle
+if os.environ.get('FAST'):FV={q:[V(v) for v in L] for q,L in pickle.load(open(os.path.dirname(os.path.abspath(__file__))+'/rigcache.pkl','rb'))['FV'].items()}   # 形を作らず、骨組みだけ使う
+else:
+    build();FV={q:[v.co-V(PIV['foot_'+q][0]) for o in PARTS if o['bone']=='foot_'+q for v in o.data.vertices] for q in 'RL'}
 J={k:V(v[0]) for k,v in PIV.items()};U=.60   # 前のモデルの高さの単位 → 新しい単位
 ST=3.5;OFF=.46;Y0=.58
 spd=lambda u:1-.30*(math.exp(-((u-.15)/.12)**2)+math.exp(-((u-1.15)/.12)**2))

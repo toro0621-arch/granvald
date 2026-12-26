@@ -1,0 +1,50 @@
+"""戦闘の絵をまとめる：python3 widepack.py cal|wide|old|front …
+cal＝新しいカラドリウス（cal3/btf）、wide＝横に広く撮り直した前のモデル（proto/bw）、old＝影が枠で切れている絵のはしをぼかす、front＝敵の締めのカット（proto/bf）"""
+import sys,json,os,glob,numpy as np,cv2
+from PIL import Image
+O=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../pages/e1map/battle2/');M=json.load(open(O+'meta.json'));PADW=320
+def feather(a,n=70):
+    """枠のはしで切れた影を、なめらかに消す（機体＝不透明な所はそのまま）"""
+    h,w=a.shape[:2];x=np.arange(w);f=np.clip(np.minimum(x,w-1-x)/n,0,1).astype(np.float32);al=a[...,3].astype(np.float32);sh=(al<200)&(a[...,:3].max(2)<70);a[...,3]=np.where(sh,al*f*f*(3-2*f),al).astype(np.uint8);return a
+def tint(a,k=.98):
+    c=a[...,:3].astype(np.float32);red=(c[...,0]>c[...,1]*1.7)&(c[...,0]>90);t=np.clip(c*np.float32([.98,.66,.47])*k,0,255);a[...,:3]=np.where(red[...,None],c,t).astype(np.uint8);return a
+def atlas(g,L,WW=2400,q=84):
+    """L＝[(名前, 絵, 左のずれ)]。絵は高さ800"""
+    P=[];X=Y=R=0
+    for n,a,ox in L:
+        m=a[...,3]>8;ys=np.where(m.any(1))[0];xs=np.where(m.any(0))[0];x0,x1,y0,y1=int(xs[0]),int(xs[-1])+1,int(ys[0]),int(ys[-1])+1;c=a[y0:y1,x0:x1];h,w=c.shape[:2]
+        if X+w>WW:X=0;Y+=R+2;R=0
+        P.append((c,X,Y));M['at'][n]=[g,X,Y,w,h,x0-ox,y0];X+=w+2;R=max(R,h)
+    A=np.zeros((Y+R,WW,4),np.uint8)
+    for c,x,y in P:A[y:y+c.shape[0],x:x+c.shape[1]]=c
+    Image.fromarray(A).save(O+g+'.webp','WEBP',quality=q,method=5,alpha_quality=88);print(g,A.shape,os.path.getsize(O+g+'.webp')//1024,'KB')
+def rd(p,t=0):
+    im=Image.open(p).convert('RGBA');a=np.asarray(im).copy()
+    if t:a=tint(a,t)
+    if a.shape[0]!=800:
+        k=800/a.shape[0];f=a[...,3:].astype(np.float32)/255;b=np.dstack([a[...,:3]*f,a[...,3:]]).astype(np.float32);b=cv2.resize(b,(round(a.shape[1]*k),800),interpolation=cv2.INTER_AREA);f=np.maximum(b[...,3:]/255,1/255);b[...,:3]/=f;a=np.clip(b,0,255).astype(np.uint8)
+    return feather(a)
+Y=[f'{i:02d}' for i in range(12)]
+if 'cal' in sys.argv:
+    S=os.environ.get('CAL','/home/claude/cal3d/btf');B=json.load(open(os.environ.get('BT','/home/claude/cal3d/bt.json')))
+    G=dict(c_n=['ntalk','nev']+['ny'+i for i in Y],c_draw=[f'd{i}' for i in range(5)],c_base=['talk','ev']+['y'+i for i in Y],c_sword=['dash']+[f'w{i}' for i in range(5)]+[f'f{i}' for i in range(10)],c_cross=[f'g{i}' for i in range(9)]+['zan'],c_gun=['talkg','aim','rec','front'],c_baseg=['gev']+['gy'+i for i in Y],c_mg=['mtalk','maim','mrec','mfront'],c_basem=['mev']+['my'+i for i in Y],c_fin=[f'{k}{i}' for k in('wn','kn') for i in range(7)])
+    for g,L in G.items():atlas(g,[('c_'+n,rd(f'{S}/c_{n}.png'),PADW) for n in L],WW=3000 if g in('c_sword','c_cross','c_fin','c_draw') else 2400)
+    M['pt'].update({'c_'+n:f['pt'] for n,f in B['f'].items()})
+if 'wide' in sys.argv:
+    fs={}
+    for p in sorted(glob.glob('/home/claude/proto/bw/*_*.png')):
+        n=os.path.basename(p)[:-4];fs.setdefault(n[0],[]).append((n,p))
+    for k,L in fs.items():atlas(k+'_wide',[(n,rd(p,.98*(k=='z')),PADW) for n,p in L],WW=3000)
+    if 'z' in fs:atlas('b_wide',[('b'+n[1:],rd(p),PADW) for n,p in fs['z']],WW=3000)
+if 'front' in sys.argv:
+    for k in('za','zr','ha','hr'):atlas('f_'+k,[(f'F_{k}{i}',rd(f'/home/claude/proto/bf/{k}_{i:02d}.png',1.12*(k[0]=='z')),PADW) for i in range(5)],WW=2700)
+if 'old' in sys.argv:
+    by={}
+    for n,v in M['at'].items():
+        if v[0][0]!='c' and not v[0].endswith('_wide') and v[0][:2]!='f_':by.setdefault(v[0],{})[tuple(v[1:])]=n
+    for g,R in by.items():
+        A=np.asarray(Image.open(O+g+'.webp').convert('RGBA')).copy();ch=0
+        for(x,y,w,h,x0,y0)in R:
+            f=np.zeros((h,640,4),np.uint8);f[:,x0:x0+w]=A[y:y+h,x:x+w];b=f[...,3].astype(int).sum();f=feather(f);ch+=b-f[...,3].astype(int).sum();A[y:y+h,x:x+w]=f[:,x0:x0+w]
+        Image.fromarray(A).save(O+g+'.webp','WEBP',quality=88,method=5,alpha_quality=90);print(g,ch,os.path.getsize(O+g+'.webp')//1024,'KB')
+json.dump(M,open(O+'meta.json','w'),separators=(',',':'))

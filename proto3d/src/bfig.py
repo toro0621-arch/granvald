@@ -212,7 +212,7 @@ if MG and who=='cal':
     def stg(t): q=stag(t,IC)[0]; a=max(0,q['hR'][2]-.1)/2.1; return dict(q,**hm,hR=T(.62,.42,.40+.35*a),wR=T(.10,1,-.30+.75*a))
     for i,t in enumerate(YT): add(f'my{i:02d}',stg(t),-52,SIDE,1.1)
     add('mev',dict(mt,hip=T(0,-.6,4.9),hr=T(-10,10,10),tr=T(-8,8,8),hd=T(4,0,-12),fR=T(1.7,-1.9,.5,20,30),fL=T(-1.3,.9,.15,10,-10)),-46,SIDE,1.1)
-reset(); MATS.clear(); cam=scene((Wd,Wd*5//4),20,0,smp); m=__import__('stands').make(who)[0] if who in('graywolf','cannon') else cal_mg.make() if MG else cal_up.make() if who=='cal' else __import__('variants').truck()[0] if who=='truck' else __import__('golm_up').make() if who=='golm' else body.make('hound') if who=='hound' else zekt_up.make(); hd.lights(); C.scene.cycles.max_bounces=5; catcher(); cam.data.type='PERSP'
+reset(); MATS.clear(); PAD=int(os.environ.get('PAD','0'));cam=scene((Wd+2*PAD,Wd*5//4),20,0,smp); m=__import__('stands').make(who)[0] if who in('graywolf','cannon') else cal_mg.make() if MG else cal_up.make() if who=='cal' else __import__('variants').truck()[0] if who=='truck' else __import__('golm_up').make() if who=='golm' else body.make('hound') if who=='hound' else zekt_up.make(); hd.lights(); C.scene.cycles.max_bounces=5; catcher(); cam.data.type='PERSP'; cam.data.sensor_fit='VERTICAL'; cam.data.sensor_height=36.
 for _k in('m_hole',):      # 砲口は光を受けない真っ黒にして、穴に見せる
     if who in('graywolf','cannon') and _k in MATS:
         q=MATS[_k].node_tree; [q.nodes.remove(x) for x in list(q.nodes) if x.type!='OUTPUT_MATERIAL']; e=q.nodes.new('ShaderNodeEmission'); e.inputs[0].default_value=(.004,.004,.006,1); q.links.new(e.outputs[0],[x for x in q.nodes if x.type=='OUTPUT_MATERIAL'][0].inputs[0])
@@ -242,6 +242,9 @@ def put(p,yaw,sc):
     if who=='cannon' and not MG: a,b=gtip(o); return dict(head=pr(o['head']@V((0,-.75,.58))),tip=pr(a),base=pr(b),chest=pr(o['tor']@V((0,-.9,1.5))),noz=[])
     h=(m.b[w].matrix_world if w in m.b else o['hnR']); pr=lambda v:[round((q:=w2c(C.scene,cam,v)).x,4),round(1-q.y,4)]
     return dict(head=pr(o['head']@(V((0,-.85,.22)) if who=='golm' else V((0,-.75,.58)))),tip=pr(h@V(m.tip[w])),base=pr(h@V(m.base[w])),chest=pr(o['tor']@V((0,-.9,1.5))),noz=[pr(o['tor']@V(n)) for n in getattr(m,'noz',[])])
+_w2c=w2c
+def w2c(sc,cm,v):
+    q=_w2c(sc,cm,v).copy(); q.x=(q.x*(Wd+2*PAD)-PAD)/Wd; return q
 MT={}
 CUR=['']
 for n,f in FIG.items(): CUR[0]=n; setup(f); MT[n]=put(f['p'],f['yaw'],f['sc'])
