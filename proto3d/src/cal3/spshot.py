@@ -22,12 +22,14 @@ with sync_playwright() as p:
     g.route('**/cdn.jsdelivr.net/**',rt);g.goto(f'http://127.0.0.1:{srv.server_port}/index.html#still');g.wait_for_function('window.__ok',timeout=180000);ims=[]
     import base64,numpy as np;from PIL import Image
     SS=2;g.evaluate("([p,k])=>__sp.init(p,k)",[640*SS,KS])
+    if os.environ.get('SOFF'):g.evaluate('a=>{__sp.soff=a}',[float(x) for x in os.environ['SOFF'].split(',')])
     J=[]
-    if os.environ['GD']=='r':
+    if os.environ['GD'] not in('w','f_W'):
         J+=[(f'i{d}_{f:02d}',d,'ready1' if f else 'ready',0) for d in range(8) for f in range(2 if d%2 else 1)]
         J+=[(f'r{d}_{i:02d}',d,'run',i/24) for d in(1,3,5,7) for i in range(24)]
     else:J+=[(f'w{d}_{i:02d}',d,'run',i/12) for d in(1,3,5,7) for i in range(12)]
     if TEST:J=[j for j in J if j[0] in('i0_00','i1_00','i2_00','i4_00','i7_00','r1_04','r5_10','r3_16')]
+    if os.environ.get('ONLY'):J=[j for j in J if re.match(os.environ['ONLY'],j[0])]
     for n,d,t,a in J:
         us=g.evaluate("([d,t,a,q])=>__sp.shot(d,t,a,q)",[d,t,a,AN])
         ar=[np.asarray(Image.open(io.BytesIO(base64.b64decode(u.split(',')[1]))).convert('RGBA')).astype(np.float32)/255 for u in us]
