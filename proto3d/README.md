@@ -278,6 +278,6 @@
 
 ## グラウヴォルフの戦闘の絵と演出（新しいモデル）
 - 絵：`src/newbattle/ub.py wolf`（ポーズは `wposes.py`。走りはマップの `grauwolf3/map/vrun.py` の足運びのまま）→ `ubshot.py`（目の赤い光もここで足す）→ `U1=wolf python3 src/widepack.py ub`。大鉈は左手（`wL`＝刃の先の向き、`uL`＝刃の側の向き、`gw`・`gnd`＝切っ先を地面の高さに合わせる）、ガトリングは右腕（`spin`＝砲身の回転）。
-- 演出：`src/wolfcut.js`（`addwide.py` が入れる）。大鉈＝`cleaver`、狼牙断ち＝`fangcut`（伏せる→大鉈を引きずって突進→斬り上げで打ち上げ→跳ぶ→叩き落とす→牙の跡が燃えて爆発）。ガトリングは `bt_v8.html` の `mgun`。
+- 演出：`src/wolfcut.js`（`addwide.py` が入れる）。大鉈＝`cleaver`、狼牙断ち＝`fangcut`（伏せる→大鉈を引きずって突進→斬り上げで打ち上げ→跳ぶ→叩き落とす→敵に背を向けて大鉈を払い、背後で牙の跡が燃えて爆発。最後は正面を向かせない＝マヌケに見えるため、ユーザーの指摘）。ガトリングは `bt_v8.html` の `mgun`。
 - `airfig`＝空中に浮いた敵を、絵に入っている地面の影を消して描く。
 - 作り直したら `addwide.py` → `addlight.py` の順に実行する。

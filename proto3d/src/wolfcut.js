@@ -1,4 +1,5 @@
 // ---- グラウヴォルフ（ゲルト）：大鉈と狼牙断ち。絵は1コマ＝1/24秒 ----
+const QXT=['w_q00','w_q01','w_q02','w_q03','w_q04'];
 const W2=(p,...L)=>L.map(i=>'w_'+p+String(i).padStart(2,0));
 const WWG=t=>{const k=Math.floor(t/2),u=(t-k*2)*20,n=Math.min(39,u|0);return k*2+M.WW[n]+(M.WW[n+1]-M.WW[n])*(u-n);};
 const NTR=[[.02,'255,50,40',.28],[.40,'255,150,110',.42],[.80,'255,245,235',.75]];
@@ -81,8 +82,11 @@ async function fangcut(a,d,B){const hf=!!B.hit,cy=d.cy||0,h0=d.hp;let spent=0;co
   on('gd',(GD+SV)/24,()=>{S.slam();S.stomp();S.boom(.9);cur.g=cur.e;const x=610-NP,y=905;rocks(x,y,34);for(let j=0;j<28;j++)P('smoke',x+rnd(-60,60),y+rnd(-10,20),rnd(.8,1.5),rnd(-1000,1000),-rnd(10,340),{r:rnd(60,140),dr:2.6,sq:.7,c:1,a:.8});P('ring',x,y,.55,0,0,{r:680,sq:.24,c:'w'});P('ring',x,y,.4,0,0,{r:420,sq:.24,c:'o'});P('glow',x,y,.3,0,0,{r:400,c:'w'});});
   fxr=stop?.12:1;if(stop)star(Xs,Ys-120,350,1,40);fxdraw();},{v:e=>{const h=HV/24,t=e-h,G_=cur.g!=null?40*Math.exp(-(e-cur.g)*6):0;return[1.0+(t>=0?.09*Math.exp(-t*2.6):.02),540,560,(t<0?6:t<.17?24:3)+G_,t>=0&&t<.042?.85:cur.g!=null&&e-cur.g<.042?.7:0];}});
  // CUT6 残心。敵に残った牙の跡が燃え上がり、遅れて爆発
- const HZ=hor(11,2,17,6.2)-HY,ex=645+WX*.42-NP*.8,ey=470+cy*.8;S.step();
- await cut(1.2,e=>{const q=slow(cl(e/.35)),w=cl((e-.88)/.3);wr(()=>bg(d.cx+2,0,1),['big',1.15,HZ]);mul('#a07c78');shade([[ex,900,120,20]],.5);fig(d.Q+'y05',245-NP*.8+WX*.42+(e>.7?rnd(-2,2)*(1+w*2):0),-26,.76);const pu=.6+.12*Math.sin(e*26);fang(ex,ey,175+70*w,pu+w*.6);if(w)glow(ex,ey,440*w,'r',w*1.2);
-  for(const[t,k]of[[.55,0],[.71,1],[.83,2]])on('s'+k,t,()=>{S.ping();gash(ex,ey,14,rnd(0,6),2);});on('r',.80,()=>tone(.4,220,1200,.13,'sawtooth',0,1));
-  const dx=-120-NP*.6-WX*.22-60*(1-q)+e*10;shade([[400+dx-30,940,230,34]],.6);fig('w_zan',dx,0,.98);on('g',.30,S.shing);if(e>.28&&e<.72)redeye('w_zan',1-Math.abs(e-.50)/.22,dx,.98,0,150);fxdraw();},{cine:1,v:e=>[1.02+.06*e,500,480,e>.85?6*(e-.85)/.35:0,cl((e-1.08)/.12)]});
+ const HZ=hor(19,1.7,17.2,6)-HY,ex=645+WX*.42-NP*.8,ey=470+cy*.8;
+ await cut(1.3,e=>{const w=cl((e-.98)/.3);wr(()=>bg(d.cx+2,0,1),['big',1.15,HZ]);mul('#a07c78');shade([[ex,900,120,20]],.5);fig(d.Q+'y05',245-NP*.8+WX*.42+(e>.8?rnd(-2,2)*(1+w*2):0),-26,.76);const pu=.6+.12*Math.sin(e*26);fang(ex,ey,175+70*w,pu+w*.6);if(w)glow(ex,ey,440*w,'r',w*1.2);
+  for(const[t,k]of[[.66,0],[.81,1],[.93,2]])on('s'+k,t,()=>{S.ping();gash(ex,ey,14,rnd(0,6),2);});on('r',.90,()=>tone(.4,220,1200,.13,'sawtooth',0,1));
+  // 敵に背を向けて、大鉈をひと振りして払い、そのまま止まる
+  const f=Math.max(0,(e-.14)*24),k=Math.min(8,f<3?f|0:f+1|0),n='w_q0'+k,z=wide?1.08:.84,dx=(wide?-160-WX*.30:-75)-10*slow(cl(e/1.2));shade([[400+dx-20,930,210*z,32]],.6);on('sw',.18,()=>{S.swing();noise(.3,300,1700,.35,'bandpass');});if(f>0&&f<4)fig('w_q0'+Math.max(0,k-1),dx,0,z,.25);fig(n,dx,0,z);
+  if(f>=1&&f<9){const u=f<3?f|0:3.95,fa=(1-cl((f-4)/5))**1.3;g.save();g.translate(dx+400*(1-z),926*(1-z));g.scale(z,z);trail(QXT,u,Math.min(u,2.2),fa,NTR);g.restore();}
+  on('du',.30,()=>{S.step();dust(420+dx,9);});if(e>.50&&e<.78)redeye(n,(1-Math.abs(e-.64)/.14)*.7,dx,z,0,80);fxdraw();},{cine:1,v:e=>[1.02+.05*e,480,500,e>.30&&e<.45?8*(1-(e-.30)/.15):e>.95?6*(e-.95)/.35:0,cl((e-1.18)/.12)]});
  await stagger(d,Math.max(0,B.dmg-spent),2,0,B.dmg,2);}
