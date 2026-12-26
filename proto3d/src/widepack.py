@@ -6,6 +6,9 @@ O=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../pages/e1map/battle
 def feather(a,n=70):
     """枠のはしで切れた影を、なめらかに消す（機体＝不透明な所はそのまま）"""
     h,w=a.shape[:2];x=np.arange(w);f=np.clip(np.minimum(x,w-1-x)/n,0,1).astype(np.float32);al=a[...,3].astype(np.float32);sh=(al<200)&(a[...,:3].max(2)<70);a[...,3]=np.where(sh,al*f*f*(3-2*f),al).astype(np.uint8);return a
+def air(a):
+    """高く飛ぶコマ：絵に入っている地面の影を消す（機体から離れた、下のほうの暗い半透明の部分だけ）"""
+    al=(a[...,3]>8).astype(np.uint8);n,lb,st,_=cv2.connectedComponentsWithStats((a[...,3]>200).astype(np.uint8));big=lb==1+int(np.argmax(st[1:,4]));near=cv2.dilate(big.astype(np.uint8),np.ones((5,5),np.uint8))>0;a[...,3]=np.where(near,a[...,3],0);return a
 def tint(a,k=.98):
     c=a[...,:3].astype(np.float32);red=(c[...,0]>c[...,1]*1.7)&(c[...,0]>90);t=np.clip(c*np.float32([.98,.66,.47])*k,0,255);a[...,:3]=np.where(red[...,None],c,t).astype(np.uint8);return a
 def atlas(g,L,WW=2400,q=84):
@@ -27,10 +30,11 @@ def rd(p,t=0):
 Y=[f'{i:02d}' for i in range(12)]
 if 'cal' in sys.argv:
     S=os.environ.get('CAL','/home/claude/cal3d/btf');B=json.load(open(os.environ.get('BT','/home/claude/cal3d/bt.json')))
-    G=dict(c_n=['ntalk','nev']+['ny'+i for i in Y],c_draw=[f'd{i}' for i in range(5)],c_base=['talk','ev']+['y'+i for i in Y],c_sword=['dash']+[f'w{i}' for i in range(5)]+[f'f{i}' for i in range(10)],c_cross=[f'g{i}' for i in range(9)]+['zan'],c_gun=['talkg','aim','rec','front'],c_gunb=[n for n in B['f'] if n[0] in 'oji' and n[1:].isdigit()],c_baseg=['gev']+['gy'+i for i in Y],c_mg=['mtalk']+[n for n in B['f'] if n[0]=='u'],c_mgb=[n for n in B['f'] if n[0] in 'vt' and n[1:].isdigit()],c_basem=['mev']+['my'+i for i in Y],c_sla=[n for n in B['f'] if n[0] in 'kl' and n[1:].isdigit()],c_slb=[n for n in B['f'] if n[0]=='q'],c_fin=[f'{k}{i}' for k in('wn','kn') for i in range(7)])
+    G=dict(c_n=['ntalk','nev']+['ny'+i for i in Y],c_draw=[f'd{i}' for i in range(5)],c_base=['talk','ev']+['y'+i for i in Y],c_sword=['dash']+[f'w{i}' for i in range(5)]+[f'f{i}' for i in range(10)],c_cross=[f'g{i}' for i in range(9)]+['zan'],c_gun=['talkg','aim','rec','front'],c_gunb=[n for n in B['f'] if n[0] in 'oji' and n[1:].isdigit()],c_as1=[n for n in B['f'] if n[0] in 'zce' and n[1:].isdigit()],c_as2=[n for n in B['f'] if n[0] in 'xh' and n[1:].isdigit()],c_baseg=['gev']+['gy'+i for i in Y],c_mg=['mtalk']+[n for n in B['f'] if n[0]=='u'],c_mgb=[n for n in B['f'] if n[0] in 'vt' and n[1:].isdigit()],c_basem=['mev']+['my'+i for i in Y],c_sla=[n for n in B['f'] if n[0] in 'kl' and n[1:].isdigit()],c_slb=[n for n in B['f'] if n[0]=='q'],c_fin=[f'{k}{i}' for k in('wn','kn') for i in range(7)])
     if 'mg' in sys.argv:G={k:v for k,v in G.items() if k in('c_mg','c_mgb','c_basem')}      # マシンガンだけまとめ直す
-    if 'new' in sys.argv:G={k:v for k,v in G.items() if k in('c_mg','c_mgb','c_gunb','c_sla','c_slb')}      # 剣・マシンガン・ライフルの動き
-    for g,L in G.items():atlas(g,[('c_'+n,rd(f'{S}/c_{n}.png'),PADW) for n in L],WW=3000 if g in('c_mg','c_mgb','c_gunb','c_sla','c_slb','c_sword','c_cross','c_fin','c_draw') else 2400)
+    if 'as' in sys.argv:G={k:v for k,v in G.items() if k in('c_as1','c_as2')}      # 必殺技だけ
+    if 'new' in sys.argv:G={k:v for k,v in G.items() if k in('c_mg','c_mgb','c_as1','c_as2','c_gunb','c_sla','c_slb')}      # 剣・マシンガン・ライフルの動き
+    for g,L in G.items():atlas(g,[('c_'+n,air(rd(f'{S}/c_{n}.png')) if n in('h10','h11','h12','h13') else rd(f'{S}/c_{n}.png'),PADW) for n in L],WW=3000 if g in('c_mg','c_mgb','c_as1','c_as2','c_gunb','c_sla','c_slb','c_sword','c_cross','c_fin','c_draw') else 2400)
     M['pt'].update({'c_'+n:f['pt'] for n,f in B['f'].items()})
 if 'zekt' in sys.argv:       # 新しいゼクト（zekt3/map/zbattle.py → zbshot.py）。z＝盗賊の色、b＝味方の色
     S='/home/claude/z/zm/ztf';B=json.load(open('/home/claude/z/zm/zt.json'))

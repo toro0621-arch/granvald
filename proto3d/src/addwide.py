@@ -149,4 +149,10 @@ r("a==U.cal&&q.w=='mg'?strafe:","a==U.cal&&q.w=='mg'?strafe:a==U.cal&&q.w=='shot
 r("shot:['c_gun','c_baseg']","shot:['c_gun','c_gunb','c_baseg']")
 r("if(cutLine&&e<.7)","if(cutLine==1&&e<.7)")
 s=s.replace("'c_gun',","'c_gun','c_gunb',").replace("'c_gun','c_gunb','c_gunb',","'c_gun','c_gunb',")
+# ---- 必殺技は src/assault.js ----
+r("const dustOnce=",open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'assault.js')).read()+"const dustOnce=")
+r("a==U.cal&&q.w=='shot'?kneelshot:","a==U.cal&&q.w=='shot'?kneelshot:a==U.cal&&q.w=='cross'?assault:")
+r("cross:['c_n','c_draw','c_base','c_sword','c_cross','c_fin']","cross:['c_n','c_as1','c_as2','c_base','c_fin']")
+r("'c_n','c_draw','c_sla'","'c_n','c_as1','c_as2','c_draw','c_sla'")
+r("'c_fin','c_draw','c_sword'","'c_fin','c_as1','c_as2'")
 open(sys.argv[2],'w').write(s)
