@@ -155,3 +155,17 @@
 - 新しいカラドリウス：`cal3/battle.py`（`bfig.py` の動きの指定を新しい骨組みに変換して解く。`bposes.py` に直し・素手・剣を抜く・締めのポーズ）→ `bt.json` → `GD=b PADX=400 btshot.py btf .8 real`（1コマ約5秒）→ `widepack.py cal`。塗りは半つや。
 - 剣は盾の裏に入れておき、最初の一太刀の前に引き抜く（`c_d0〜4`）。抜く前は素手の組 `c_n*`、抜いたあとは `c_*`。
 - 確認：`bts.py`（戦闘のコマを並べる）、`mapbt.py`（マップからの出入り。縦持ち・横画面・横持ち・PC）。
+
+## ゼクトの新しいモデル（2026-12-26、設定画 `docs/ref/zekt-v3-*.jpg` から）
+
+- `src/zekt3`：部位ごとの資料の画素の座標で作る（`head.py`・`torso.py`・`arms.py`・`legs.py`・`axe.py`）→ `model.py`（組み立て。銃 `rifle`、肩アーマーの鷲）→ `export.py 出力 4096 2048 10`（約9分）→ `pack.sh 出力`。`tone.py` が資料から面ごとの色の濃淡を取る。部位だけの見くらべは `PART=1 pv.py leg|head|torso|arm`
+- 作業場所は `/home/claude/z/zk5`（モデル）と `/home/claude/z/zm`（`map/` の中身）、資料は `/home/claude/z/ref/`（head_body・axe・arm・hand・leg・full の jpg）が前提。別の場所なら、スクリプトの中のパスを直す
+- `pages/zekt`：指で回して見るページ。斧は手に持つ／背中の左（刃は後ろ向き）を切りかえられる。発射筒は背中の右。盾は使わない（ユーザーの希望）
+- 比率は全身の設定画（`zekt-v3-sheet.jpg`）に重ねて合わせた（8頭身）
+
+### マップの絵（`src/zekt3/map`）
+- 足運び・沈み・ひねりは前のゼクト（`gait3.py` の `run`・`make`）の数値を読みこんで使う。前かがみだけ控えめ（上から見て変にならないように）
+- 手順：`zrun.py run run.json`・`zrun.py walk walk.json` → `zhit.py run|walk`（部品のぶつかりと、動きの跳び）→ `sp/r`・`sp/w` にページと `web/` の中身と `run.json` を置く → `GD=r`／`GD=w` で `zshot.py f 1.70` → `zpack_map.py f <e1map> <src>`（ゼクトと盗賊のゼクトだけ書きかえる）→ `maptest.py [pc]`
+- 倍率 1.70 は前の絵と兜の高さがそろう大きさ。変えたら `zrun.py` の `KS` も変える（足がすべる）
+- 斧は背中の左に、立体モデルのページより .59 高く背負わせる（走って沈むと柄が地面に刺さるため）
+- 戦闘の絵のゼクトは、まだ前のモデル

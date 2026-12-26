@@ -1,0 +1,135 @@
+"""まとめる→UV→焼き込み→GLB。 python export.py 出力フォルダ 色の大きさ 影の大きさ サンプル"""
+import sys,time,random,os
+from model import *
+out,SZ,SO,SPP=sys.argv[1],int(sys.argv[2]),int(sys.argv[3]),int(sys.argv[4]);os.makedirs(out,exist_ok=True);T=time.time()
+build()
+PIV={'body':((0,-.05,3.90),'hip'),'hip':((0,-.17,3.2),None),'head':((0,-.14,5.02),'body'),'pack':((0,.27,4.6),'body'),'pod':((-.60,.575,4.8),'pack')}
+for q,g in(('R',1),('L',-1)):
+    for b,p,a in(('shoulder',(-.62,0,4.86),'body'),('arm',(-.86,.0,4.86),'body'),('fore',(-1.055,.03,4.02),'arm_'),('thigh',(-.445,-.13,3.36),'hip'),('shin',(-.615,-.045,2.165),'thigh_'),('foot',(-.900,.165,.545),'shin_')):PIV[f'{b}_{q}']=((p[0]*g,p[1],p[2]),a+(q if a.endswith('_') else ''))
+    PIV['fskirt_'+q]=((-.35*g,-.575,3.80),'hip');PIV['sskirt_'+q]=((-.52*g,-.14,3.84),'hip');PIV['rskirt_'+q]=((-.35*g,.2,3.78),'hip')
+PIV['elb_L']=PIV['elb_L2']=((1.055,.03,4.02),'arm_L');PIV['fore_L2']=((1.055,.03,4.02),'arm_L');hr=V(EL)+D_R*1.0;PIV['hand_L2']=((-hr.x,hr.y,hr.z),'fore_L2');PIV['cskirt']=((0,-.62,3.82),'hip');PIV['hand_R']=(tuple(hr),'fore_R');PIV['hand_L']=((1.50,-.90,3.77),'fore_L');PIV['rifle']=(tuple(hr+D_R*.2),'hand_R');PIV['axe']=(tuple(AXP),'hand_L')
+names=list(PIV)
+# 外せる武器は、離れた所で焼く（手や腕の影が焼き付かないように）
+AWAY={**{b:OFF for b in VAR},'axe':V((16,0,0)),'rifle':V((-8,0,0))}
+for o in PARTS:
+    if o['bone'] in('axe','rifle'):o.data.transform(M.Translation(AWAY[o['bone']]))
+dg=C.evaluated_depsgraph_get()
+def app(o):
+    n=D.meshes.new_from_object(o.evaluated_get(dg));o.modifiers.clear();o.data=n
+    if 'tone' not in o.data.attributes:
+        t=o.data.attributes.new('tone','FLOAT_COLOR','CORNER');t.data.foreach_set('color',[1.0]*(4*len(o.data.loops)))
+    a=n.attributes.new('bid','INT','FACE');a.data.foreach_set('value',[names.index(o['bone'])]*len(n.polygons))
+rn=random.Random(3);hair=[];glow=[];arm_=[]
+for o in PARTS:
+    app(o);m=o.data.materials[0].name
+    (hair if m=='glass' else glow if m=='glow' else arm_).append(o)
+def join(L,n):
+    bpy.ops.object.select_all(action='DESELECT');[o.select_set(True) for o in L];C.view_layer.objects.active=L[0];bpy.ops.object.join();L[0].name=n;return L[0]
+A=join(arm_,'armor');H=join(hair,'glass');G=join(glow,'glow')
+bpy.ops.object.select_all(action='DESELECT');A.select_set(True);C.view_layer.objects.active=A
+if 'UVMap' not in A.data.uv_layers:A.data.uv_layers.new(name='UVMap')
+A.data.uv_layers.active=A.data.uv_layers['UVMap'];A.data.uv_layers['UVMap'].active_render=True
+bpy.ops.object.mode_set(mode='EDIT');bpy.ops.mesh.select_all(action='SELECT');bpy.ops.uv.smart_project(angle_limit=math.radians(60),island_margin=.0016,area_weight=0,correct_aspect=True,scale_to_bounds=False);bpy.ops.object.mode_set(mode='OBJECT')
+import numpy as np
+# 顔・胸・盾は、絵を細かくする
+F_=np.zeros(len(A.data.polygons),int);A.data.attributes['bid'].data.foreach_get('value',F_);LT=np.zeros(len(A.data.polygons),int);A.data.polygons.foreach_get('loop_total',LT)
+SC=np.ones(len(names));SC[names.index('head')]=2.2;SC[names.index('body')]=1.2;SC[names.index('shoulder_R')]=1.25;SC[names.index('shoulder_L')]=1.25
+uv=np.zeros(len(A.data.loops)*2,np.float32);UL=A.data.uv_layers.active.data;UL.foreach_get('uv',uv);uv=uv.reshape(-1,2)*np.repeat(SC[F_],LT)[:,None];UL.foreach_set('uv',uv.astype(np.float32).ravel())
+bpy.ops.object.mode_set(mode='EDIT');bpy.ops.mesh.select_all(action='SELECT');bpy.ops.uv.select_all(action='SELECT');bpy.ops.uv.pack_islands(margin=.0014,rotate=True,scale=True);bpy.ops.object.mode_set(mode='OBJECT')
+UL=A.data.uv_layers.active.data;UL.foreach_get('uv',(q:=np.zeros(len(A.data.loops)*2,np.float32)));print('uvrange',q.min(),q.max())
+print('uv',time.time()-T,len(A.data.polygons),flush=True)
+PR={'navy':(.45,.34),'navy2':(.50,.34),'gray':(.45,.46),'gray2':(.50,.45),'gold':(.55,.12),'white':(.6,.05),'gun':(.42,.68),'rifle':(.46,.55),'rifle2':(.52,.45),'steel':(.30,.90),'axe':(.44,.72),'dark':(.8,0),'inner':(.52,.45)}
+ic=D.images.new('col',SZ,SZ);io=D.images.new('orm',SO,SO);io.colorspace_settings.name='Non-Color'
+s=C.scene;s.render.engine='CYCLES';s.cycles.device='CPU';s.cycles.samples=SPP;s.render.bake.margin=6;s.render.bake.use_clear=True
+def nodes(m,mode):
+    m.use_nodes=True;nt=m.node_tree;nt.nodes.clear();N=nt.nodes;L=nt.links;n=m.name;c=COL[n];ro,me=PR[n]
+    def new(t,**k):
+        q=N.new(t);[setattr(q,a,b) for a,b in k.items()];return q
+    def mth(op,a,b,cl=False):
+        q=new('ShaderNodeMath',operation=op,use_clamp=cl)
+        for i,v in enumerate((a,b)):
+            if isinstance(v,(int,float)):q.inputs[i].default_value=v
+            else:L.new(v,q.inputs[i])
+        return q.outputs[0]
+    tc=new('ShaderNodeTexCoord').outputs['Object']
+    def nz(sc,det=4,str_=None):
+        q=new('ShaderNodeTexNoise');q.inputs['Scale'].default_value=sc;q.inputs['Detail'].default_value=det;L.new(tc,q.inputs['Vector'])
+        if str_:mp=new('ShaderNodeMapping');mp.inputs['Scale'].default_value=str_;L.new(tc,mp.inputs[0]);L.new(mp.outputs[0],q.inputs['Vector'])
+        return q.outputs[0]
+    def ao(d,ins=False,k=6):q=new('ShaderNodeAmbientOcclusion',samples=k,inside=ins);q.inputs['Distance'].default_value=d;return q.outputs['AO']
+    big=nz(1.7);mid=nz(5.5,6);fine=nz(30,7);strk=nz(11,6,(1,1,.10));scr=nz(26,4,(1,1,.22))
+    sep=new('ShaderNodeSeparateXYZ');L.new(tc,sep.inputs[0]);z=sep.outputs[2]
+    S=lambda x,a,b:mth('DIVIDE',mth('SUBTRACT',x,a),b-a,True)   # a→b を 0→1 に
+    flat=n in('dark','white')
+    # とがった角：角を丸めたときの面の向きと、もとの向きの差で見つける（薄い板でも全体が白くならない）
+    ge=new('ShaderNodeNewGeometry').outputs['Normal']
+    def bv(r,k):
+        q=new('ShaderNodeBevel',samples=k);q.inputs['Radius'].default_value=r;d=new('ShaderNodeVectorMath',operation='DOT_PRODUCT');L.new(q.outputs[0],d.inputs[0]);L.new(ge,d.inputs[1]);return d.outputs['Value']
+    out_=S(ao(.05,k=8),.62,.90)                                     # へこんだ角はのぞく
+    eg=mth('MULTIPLY',S(bv(.026,8),.975,.86),out_)
+    zone=mth('MULTIPLY',S(bv(.055,8),.995,.93),out_)
+    edge=mth('MULTIPLY',eg,mth('ADD',.30,S(fine,.40,.58)),True)
+    at=new('ShaderNodeAttribute');at.attribute_name='edge'
+    line_=mth('MULTIPLY',mth('MULTIPLY',at.outputs['Fac'],out_),mth('ADD',.16,mth('MULTIPLY',S(fine,.36,.62),mth('ADD',.35,S(mid,.35,.60)))),True)
+    edge=mth('MAXIMUM',edge,mth('MULTIPLY',line_,.58))
+    wide=mth('MULTIPLY',zone,S(mid,.40,.66))
+    chip=mth('MULTIPLY',mth('MULTIPLY',S(fine,.56,.60),zone),S(mid,.50,.60))   # ハゲは角の近くだけ
+    scratch=mth('MULTIPLY',0,0)
+    dust=mth('MULTIPLY',S(z,1.0,0),mth('ADD',.70,mth('MULTIPLY',S(big,.3,.7),.30)),True)
+    if flat or n in('gold','steel'):edge=mth('MULTIPLY',edge,.15 if n=='gold' else 0);wide=mth('MULTIPLY',wide,0);chip=mth('MULTIPLY',chip,.8 if n=='gold' else 0);scratch=mth('MULTIPLY',scratch,.25 if n=='steel' else 0)
+    if n=='dark':dust=mth('MULTIPLY',dust,0)
+    if n in('navy2','gray2'):edge=mth('MULTIPLY',edge,.5)
+    worn=mth('ADD',mth('MULTIPLY',edge,.80),mth('MULTIPLY',mth('ADD',chip,scratch,True),.65),True)
+    em=new('ShaderNodeEmission');o=new('ShaderNodeOutputMaterial');L.new(em.outputs[0],o.inputs[0])
+    def mix(f,A,Bc):
+        q=new('ShaderNodeMix',data_type='RGBA');L.new(f,q.inputs['Factor'])
+        for i,v in((6,A),(7,Bc)):
+            if isinstance(v,tuple):q.inputs[i].default_value=(*v,1)
+            else:L.new(v,q.inputs[i])
+        return q.outputs[2]
+    if mode=='c':
+        var=mth('ADD',.76,mth('ADD',mth('MULTIPLY',S(big,.3,.7),.20),mth('ADD',mth('MULTIPLY',S(mid,.3,.7),.11),mth('MULTIPLY',S(strk,.3,.7),.12))))
+        cav=mth('ADD',.26,mth('MULTIPLY',ao(.15,k=10),.74));v=mth('MULTIPLY',var,cav) if not flat else mth('ADD',1,0)
+        a=new('ShaderNodeVectorMath',operation='SCALE');a.inputs[0].default_value=c;L.new(v,a.inputs['Scale'])
+        tn=new('ShaderNodeAttribute');tn.attribute_name='tone';ml=new('ShaderNodeVectorMath',operation='MULTIPLY');L.new(a.outputs[0],ml.inputs[0]);L.new(tn.outputs['Color'],ml.inputs[1]);a=ml   # 資料から取った面ごとの濃淡
+        lum=sum(c)/3;pale=tuple(q*.55+lum*.45+.050 for q in c);bare=(.36,.375,.385) if n not in('gun','rifle','rifle2','axe','inner') else (.24,.25,.26)
+        col=mix(mth('MULTIPLY',wide,.40),a.outputs[0],pale)
+        col=mix(mth('MULTIPLY',dust,.20),col,(.125,.130,.132))
+        # すき間にたまった黒い汚れ
+        grime=mth('MULTIPLY',S(ao(.07,k=10),.72,.30),.62) if not flat else mth('ADD',0,0)
+        col=mix(grime,col,(.010,.010,.011));col=mix(worn,col,bare)
+        L.new(col,em.inputs[0])
+    else:
+        ro_=mth('ADD',ro-.17,mth('ADD',mth('MULTIPLY',S(big,.3,.7),.12),mth('ADD',mth('MULTIPLY',S(mid,.3,.7),.16),mth('MULTIPLY',S(strk,.3,.7),.10))))
+        ro_=mth('ADD',ro_,mth('SUBTRACT',mth('MULTIPLY',dust,.10),mth('MULTIPLY',worn,.12)),True)
+        me_=mth('ADD',me,mth('SUBTRACT',mth('MULTIPLY',worn,.45 if not flat else 0),mth('MULTIPLY',dust,min(me,.30))),True)
+        cb=new('ShaderNodeCombineColor');L.new(ao(1.1,k=10),cb.inputs[0]);L.new(ro_,cb.inputs[1]);L.new(me_,cb.inputs[2]);L.new(cb.outputs[0],em.inputs[0])
+    im=new('ShaderNodeTexImage');im.image=ic if mode=='c' else io;nt.nodes.active=im;im.select=True
+for mode,im,f in(('c',ic,'color'),('o',io,'orm')):
+    for m in {m for m in A.data.materials}:nodes(m,mode)
+    bpy.ops.object.bake(type='EMIT');im.filepath_raw=f'{out}/{f}.png';im.file_format='PNG';im.save();print(f,time.time()-T,flush=True)
+# 部位ごとに分けて、関節つきの入れ子にする
+A.data.attributes.remove(A.data.attributes['tone'])
+def single(o,n):
+    m=D.materials.new(n);m.use_nodes=True;o.data.materials.clear();o.data.materials.append(m)
+    o.data.polygons.foreach_set('material_index',[0]*len(o.data.polygons));return m
+for o,n in((A,'armor_mat'),(H,'glass_mat'),(G,'glow_mat')):single(o,n)
+E={}
+for n in names:e=D.objects.new(n,None);C.scene.collection.objects.link(e);E[n]=e
+for n,(p,par) in PIV.items():
+    if par:E[n].parent=E[par];E[n].location=V(p)-V(PIV[par][0])
+    else:E[n].location=V(p)
+ab=D.objects.new('axe_back',None);C.scene.collection.objects.link(ab);ab.parent=E['pack'];ab.location=AXE_BACK-V(PIV['pack'][0]);ab.rotation_euler=(0,0,math.pi/2)
+def give(o,b):o.data.transform(M.Translation(-V(PIV[b][0])-AWAY.get(b,V())));o.parent=E[b];o.location=(0,0,0)
+ids=np.zeros(len(A.data.polygons),int);A.data.attributes['bid'].data.foreach_get('value',ids)
+for i,n in enumerate(names):
+    if not (ids==i).any():continue
+    q=A.copy();q.data=A.data.copy();q.name='m_'+n;C.scene.collection.objects.link(q);bm=bmesh.new();cn=None
+    # 面を消しても角の向きを残すため、編集操作で消す
+    bpy.ops.object.select_all(action='DESELECT');q.select_set(True);C.view_layer.objects.active=q
+    q.data.polygons.foreach_set('select',ids!=i);bpy.ops.object.mode_set(mode='EDIT');bpy.ops.mesh.select_mode(type='FACE');bpy.ops.object.mode_set(mode='OBJECT');q.data.polygons.foreach_set('select',ids!=i);bpy.ops.object.mode_set(mode='EDIT');bpy.ops.mesh.delete(type='FACE');bpy.ops.object.mode_set(mode='OBJECT')
+    q.data.attributes.remove(q.data.attributes['bid']);give(q,n)
+D.objects.remove(A)
+for o in(H,G):o.data.attributes.remove(o.data.attributes['bid']);give(o,'head')
+bpy.ops.export_scene.gltf(filepath=f'{out}/raw.glb',export_format='GLB',export_apply=False,export_yup=True,export_cameras=False,export_lights=False,export_animations=False)
+print('ALL',time.time()-T,os.path.getsize(f'{out}/raw.glb')/1e6)
