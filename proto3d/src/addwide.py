@@ -136,4 +136,11 @@ r("cla:['k_base','k_gun'","cla:['k_base','k_wide','k_gun'")
 r("window.__ok=1;requestAnimationFrame(loop);","size();window.__ok=1;requestAnimationFrame(loop);")
 r("window.__t={tick:step,","window.__t={size,get V(){return[VW,VH,wide];},tick:step,")
 r("Object.assign(u,{hp:m[k].hp,max:m[k].max});await prep(m);","Object.assign(u,{hp:m[k].hp,max:m[k].max});size();await prep(m);")
+# ---- 絵コンテ CUT03・04（マシンガン）は src/strafe.js ----
+import os
+r("const dustOnce=",open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'strafe.js')).read()+"const dustOnce=")
+r("&&a.Q!='c_'?slash:","&&a.Q!='c_'?slash:a==U.cal&&q.w=='mg'?strafe:")
+r("mg:['c_mg','c_basem']}[c]);","mg:['c_mg','c_mgb','c_basem']}[c]);")
+r("'c_mg','c_basem','c_cross','z_base'","'c_mg','c_mgb','c_basem','c_cross','z_base'")
+r("'c_mg','c_basem','c_cross','cut_cal'","'c_mg','c_mgb','c_basem','c_cross','cut_cal'")
 open(sys.argv[2],'w').write(s)

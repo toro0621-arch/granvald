@@ -27,8 +27,9 @@ def rd(p,t=0):
 Y=[f'{i:02d}' for i in range(12)]
 if 'cal' in sys.argv:
     S=os.environ.get('CAL','/home/claude/cal3d/btf');B=json.load(open(os.environ.get('BT','/home/claude/cal3d/bt.json')))
-    G=dict(c_n=['ntalk','nev']+['ny'+i for i in Y],c_draw=[f'd{i}' for i in range(5)],c_base=['talk','ev']+['y'+i for i in Y],c_sword=['dash']+[f'w{i}' for i in range(5)]+[f'f{i}' for i in range(10)],c_cross=[f'g{i}' for i in range(9)]+['zan'],c_gun=['talkg','aim','rec','front'],c_baseg=['gev']+['gy'+i for i in Y],c_mg=['mtalk','maim','mrec','mfront'],c_basem=['mev']+['my'+i for i in Y],c_sla=[n for n in B['f'] if n[0] in 'kl' and n[1:].isdigit()],c_slb=[n for n in B['f'] if n[0]=='q'],c_fin=[f'{k}{i}' for k in('wn','kn') for i in range(7)])
-    for g,L in G.items():atlas(g,[('c_'+n,rd(f'{S}/c_{n}.png'),PADW) for n in L],WW=3000 if g in('c_sla','c_slb','c_sword','c_cross','c_fin','c_draw') else 2400)
+    G=dict(c_n=['ntalk','nev']+['ny'+i for i in Y],c_draw=[f'd{i}' for i in range(5)],c_base=['talk','ev']+['y'+i for i in Y],c_sword=['dash']+[f'w{i}' for i in range(5)]+[f'f{i}' for i in range(10)],c_cross=[f'g{i}' for i in range(9)]+['zan'],c_gun=['talkg','aim','rec','front'],c_baseg=['gev']+['gy'+i for i in Y],c_mg=['mtalk']+[n for n in B['f'] if n[0]=='u'],c_mgb=[n for n in B['f'] if n[0] in 'vt' and n[1:].isdigit()],c_basem=['mev']+['my'+i for i in Y],c_sla=[n for n in B['f'] if n[0] in 'kl' and n[1:].isdigit()],c_slb=[n for n in B['f'] if n[0]=='q'],c_fin=[f'{k}{i}' for k in('wn','kn') for i in range(7)])
+    if 'mg' in sys.argv:G={k:v for k,v in G.items() if k in('c_mg','c_mgb','c_basem')}      # マシンガンだけまとめ直す
+    for g,L in G.items():atlas(g,[('c_'+n,rd(f'{S}/c_{n}.png'),PADW) for n in L],WW=3000 if g in('c_mg','c_mgb','c_sla','c_slb','c_sword','c_cross','c_fin','c_draw') else 2400)
     M['pt'].update({'c_'+n:f['pt'] for n,f in B['f'].items()})
 if 'zekt' in sys.argv:       # 新しいゼクト（zekt3/map/zbattle.py → zbshot.py）。z＝盗賊の色、b＝味方の色
     S='/home/claude/z/zm/ztf';B=json.load(open('/home/claude/z/zm/zt.json'))
