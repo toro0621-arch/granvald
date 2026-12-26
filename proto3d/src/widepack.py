@@ -48,14 +48,16 @@ if 'zekt' in sys.argv:       # 新しいゼクト（zekt3/map/zbattle.py → zbs
         for i in range(5):M['pt'][f'F_{k}{i}']=B['f'][f'{k}{i}']['pt']
 if 'ub' in sys.argv:       # 新しいハウンド・ゴルム改・ゼクト・キャノン（newbattle/ub.py → ubshot.py）
     U_='/home/claude/z/ub/';N_=lambda B,p:[n for n in B if n.rstrip('0123456789')==p]
-    for w,p,gs in(('hound','h',dict(base=['idle','ev','y'],gun=['talkg','aim','rec'],wide=['front','w'],drill=['dash','f','gr'])),('golm','g',dict(base=['idle','ev','win','y'],cannon=['talkg','k','aim','rec'],wide=['front'],walk=['s'],hammer=['w','f'])),('cannon','k',dict(base=['idle','ev','y'],gun=['talkg','k','aim','rec','front'],basem=['mtalk','mev','my'],mg=['maim','mrec','mfront']))):
+    for w,p,gs in(('hound','h',dict(base=['idle','ev','y'],gun=['talkg','aim','rec'],wide=['front','w'],drill=['dash','f','gr'])),('golm','g',dict(base=['idle','ev','win','y'],cannon=['talkg','k','aim','rec'],wide=['front'],walk=['s'],hammer=['w','f'])),('cannon','k',dict(base=['idle','ev','y'],gun=['talkg','k','aim','rec','front'],basem=['mtalk','mev','my'],mg=['maim','mrec','mfront'])),('wolf','w',dict(base=['idle','ev','win','y'],wide=['front'],gun=['talkg','aim','rec'],run=['s','w'],cleave=['f'],fang=['low','d'],fangb=['u','j','v','zan']))):
+        if os.environ.get('U1') and w not in os.environ['U1'].split(','):continue
         B=json.load(open(U_+w+'.json'))['f'];used=set()
         for k in[k for k in M['at'] if k[:2]==p+'_']:del M['at'][k];M['pt'].pop(k,None)
-        for g,ps in gs.items():L=[n for q in ps for n in N_(B,q)];used|=set(L);atlas(f'{p}_{g}',[(f'{p}_{n}',rd(f'{U_}o_{w}/{p}_{n}.png'),PADW) for n in L],WW=2800)
+        for g,ps in gs.items():L=[n for q in ps for n in N_(B,q)];used|=set(L);atlas(f'{p}_{g}',[(f'{p}_{n}',(air if w=='wolf' and n in('j1','j2','v00','v01','v02','v03','v04') else lambda q:q)(rd(f'{U_}o_{w}/{p}_{n}.png')),PADW) for n in L],WW=2800)
         M['pt'].update({f'{p}_'+n:f['pt'] for n,f in B.items() if n[:2] not in('ha','hr')})
         for k in('ha','hr') if w=='hound' else():
             atlas('f_'+k,[(f'F_{k}{i}',rd(f'{U_}o_{w}/h_{k}{i}.png'),PADW) for i in range(5)],WW=2700)
             for i in range(5):M['pt'][f'F_{k}{i}']=B[f'{k}{i}']['pt'];used.add(f'{k}{i}')
+        if w=='wolf':M['WW']=json.load(open(U_+'ww.json'))
         print(w,'入れていない',set(B)-used)
 if 'wide' in sys.argv:
     fs={}

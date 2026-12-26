@@ -2,7 +2,7 @@
 import sys,os,json
 from scipy.ndimage import gaussian_filter
 GAM,GAIN,SHD,SAT=1.10,.97,1.0,1.3
-PF=dict(hound='h',golm='g',cannon='k')[os.environ['GD']];A_=sys.argv[1:];OUT=A_[0];KS=float(A_[1]);TEST='test' in A_;AN=0 if 'real' in A_ else 1;os.makedirs(OUT,exist_ok=True)
+PF=dict(hound='h',golm='g',cannon='k',wolf='w')[os.environ['GD']];A_=sys.argv[1:];OUT=A_[0];KS=float(A_[1]);TEST='test' in A_;AN=0 if 'real' in A_ else 1;os.makedirs(OUT,exist_ok=True)
 sys.argv=['x','o','64','64','x']
 """ページの確認: pv.py 出力 幅 高さ 向き,向き…"""
 import os,sys,threading,http.server,functools,re
@@ -32,6 +32,9 @@ with sync_playwright() as p:
         s_=gaussian_filter(dn(sh[...,3]),3.0*Q)*SHD
         A=np.clip(dn(al[...,0]),0,1);P=np.stack([np.clip(dn(c[...,k]*al[...,0]),0,1) for k in range(3)],-1)
         o=A+s_*(1-A);sc=np.array([10,13,8])/255;P=P+sc*(s_*(1-A))[...,None]
+        if PF=='w':        # 目の赤い光（明るい赤の所だけをにじませる）
+            r_=P/np.maximum(A[...,None],.004);e_=((r_[...,0]>.90)&(r_[...,1]<.50)&(r_[...,2]<.35)&(A>.9)).astype(np.float32);g1,g2=gaussian_filter(e_,3*Q),gaussian_filter(e_,15*Q)
+            gl=np.clip(g1*.30+g2*.95,0,1)*(1-e_);P=1-(1-np.clip(P,0,1))*(1-gl[...,None]*np.array([1.,.20,.08]));o=np.maximum(o,np.clip(gl*.85,0,1))
         rgb=np.where(o[...,None]>.004,P/np.maximum(o[...,None],.004),0)
         Image.fromarray((np.clip(np.concatenate([rgb,o[...,None]],2),0,1)*255+.5).astype(np.uint8),'RGBA').save(f'{OUT}/{PF}_{n}.png')
     b.close()

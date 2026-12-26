@@ -177,4 +177,11 @@ r("a==U.cal&&q.w=='shot'?kneelshot:","a==U.cal&&q.w=='shot'?kneelshot:a==U.cal&&
 r("cross:['c_n','c_draw','c_base','c_sword','c_cross','c_fin']","cross:['c_n','c_as1','c_as2','c_base','c_fin']")
 r("'c_n','c_draw','c_sla'","'c_n','c_as1','c_as2','c_draw','c_sla'")
 r("'c_fin','c_draw','c_sword'","'c_fin','c_as1','c_as2'")
+# ---- グラウヴォルフ（新しいモデル）は src/wolfcut.js ----
+r("const dustOnce=",open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'wolfcut.js')).read()+"const dustOnce=")
+r("(q.w=='melee'?cleave:q.w=='cross'?wolf:mgun)","(q.w=='melee'?cleaver:q.w=='cross'?fangcut:mgun)")
+r("'w_cleave','w_fang','k_base'","'w_cleave','w_fang','w_fangb','k_base'")
+r("cross:['w_cleave','w_fang']","cross:['w_fang','w_fangb']")
+r("'w_gun','w_fang','cut_gert'","'w_gun','w_fang','w_fangb','cut_gert'")
+r("GT?[15,3,17.2,5.9]","GT?[15,3,16.6,5.9]")
 open(sys.argv[2],'w').write(s)
