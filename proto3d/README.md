@@ -263,3 +263,10 @@
 ## カラドリウスの目の光（2026-12-26、ユーザーの希望）
 - 顔の形は元のまま（切れ長の目・とがったあごに作り直した案は、ユーザーが前のほうがよいと判断。案の元はコミット 93dca0f の `cal3/model.py`）。
 - 戦闘の絵は、目だけを別に撮って（`cal3/sp/battle.html` の `__bt.shot` の3枚目）、`btshot.py` で芯を白っぽい金に、まわりへ金色のにじみを重ねる。強さは `GA`（近い光）・`GB`（広い光）。赤にはしない。
+
+## グラウヴォルフの新しいモデル（2026-12-26、設定画 `docs/ref/grauwolf-v1-*.jpg` から）
+- `src/grauwolf3`：ゴルム改と同じ作り方（`model.py` → `export.py 出力 4096 2048 5` → `pack.sh 出力` → `mk.sh`）。作業場所は `/home/claude/z/wz`、資料はその中の `ref/`（full・arm・body・gun・hand・leg）
+- 剣を持つ腕は、部分の資料が左右逆に描かれていたので全身の絵に合わせた。左肩の形（かぶと型のままか、右と同じ丸型か）はユーザーの返事待ち
+- `pages/grauwolf`：回して見るページ。「目の光」と「暗く」のボタンあり
+- マップの絵は `src/grauwolf3/map`：rigv → vrun（足運び）→ vhit（めりこみの確認）→ vshot（撮影）→ vpack（まとめる）→ gtest／ftest。作業場所は `/home/claude/z/vm`。倍率 1.42。`units.json` の `graywolf` と `units/graywolf*.webp`（第2話）
+- 戦闘の絵は前のモデルのまま
