@@ -305,3 +305,11 @@
 ## はためく旗（`src/mkflag6.py`・`src/addflag.py`）
 - 旗の布は背景に焼き込まず、ページで描く。`mkflag6.py` → `fflag6.py <話> 5760 3180 11 x.png flags` で、布なしの背景（`flags/fl_<話>_<k>_c.png`）・部品番号（`_i.npy`）・場所（`fl_<話>.json`）を作る。`mappack.py` がそれをはめこみ、`map.json` の `fg` に書く（実行するときは `fl_*` を作業場所の直下に置く）。`addflag.py` がページに描く部分を足す。
 - 旗があるのは第2・3・4・5・7話。第2話の門の幕（`k:'b'`）は上で吊った布としてゆれる。
+
+## ゼクト・エーレとアッカーの戦闘アニメ（2026-12-27、ユーザーの希望）
+- 絵：`src/newbattle/ub.py ehre|acker`（足運びは `genrun.py` がキャノンの `krun.py` から `erun.py`・`arun.py` を作る。体の解き方は `kn_solve.py`、ポーズは `eposes.py`・`aposes.py`）→ `ubshot.py` → `U1=ehre,acker python3 src/widepack.py ub`。
+  - 右肩を前に出すひねりは `tr`・`hr` の3つ目がプラス。エーレの盾は `sa`（縦の向き）・`sn`（面の向き）で、取っ手だけを持って前に出す（骨組みでは盾は手でなく前腕の下なので、位置も `pos` で渡す）。
+  - `sw:'plant'`＝剣を地面に立て、ライフルを手に持つ（`pos` で骨の位置を動かす）。
+- 演出：`src/knightcut.js`（`addwide.py` が入れる）。長剣＝`knightslash`（騎士の礼→走りこみ→袈裟斬り）、ライフル＝`knightgun`（剣を地面に突き立ててから背中の銃を取る→`gun`）、名誉の突撃＝`honor`（盾を構える→突進→盾で打ちはらう→突き→突き抜けて剣を払う→後ろで爆発）、猟銃＝`peasantgun`（操縦席の農民兵→ふるえながら撃つ→反動で屋根と木箱がゆれる）。
+- 顔：`battle2/face_johann.webp`・`cut_johann.webp`・`face_peasant.webp`（会話の絵 `talk/p_johann`・`p_peasant` から）。
+- マップのページ：`src/addknight.py` が「戦闘を自由に見る」に2機を足す（第3話・第4話のマップには、まだ敵を置いていない）。
