@@ -312,4 +312,4 @@
   - `sw:'plant'`＝剣を地面に立て、ライフルを手に持つ（`pos` で骨の位置を動かす）。
 - 演出：`src/knightcut.js`（`addwide.py` が入れる）。長剣＝`knightslash`（騎士の礼→走りこみ→袈裟斬り）、ライフル＝`knightgun`（剣を地面に突き立ててから背中の銃を取る→`gun`）、名誉の突撃＝`honor`（盾を構える→突進→盾で打ちはらう→突き→突き抜けて剣を払う→後ろで爆発）、猟銃＝`peasantgun`（操縦席の農民兵→ふるえながら撃つ→反動で屋根と木箱がゆれる）。
 - 顔：`battle2/face_johann.webp`・`cut_johann.webp`・`face_peasant.webp`（会話の絵 `talk/p_johann`・`p_peasant` から）。
-- マップのページ：`src/addknight.py` が「戦闘を自由に見る」に2機を足す（第3話・第4話のマップには、まだ敵を置いていない）。
+- マップのページ：`src/addknight.py` が「戦闘を自由に見る」に2機を足し、第3話・第4話のマップの敵からも戦えるようにする（エーレはHPが半分を切ると名誉の突撃で反撃）。マップのページを作り直したら `addknight.py` をかけ直す。
