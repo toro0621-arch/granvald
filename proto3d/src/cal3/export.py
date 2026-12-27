@@ -14,11 +14,11 @@ for o in PARTS:
     app(o);m=o.data.materials[0].name
     dm=sorted(o.dimensions);th=0 if m in('dark','glow','decal') else min(1,.18+dm[1]*1.5) if dm[0]>.03 else (.35 if dm[1]>.09 else 0)
     if m!='white':
-        a=o.data.color_attributes.new('Color','FLOAT_COLOR','CORNER');ei=[k for k,q in enumerate(o.data.materials) if q.name=='edge'];kk=[];[kk.extend([th,1. if p.material_index in ei else 0.,{'navy':1.,'navy2':1.,'gun':.6}.get(m,.3),1.]*len(p.vertices)) for p in o.data.polygons];a.data.foreach_set('color',kk)
+        a=o.data.color_attributes.new('Color','FLOAT_COLOR','CORNER');ei=[k for k,q in enumerate(o.data.materials) if q.name=='edge'];kk=[];[kk.extend([th,1. if p.material_index in ei else 0.,{'fnavy':1.,'navy':1.,'navy2':1.,'gun':.6}.get(m,.3),1.]*len(p.vertices)) for p in o.data.polygons];a.data.foreach_set('color',kk)
     if m=='white':
         a=o.data.color_attributes.new('Color','FLOAT_COLOR','POINT');k=rn.uniform(.80,1);n=len(o.data.vertices)
         for i,v in enumerate(a.data):
-            t=i/n;q=(.45+.55*(k-.8)/.2)*(.45+.55*min(1,t*2.6))*(1-.28*max(0,t-.6)/.4);v.color=(q*.70,q*.685,q*.61,1)
+            t=i/n;q=(.45+.55*(k-.8)/.2)*(.45+.55*min(1,t*2.6))*(1-.28*max(0,t-.6)/.4);q*=(.80,1.,.86,1.,.80,1.,.86,1.)[i%8];v.color=(q*.70,q*.685,q*.61,1)
         hair.append(o)
     elif m=='glow':glow.append(o)
     elif m=='decal':o.hide_render=True;dec.append(o)
@@ -32,12 +32,12 @@ bpy.ops.object.mode_set(mode='EDIT');bpy.ops.mesh.select_all(action='SELECT');bp
 import numpy as np
 # 顔・胸・盾は、絵を細かくする
 F_=np.zeros(len(A.data.polygons),int);A.data.attributes['bid'].data.foreach_get('value',F_);LT=np.zeros(len(A.data.polygons),int);A.data.polygons.foreach_get('loop_total',LT)
-SC=np.ones(len(names));SC[names.index('head')]=2.3;SC[names.index('shield')]=1.25;SC[names.index('body')]=1.25;SC[names.index('mg')]=.8
+SC=np.ones(len(names));SC[names.index('head')]=2.3;SC[names.index('shield')]=1.25;SC[names.index('body')]=1.5;SC[names.index('mg')]=.8
 uv=np.zeros(len(A.data.loops)*2,np.float32);UL=A.data.uv_layers.active.data;UL.foreach_get('uv',uv);uv=uv.reshape(-1,2)*np.repeat(SC[F_],LT)[:,None];UL.foreach_set('uv',uv.astype(np.float32).ravel())
 bpy.ops.object.mode_set(mode='EDIT');bpy.ops.mesh.select_all(action='SELECT');bpy.ops.uv.select_all(action='SELECT');bpy.ops.uv.pack_islands(margin=.0014,rotate=True,scale=True);bpy.ops.object.mode_set(mode='OBJECT')
 UL=A.data.uv_layers.active.data;UL.foreach_get('uv',(q:=np.zeros(len(A.data.loops)*2,np.float32)));print('uvrange',q.min(),q.max())
 print('uv',time.time()-T,len(A.data.polygons),flush=True)
-PR={'mount':(.50,.45),'navy':(.50,.30),'navy2':(.54,.30),'edge':(.46,.40),'decal':(.7,0),'gold':(.42,.80),'gun':(.50,.50),'rifle':(.58,.30),'rifle2':(.62,.25),'steel':(.36,.85),'steel2':(.45,.8),'olive':(.60,.08),'brown':(.66,0),'dark':(.9,0),'inner':(.58,.30)}
+PR={'metal':(.46,.70),'fnavy':(.48,.32),'fgold':(.44,.80),'mount':(.50,.45),'navy':(.50,.30),'navy2':(.54,.30),'edge':(.46,.40),'decal':(.7,0),'gold':(.42,.80),'gun':(.50,.50),'rifle':(.58,.30),'rifle2':(.62,.25),'steel':(.36,.85),'steel2':(.45,.8),'olive':(.60,.08),'brown':(.66,0),'dark':(.9,0),'inner':(.58,.30)}
 ic=D.images.new('col',SZ,SZ);io=D.images.new('orm',SO,SO);io.colorspace_settings.name='Non-Color'
 s=C.scene;s.render.engine='CYCLES';s.cycles.device='CPU';s.cycles.samples=SPP;s.render.bake.margin=6;s.render.bake.use_clear=True
 def nodes(m,mode):
@@ -57,7 +57,7 @@ def nodes(m,mode):
         return q.outputs[0]
     def ao(d,ins=False,k=6):q=new('ShaderNodeAmbientOcclusion',samples=k,inside=ins);q.inputs['Distance'].default_value=d;return q.outputs['AO']
     big=nz(1.5,5);fine=nz(26,6);strk=nz(11,6,(1,1,.09));blot=nz(4.2,7);speck=nz(85,2)
-    edge=mth('MULTIPLY',mth('SUBTRACT',1,ao(.022,True)),1.7,True);edge=mth('MULTIPLY',edge,mth('ADD',.35,mth('MULTIPLY',mth('SUBTRACT',fine,.42),3.4)),True)
+    edge=mth('MULTIPLY',mth('SUBTRACT',1,ao(.007 if n[0]=='f' else .022,True)),1.7,True);edge=mth('MULTIPLY',edge,mth('ADD',.35,mth('MULTIPLY',mth('SUBTRACT',fine,.42),3.4)),True)
     if n in('dark','steel','steel2','decal','edge'):edge=mth('MULTIPLY',edge,0)
     warm=nz(7.5,4);brush=nz(5.5,5,(1,.35,1.6))
     # 斜めの細いすり傷
@@ -71,14 +71,14 @@ def nodes(m,mode):
         return q.outputs[2]
     em=new('ShaderNodeEmission');o=new('ShaderNodeOutputMaterial');L.new(em.outputs[0],o.inputs[0])
     if mode=='c':
-        paint=n in('navy','navy2','edge','gun','rifle','rifle2','olive','inner')
+        paint=n in('metal','fnavy','navy','navy2','edge','gun','rifle','rifle2','olive','inner')
         b0=COL['navy'] if n=='edge' else c
         # 汚れ：灰緑のくすみ、茶色のにじみ、たての流れ
         col=mix(mth('MULTIPLY',mth('SUBTRACT',blot,.47),3.2 if paint else 1.2,True),b0,tuple(q*.62+w for q,w in zip(b0,(.026,.032,.042) if paint else (.03,.02,.008))))
         col=mix(mth('MULTIPLY',mth('SUBTRACT',big,.55),2.2,True),col,tuple(q*.75+w for q,w in zip(b0,(.016,.014,.013))))
         cv=ao(.11);cav=mth('SUBTRACT',1,cv,True)
-        col=mix(mth('MULTIPLY',cav,1.25 if n!='decal' else 0,True),col,(.011,.0085,.0065) if n!='gold' else (.060,.030,.010))
-        e=tuple(min(.9,q*(1.45 if n=='gold' else 2.6)+(.03 if n!='gold' else 0)) for q in c)
+        col=mix(mth('MULTIPLY',cav,1.25 if n!='decal' else 0,True),col,(.011,.0085,.0065) if n not in('gold','fgold') else (.060,.030,.010))
+        e=tuple(min(.9,q*(1.45 if n in('gold','fgold') else 2.6)+(.03 if n not in('gold','fgold') else 0)) for q in c)
         if paint:e=mix(mth('MULTIPLY',mth('SUBTRACT',warm,.52),9,True),e,(.200,.135,.080))      # 角の擦れは所どころ茶色
         col=mix(mth('MULTIPLY',edge,.62),col,e)
         if paint:col=mix(mth('MULTIPLY',scr,.42),col,(.17,.19,.22))

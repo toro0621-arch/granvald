@@ -5,7 +5,7 @@ from mathutils.bvhtree import BVHTree
 D=bpy.data;C=bpy.context
 bpy.ops.wm.read_factory_settings(use_empty=True)
 PARTS=[];BONE=['body']
-COL={'mount':(.205,.210,.215),'navy':(.041,.051,.072),'navy2':(.031,.038,.053),'edge':(.135,.145,.155),'decal':(.36,.37,.36),'gold':(.45,.315,.145),'gun':(.080,.077,.066),'dark':(.004,.004,.005),'rifle':(.074,.076,.064),'rifle2':(.044,.045,.039),'olive':(.110,.118,.062),'steel':(.36,.38,.42),'steel2':(.13,.14,.16),'brown':(.105,.058,.028),'white':(.72,.71,.65),'glow':(1,.62,.16),'inner':(.040,.041,.043)}
+COL={'fnavy':(.041,.050,.068),'metal':(.155,.152,.140),'fgold':(.42,.295,.142),'mount':(.205,.210,.215),'navy':(.041,.051,.072),'navy2':(.031,.038,.053),'edge':(.135,.145,.155),'decal':(.36,.37,.36),'gold':(.45,.315,.145),'gun':(.080,.077,.066),'dark':(.004,.004,.005),'rifle':(.074,.076,.064),'rifle2':(.044,.045,.039),'olive':(.110,.118,.062),'steel':(.36,.38,.42),'steel2':(.13,.14,.16),'brown':(.105,.058,.028),'white':(.72,.71,.65),'glow':(1,.62,.16),'inner':(.040,.041,.043)}
 def mat(n):
     if n not in D.materials: m=D.materials.new(n); m.diffuse_color=(*COL[n],1)
     return D.materials[n]
@@ -22,7 +22,7 @@ def finish(me,m,bev=.012,seg=2,ang=24,solid=0,name='p',smooth=38,sub=0):
     if not me.materials: me.materials.append(mat(m))
     if solid: s=ob.modifiers.new('s','SOLIDIFY');s.thickness=solid;s.offset=-1;s.use_even_offset=True
     if sub: s=ob.modifiers.new('u','SUBSURF');s.levels=sub
-    worn=bev>=.012 and me.materials[0].name in('navy','gun','navy2')
+    worn=bev>=.012 and me.materials[0].name in('navy','gun','navy2','fnavy')
     if worn:bev*=.55
     if bev: b=ob.modifiers.new('b','BEVEL');b.width=bev;b.segments=seg;b.limit_method='ANGLE';b.angle_limit=math.radians(ang);b.use_clamp_overlap=True;b.miter_outer='MITER_ARC'
     if worn:me.materials.append(mat('edge'));ob.modifiers['b'].material=1

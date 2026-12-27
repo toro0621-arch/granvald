@@ -65,12 +65,12 @@ def pose(T):
         XA=V((1,0,0));lat=((hip@XA)*.6+(Fo@XA)*.4+V((0,0,0))).normalized();lat=(lat+(hip@V((0,g*-.12,0)))).normalized();k,t2=ikl(A,t,L1,L2,lat,.965);lg.setdefault(q,[]).append(((t-t2).length,round(az-ground,3)))
         back=-fw;W['thigh_'+q]=fl(A,k,lat)@fl(J['thigh_'+q],J['shin_'+q],Rz(-g*20)@XA).inverted();W['shin_'+q]=fl(k,t2,lat)@fl(J['shin_'+q],J['foot_'+q],Rz(-g*20)@XA).inverted();W['foot_'+q]=Fo
         dl=hip.inverted()@(k-A);lift[q]=math.degrees(math.atan2(-dl.y,-dl.z))   # ＋：前に上がる
-        f=max(0,lift[q]*1.32+15);W['fskirt_'+q]=hip@Rx(-min(118,f));b=max(0,-lift[q]-4);W['rskirt_'+q]=hip@Rx(min(45,b*.9));W['sskirt_'+q]=hip@Ry(g*(9+5*max(0,-d)+min(24,max(0,f-20)*.34)))@Rx(-min(14,f*.18))
+        f=max(0,lift[q]*1.45+20);W['fskirt_'+q]=hip@Rx(-min(118,f));b=max(0,-lift[q]-4);W['rskirt_'+q]=hip@Rx(min(45,b*.9));W['sskirt_'+q]=hip@Ry(g*(11+5*max(0,-d)+min(24,max(0,f-20)*.34)))@Rx(-min(14,f*.18))
     W['cskirt']=hip@Rx(-(4+1.1*max(0,max(lift.values()))))
     # 右腕：銃を低く構えて、足と逆に振る
     x=-s;W['shoulder_R']=bd@R3((-8*x-3,-4,0));ua=bd@Ry(18)@Rx(-1-15*x+3*d);W['arm_R']=ua;W['fore_R']=bd@Ry(12)@Rz(-6)@Rx(-50-18*x+5*d);W['hand_R']=W['fore_R']
     # 左腕：走るときは前腕の金具を外し、取っ手だけ握って盾を前に出す
-    ey=bd.to_euler('XYZ').z;yb=M.Rotation(ey*.35,3,'Z');W['shoulder_L']=bd@R3((-16,8,0));sn=(yb@V(RUNS['sn'])).normalized();up=V(RUNS['su']);up=(up-sn*up.dot(sn)).normalized()
+    ey=bd.to_euler('XYZ').z;yb=M.Rotation(ey*.35,3,'Z');W['shoulder_L']=bd@R3((-25,8,0))@Rz(-8);sn=(yb@V(RUNS['sn'])).normalized();up=V(RUNS['su']);up=(up-sn*up.dot(sn)).normalized()
     S0=M((V(SN).cross(V((0,0,1))),V((0,0,1)),V(SN))).transposed();Sh=M((sn.cross(up),up,sn)).transposed()@S0.inverted();W['shield']=Sh
     G=BP+yb@(V(RUNS['g'])-J['body'])+V((0,0,.03*d));A=BP+bd@(J['arm_L']-J['body']);l1=(J['arm_L']-J['fore_L']).length;l2=(J['fore_L']-J['hand_L']).length;pole=(yb@V(RUNS['el'])).normalized()
     ax=(Sh@AX_L).normalized();rel=J['shield']-J['hand_L'];r0=(rel-AX_L*rel.dot(AX_L)).normalized();H0=M((AX_L,r0,AX_L.cross(r0))).transposed();U1=V((0,-1,0))
@@ -111,7 +111,7 @@ def stance(P):
     if (h-h2).length>.03:print('手がとどかない',round((h-h2).length,2))
     W['arm_R']=fr(A,e,pole)@fr(J['arm_R'],J['fore_R'],BY).inverted();W['fore_R']=fr(e,h2,pole)@fr(J['fore_R'],J['hand_R'],BY).inverted()
     a=math.degrees((W['fore_R'].inverted()@H).to_quaternion().angle);print('手首の曲がり',k,round(min(a,360-a)))
-    W['shoulder_R']=bd@M.Identity(3).to_quaternion().slerp((bd.inverted()@W['arm_R']).to_quaternion(),P.get('sr',.30)).to_matrix()
+    W['shoulder_R']=bd@M.Identity(3).to_quaternion().slerp((bd.inverted()@W['arm_R']).to_quaternion(),P.get('sr',.30)).to_matrix()@Rx(P.get('srx',0))@Rz(P.get('srz',0))
     # 左腕：盾の向きから
     sn=V(P['sn']).normalized();up=V(P['su']);up=(up-sn*up.dot(sn)).normalized();S0=M((V(SN).cross(V((0,0,1))),V((0,0,1)),V(SN))).transposed();W['fore_L']=M((sn.cross(up),up,sn)).transposed()@S0.inverted();W['hand_L']=W['fore_L'];W['shield']=W['fore_L']
     A=BP+bd@(J['arm_L']-J['body']);dv=(bd@V(P['al'])).normalized();pl=(bd@V(P.get('el',(.3,1,0)))).normalized();W['arm_L']=fr(A,A+dv,pl)@fr(J['arm_L'],J['fore_L'],BY).inverted()
@@ -122,7 +122,7 @@ POSE={
  'ready':dict(hold='rifle',hip=(0,0,3.20),hr=(2,0,-10),tr=(2,0,-3),hd=(-3,0,11),fR=(-1.02,.30,32),fL=(.98,-.36,20),gp=(-1.00,-.98,3.78),wd=(.20,-1,-.52),wu=(-.45,-.2,1),er=(-.7,.5,-1),sn=(.62,-1,.05),su=(.05,-.05,1),al=(.62,-.45,-.80)),
  'rifle':dict(hold='rifle',hip=(0,-.02,3.06),hr=(4,0,-24),tr=(3,0,-8),hd=(-5,0,30),fR=(-1.05,.62,42),fL=(.80,-.72,8),gp=(-.86,-1.16,4.42),wd=(.03,-1,-.02),wu=(-.24,0,1),er=(-.25,-.1,-1),sn=(.42,-1,.05),su=(.05,-.05,1),al=(.62,-.62,-.55)),
  'mg':dict(hold='mg',hip=(0,.04,2.78),hr=(9,0,-16),tr=(9,0,-8),hd=(-14,0,22),fR=(-1.22,.62,36),fL=(1.02,-.78,12),gp=(-1.05,-1.15,4.08),wd=(.06,-1,-.22),wu=(-1,0,.8),er=(.1,.6,-1),sn=(.62,-1,.05),su=(.10,-.08,1),al=(.75,-.52,-.55)),
- 'sword':dict(hold='sword',sr=.06,hip=(0,.02,2.86),hr=(7,0,20),tr=(5,0,14),hd=(-8,0,-26),fR=(-.86,-.80,12),fL=(1.12,.58,38),gp=(-1.30,-.62,3.95),wd=(.18,-.72,.80),wu=(.1,.8,.6),er=(-1,.30,-.75),sn=(.75,-1,.05),su=(.0,-.10,1),al=(.60,-.60,-.60)),
+ 'sword':dict(hold='sword',sr=.06,srx=6,srz=-8,hip=(0,.02,2.86),hr=(7,0,20),tr=(5,0,14),hd=(-8,0,-26),fR=(-.86,-.80,12),fL=(1.12,.58,38),gp=(-1.30,-.62,3.95),wd=(.18,-.72,.80),wu=(.1,.8,.6),er=(-1,.30,-.75),sn=(.75,-1,.05),su=(.0,-.10,1),al=(.60,-.60,-.60)),
 }
 POSE['ready1']=dict(POSE['ready'],hip=(0,.004,3.182),tr=(3.4,0,-3),hd=(-4,0,11))
 def rest():
