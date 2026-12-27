@@ -110,6 +110,8 @@ def solve(p):
             f=V((bd@V((0,-1,0))));f.z=0;now=math.degrees(math.asin(max(-1,min(1,cw.z))));el=p['lv']-now;el=max(-24,min(16,el))
         W['cannon']=bd@Rx(-el);X['el']=el
     if who in('ehre','acker','lance'):solve_kn(p,W,bd,BP,at,w,PR,PL,X,HP,hip)
+    for q in 'RL':     # ひじの曲がり（0＝まっすぐ）
+        if 'hand_'+q in J and 'fore_'+q in W:X['eb'+q]=round(math.degrees((W['arm_'+q]@(J['fore_'+q]-J['arm_'+q])).angle(W['fore_'+q]@(J[END[q]]-J['fore_'+q]))))
     for k in PIV:
         if k not in W:W[k]=W[PIV[k][1]]
     return W,{'hip':HP},X
