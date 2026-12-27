@@ -111,7 +111,7 @@ $('#cel').onclick=()=>look(LOOK?0:1);
 async function tex(u,c){const b=await get(u),i=await createImageBitmap(b,{colorSpaceConversion:'none',imageOrientation:'none'}),t=new T.Texture(i);t.flipY=false;t.colorSpace=c?T.SRGBColorSpace:T.NoColorSpace;t.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy());t.wrapS=t.wrapT=T.RepeatWrapping;t.needsUpdate=true;return t}
 try{
  const[g,col,orm]=await Promise.all([get('zektehre.glb').then(b=>b.arrayBuffer()).then(b=>new GLTFLoader().parseAsync(b,'')),tex('color.jpg',1),tex('orm.jpg',0)]);
- const C0=new T.Color(.86,.90,.96),armor=toon({map:col,aoMap:orm,aoMapIntensity:.7,color:C0},orm);looks={a:[armor,armor],r:[real({map:col,aoMap:orm},orm),armor]};const glow=new T.MeshBasicMaterial({color:'#ff5038',toneMapped:false,fog:false}),glass=new T.MeshBasicMaterial({color:'#ff6a3a',toneMapped:false,fog:false,side:2});glowM=null;window.__arm=armor;
+ const C0=new T.Color(.86,.90,.96),armor=toon({map:col,aoMap:orm,aoMapIntensity:.7,color:C0},orm);looks={a:[armor,armor],r:[real({map:col,aoMap:orm},orm),armor]};const glow=new T.MeshBasicMaterial({color:'#ff9a86',toneMapped:false,fog:false}),glass=new T.MeshBasicMaterial({color:'#4a0d0a',toneMapped:false,fog:false,side:2});glowM=null;window.__arm=armor;
  const m=g.scene;m.traverse(o=>{if(!o.isMesh)return;const n=o.material.name;o.material=n==='glow_mat'?glow:n==='glass_mat'?glass:armor;o.castShadow=n!=='glow_mat';o.receiveShadow=true;if(n==='armor_mat')lines.push([o,false])});
  for(const[o,h]of lines){plain(o);smooth(o.geometry,h,o.parent.name==='head'?.38:1);const q=new T.Mesh(o.geometry,h?inkH:ink);q.name='ink';o.parent.add(q);inks.push(q)}S.add(m);
  await setupRun(m);look(0);
