@@ -24,12 +24,12 @@ async function strafe(a,d,B){const E=d.D,hf=!!B.hit;talk(a,a.ln.mg||a.ln.shot);S
  // CUT B 追いついたカメラの前を滑る → 銃を振り下ろす → 一拍おいて連射、そのまま画面の外へ流れる
  const T0=V_F/24,TN=V_N/24;let shot=-1;
  await cut(T0+TN,e=>{const f=e*24|0,F=f>=V_F,fe=e-T0,i=F?Math.min(fe*MR|0,Math.ceil(V_N/24*MR)-1):-1,ph=F?fe*MR-i:1,k=F?Math.exp(-ph*3.2):0,n='c_'+(F?'t'+(i*2+(ph>.5?1:0))%6:VX[Math.min(V_F-1,f)]),in_=slow(cl(e/.62)),out=F?cl((fe-.95)/(TN-.95))**1.5:0,ld=cl((e*24-7)/(V_L-7)),lt=e-V_L/24;
-   const s=(wide?.86:.90)+.06*in_+.08*out,dx=-(330+WX*.9)*(1-in_)+(75+(F?34*cl(fe/.95):0))*in_+7*k+(620+WX*1.25)*out,dy=(30+7*Math.sin(e*7))*(1-ld**2)+(ld>=1?rnd(-1.6,1.6):0)+(lt>0?-7*Math.sin(cl(lt/.16)*Math.PI):0),sc=14-10*slow(cl(e/.8));
+   const s=(wide?.86:.80)+.06*in_+.08*out,dx=-(330+WX*.9)*(1-in_)+((wide?75:140)+(F?34*cl(fe/.95):0))*in_+7*k+(620+WX*1.25)*out,dy=(30+7*Math.sin(e*7))*(1-ld**2)+(ld>=1?rnd(-1.6,1.6):0)+(lt>0?-7*Math.sin(cl(lt/.16)*Math.PI):0),sc=14-10*slow(cl(e/.8));
    wr(()=>bg(a.cx-8-e*sc*1.15-(F?fe*1.5:0),.30*(1-in_)+.06,2),['tilt',-2+1.5*in_,1.06],['big',1.18,hor(15,2.5,14.4,5.6)-HY]);if(e<.42)speed(.8*(1-e/.42),f);
-   shade([[330+dx,934,190*s,24],[500+dx,934,170*s,24]],.55);
+   shade([[400-205*s+dx,936,170*s,24],[400+345*s+dx,875,130*s,18]],.55);
    // 地面すれすれの噴射でまきあがる土ぼこり
    on('land',V_L/24,()=>{S.stomp();S.boom(.45);for(let j=0;j<26;j++)P('smoke',rnd(230,600)+dx,936,rnd(.6,1.2),rnd(-500,1100),-rnd(20,360),{r:rnd(50,120),dr:2.4,sq:.7,c:1,a:.8,bk:j%2});rocks(330+dx,936,14,.7);P('ring',420+dx,934,.42,0,0,{r:430,sq:.2,c:'w'});});
-   if((cur.b=(cur.b||0)+cur.dt)>.030){cur.b=0;if(ld<1)P('smoke',450+dx+rnd(-90,90),940,rnd(.5,.9),rnd(420,1100),-rnd(20,130),{r:rnd(38,84),sq:.55,c:1,a:.6});else for(const[hx,v]of[[400-218*s,1],[400+95*s,.8]]){P('smoke',hx+dx+rnd(-20,30),934,rnd(.55,1.0),rnd(260,900)*v,-rnd(60,330)*v,{r:rnd(36,88),dr:1.6,sq:.75,c:1,a:.72,bk:Math.random()<.65});for(let j=0;j<2;j++)P('spark',hx+dx,934,rnd(.15,.4),rnd(200,1100),-rnd(60,520),{g:1300,w:pick([2,3])});if(Math.random()<.35)P('deb',hx+dx,930,.7,rnd(100,620),-rnd(200,560),{g:1700,r:rnd(5,11),a0:rnd(0,6),w0:rnd(-16,16)});}}
+   if((cur.b=(cur.b||0)+cur.dt)>.030){cur.b=0;if(ld<1)P('smoke',450+dx+rnd(-90,90),940,rnd(.5,.9),rnd(420,1100),-rnd(20,130),{r:rnd(38,84),sq:.55,c:1,a:.6});else for(const[hx,v,hy]of[[400-205*s,1,936],[400+345*s,.8,872]]){P('smoke',hx+dx+rnd(-20,30),hy,rnd(.55,1.0),rnd(260,900)*v,-rnd(60,330)*v,{r:rnd(36,88),dr:1.6,sq:.75,c:1,a:.72,bk:Math.random()<.65});for(let j=0;j<2;j++)P('spark',hx+dx,hy,rnd(.15,.4),rnd(200,1100),-rnd(60,520),{g:1300,w:pick([2,3])});if(Math.random()<.35)P('deb',hx+dx,hy-4,.7,rnd(100,620),-rnd(200,560),{g:1700,r:rnd(5,11),a0:rnd(0,6),w0:rnd(-16,16)});}}
    flame(n,dx,dy,s,(1.75-.35*in_)*(1-.12*ld)*(.88+.12*Math.sin(e*60)),-.10+.16*ld,38*s,(4-12*ld)*s);if(e<.3)for(const j of[2,1])fig(n,dx-60*j*(1-in_)*2,dy,s,.16);
    const[tx,ty0]=pt(n,'tip',dx,s),ty=ty0+dy,[bx,by0]=pt(n,'base',dx,s),by=by0+dy,an=Math.atan2(ty-by,tx-bx),ax=Math.cos(an),ay=Math.sin(an);      // an＝絵の銃身の向き。弾・火花・光はこの延長線にそろえる
    on('sw',10/24,()=>S.swing());on('ck',16/24,()=>S.cock());

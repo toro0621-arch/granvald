@@ -30,7 +30,7 @@ def solve(p):
     A=BP+bd@(J['arm_L']-J['body']);l1=(J['arm_L']-J['fore_L']).length;l2=(J['fore_L']-J['hand_L']).length;h=A+bd@Pv(V(p['hL'])-SHO,-1)*U_*1.1;pole=(bd@Pv(p['eL'],-1)).normalized();e,h2=ik(A,h,l1,l2,pole)
     sn=(bd@Pv(p['sn'],1)).normalized();up=V(p['su']) if p.get('sw_') else bd@Pv(p.get('su',(0,0,1)));fd=(e-h2).normalized();up=(up.normalized()*(1-p.get('sf',.35))+fd*p.get('sf',.35));up=(up-sn*up.dot(sn)).normalized();S0=M((V(SN).cross(V((0,0,1))),V((0,0,1)),V(SN))).transposed()
     Sh=M((sn.cross(up),up,sn)).transposed()@S0.inverted();W['fore_L']=W['hand_L']=W['shield']=Sh
-    W['arm_L']=fr(A,e,pole)@fr(J['arm_L'],J['fore_L'],BY).inverted();W['shoulder_L']=bd@M.Identity(3).to_quaternion().slerp((bd.inverted()@W['arm_L']).to_quaternion(),.30).to_matrix()
+    W['arm_L']=fr(A,e,pole)@fr(J['arm_L'],J['fore_L'],BY).inverted();W['shoulder_L']=bd@M.Identity(3).to_quaternion().slerp((bd.inverted()@W['arm_L']).to_quaternion(),float(os.environ.get('SL',p.get('sl',.15)))).to_matrix()@R3((float(os.environ.get('SX','0')),float(os.environ.get('SY',p.get('sy',-23))),0))
     sho=e+Sh@(J['shield']-J['fore_L'])                       # 盾の軸の位置
     # 右腕
     A=BP+bd@(J['arm_R']-J['body']);l1=(J['arm_R']-J['fore_R']).length;l2=(J['fore_R']-J['hand_R']).length;pole=(bd@Pv(p['eR'])).normalized()
@@ -67,7 +67,7 @@ def T(*a):return tuple(a)
 NS=dict(math=math,json=json,os=os,V=V);exec(open('/home/claude/cal3d/bposes.py').read(),NS);FIG,stag,YT,IC=(NS[k] for k in('FIG','stag','YT','IC'))
 def camera(f,X):
     c=f['cam'];Y=M.Rotation(math.radians(f['yaw']),3,'Z');w=lambda k,v:Y@(X[k][1]+X[k][0]@V(v))*KS
-    pts=dict(head=w('head',(0,-.42,.42)),chest=w('body',(0,-.45,.75)),jet=w('body',(0,.62,.40)),jet2=w('body',(0,2.2,-.55)))
+    pts=dict(eye=w('head',(.11,-.32,.355)),head=w('head',(0,-.42,.42)),chest=w('body',(0,-.45,.75)),jet=w('body',(0,.62,.40)),jet2=w('body',(0,2.2,-.55)))
     wp=f['p']['wp'];wp=wp if wp in CA['ext'] else 'sword';t=CA['ext'][wp];ax=V(t['f']);pts['tip']=w(wp,t['tip']);pts['base']=w(wp,ax*(t['len']*(.30 if wp=='sword' else .45)) if wp=='sword' else V(t['tip'])-ax*(t['len']*.45))
     if 'muz' in c:
         a,b=pts['tip'],pts['base'];d=(a-b).normalized();r_=d.cross(V((0,0,1))).normalized();u=r_.cross(d);q=c['muz'];lo=a+d*q[0]+r_*q[1]+u*q[2];tg=a.lerp(pts['head'],c['look'][1])+r_*c['look'][0]+u*c['look'][2];vh=36/c['lens'];sh=0;roll=0
@@ -78,6 +78,7 @@ def camera(f,X):
     pr={}
     for k,v in pts.items():
         l=R_.inverted()@(v-lo);z=max(.05,-l.z);pr[k]=[round(.5+l.x/z/vh*1000/800,4),round(.5-(l.y/z/vh-sh),4)]
+    pr['head']=pr.pop('eye')      # 目の光は、画面に見えている左の目に置く（カメラは前のまま）
     q=lambda v:[round(v.x,4),round(v.z,4),round(-v.y,4)]
     return dict(eye=q(lo),up=q(R_.col[1]),to=q(lo-R_.col[2]*10),vh=round(vh,5),sh=round(sh,5)),pr
 O={}

@@ -1,7 +1,7 @@
 // ---- カラドリウスのライフル（絵コンテ CUT05・06）：立って構える → 照準器 → 発砲 → 弾が飛ぶ → 敵の胸に命中 ----
 const OX=XS(['o00',8],['o03',2],['o06',1],['o08',1],['o09',1],['o10',1],['o11',1],['o12',2],['o14',3],['o16',2],['o18',1],['o20',1],['o22',1],['o24',2],['o27',2],['o30',12]),O_L=15,O_C=23;
 const JX=XS(['o30',2],['j0',5],['j1',1],['j2',2],['j3',2],['j4',2],['j5',30]),J_F=2,J_H=3,H5=()=>hor(15,2.9,14.8,5.75)-HY;
-const EYO=100;
+const EYO=0;
 // 立体モデルから撮った絵（src/ammo3）：装填14コマ・回る弾頭12コマ・飛ぶ空薬莢16コマ
 const slug=(i,x,y,L)=>{i=((i|0)%12+12)%12;const w=L*6.6/6.25,h=w*220/900;g.drawImage(IM.c_ammo,i%2*900,(i/2|0)*220,900,220,x-w*.0265,y-h/2,w,h);};
 const brass=(i,x,y,L,rot=0,a=1)=>{i=((i|0)%16+16)%16;const w=L*1.235,h=w*280/225;g.save();g.globalAlpha=a;g.translate(x,y);g.rotate(rot);g.drawImage(IM.c_ammo,i%8*225,1320+(i/8|0)*280,225,280,-w/2,-h/2,w,h);g.restore();};
@@ -18,7 +18,7 @@ async function kneelshot(a,d,B){const hf=!!B.hit;talk(a,a.ln.shot);S.servo();
    on('up',1/24,()=>S.load());on('go',5/24,()=>S.servo());on('sl',9/24,()=>{S.cock();S.stomp();cur.h=cur.e;});on('tw',12/24,()=>S.cock());fxdraw();},
   {cine:1,yw:80,v:e=>[1.0+.05*slow(cl(e/.7)),400,500,cur.h!=null?18*Math.exp(-(e-cur.h)*9):1,e<.04?.4:e>.75?.5:0]});
  // CUT A2 顔のアップ：兜の奥の目が光り、カメラが目に吸いこまれる
- await cut(.96,e=>{const n='c_i'+(e<.16?0:e<.30?1:2),q=cl((e-.76)/.18)**2,z=Math.max(1.06,(VW/2+20)/790)+.07*slow(cl(e/.7))+2.6*q,[hx,hy]=pt(n,'head'),gl=e>.30?1-Math.abs(cl((e-.30)/.36)*2-1):0;wr(()=>bg(a.cx+14-e*5,0),['tilt',2,1.15],['big',1.9,210]);mul('#7f8cae');g.save();g.translate(hx,hy+EYO);g.scale(z,z);g.translate(-hx,-hy-EYO);fig(n);if(gl>0){star(hx-22,hy+EYO,150*gl+20,.95*gl,-8);spin(hx-22,hy+EYO,620*gl,9*gl+1,gl*.9,-.06);glow(hx,hy+EYO,150,'y',.55*gl);}g.restore();on('ey',.30,()=>S.charge());on('zm',.76,()=>S.swing());},
+ await cut(.96,e=>{const n='c_i'+(e<.16?0:e<.30?1:2),q=cl((e-.76)/.18)**2,z=Math.max(1.06,(VW/2+20)/790)+.07*slow(cl(e/.7))+2.6*q,[hx,hy]=pt(n,'head'),gl=e>.30?1-Math.abs(cl((e-.30)/.36)*2-1):0;wr(()=>bg(a.cx+14-e*5,0),['tilt',2,1.15],['big',1.9,210]);mul('#7f8cae');g.save();g.translate(hx,hy+EYO);g.scale(z,z);g.translate(-hx,-hy-EYO);fig(n);if(gl>0){star(hx,hy+EYO,150*gl+20,.95*gl,-8);spin(hx,hy+EYO,620*gl,9*gl+1,gl*.9,-.06);glow(hx,hy+EYO,150,'y',.55*gl);}g.restore();on('ey',.30,()=>S.charge());on('zm',.76,()=>S.swing());},
   {cine:1,yw:80,v:e=>[1,400,500,0,e<.05?.4:cl((e-.88)/.08)]});
  // CUT B 照準器の中：ゆれる照準が、息を止めた瞬間に胸で止まる
  const LK=.70,RD=330,CY=503,[ex,ey]=pt(d.idle,'chest');

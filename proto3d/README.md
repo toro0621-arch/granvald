@@ -332,7 +332,8 @@
 - 肩アーマーの上の「ひれ」と、上にかぶさる板は、設定画にはあるが付けない（ユーザーの希望）。上の面はなめらかな1枚
 - 肩の下の袖は、外から包む1枚ものの板が2段重なる形（丸い筒にしない）。走り・構えで袖が肩を突き抜けないかは `poke.py`、部品どうしのぶつかりは `hit2.py`、見た目は `runs.py`
 - 焼き込み（`export.py` 約7分）が `ALL` を出して終わる前に `pack.sh` をかけると、色が崩れる
-- マップの絵は `maprun.sh`（約25分）→ `sppack.py`。格納庫（`hangar/caladrius`）も同じモデルに入れかえ済み。戦闘の絵はまだ前のモデル
+- マップの絵は `maprun.sh`（約25分）→ `sppack.py`。格納庫（`hangar/caladrius`）も同じモデルに入れかえ済み。戦闘の絵も同じモデル（`pages/caladrius` の glb・jpg を `/home/claude/cal3d/web` に置いて `btshot.py`。肩アーマーは `battle.py` の `sl`・`sy` で少し寝かせ、中の空洞を見せない。目の光は左の目＝`eye`）
+- マシンガンを撃つポーズ（`t*`・`v2`・`v3`）は、右ひざを前に踏みこみ、左足を後ろへまっすぐ伸ばす立ち姿（ひざをつかない）
 
 ## ゼクト・エーレとアッカーのマップの絵
 - `src/map_ehre_acker`（作業場所 `/home/claude/z`）：`mapprep.py` → `rend.sh` → `mappack2.py` → `addehre.py`。アッカーは操縦士4人ぶん（`acker_p.webp` を重ねる）
