@@ -48,6 +48,9 @@ def solve_kn(p,W,bd,BP,at,w,PR,PL,X,HP,hip):
         l=bd.inverted()@(G_-Hr@RG-pk);X['pos']['rifle']=[round(l.x,4),round(l.z,4),round(-l.y,4)]
         # 剣は、すぐ横の地面に突き立てておく
         q=p['plant'];S_=fu(V(q[3:6]).normalized(),V((1,0,0)))@fu(SAX,SED).inverted();tip=V((-q[0]*U_,-q[1]*U_,q[2]*U_));Sp=tip-S_@STIP;W['sword']=S_;l=H.inverted()@(Sp-hp);X['pos']['sword']=[round(l.x,4),round(l.z,4),round(-l.y,4)]
+    if who=='lance':      # spin＝槍を軸で回す／off＝槍を手放したあと／only＝槍だけ／gz＝地面より下を描かない
+        if p.get('spin'):W['sword']=W['sword']@M.Rotation(math.radians(p['spin']),3,SAX)
+        X['vis']['sword']=0 if p.get('off',0)>.5 else 1;X['only']='sword' if p.get('only') else '';X['gz']=1 if p.get('gz') else 0
     if who=='lance':X['pos']['sword']=[round(REST_S.x,4),round(REST_S.z,4),round(-REST_S.y,4)]
     elif 'rifle' not in X['pos']:W['rifle']=bd;X['pos']['rifle']=[round(REST_R.x,4),round(REST_R.z,4),round(-REST_R.y,4)];X['pos']['sword']=[round(REST_S.x,4),round(REST_S.z,4),round(-REST_S.y,4)]
     # 盾：sa があれば、取っ手だけを持って前へ出す（盾の縦の向き sa・面の向き sn）。なければ前腕についたまま、面の向きだけ合わせる
