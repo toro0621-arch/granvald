@@ -71,7 +71,7 @@ function size(){const w=innerWidth,h=innerHeight;R.setSize(w,h);cam.aspect=w/h;c
 addEventListener('resize',()=>{size();if(named&&!go)view(named,1)});size();view('斜め',1);
 const spinOK=!matchMedia('(prefers-reduced-motion:reduce)').matches;spin(spinOK);
 let DR=null,DS=false,dv=0;const DA=new T.Vector3(-0.216,-0.9002,0.3781).normalize();
-let got=0;const BIG=matchMedia('(pointer:fine)').matches&&Math.min(screen.width,screen.height)>=700,Q=BIG?'':'_s',TOTAL=BIG?6441132:4312360;
+let got=0;const BIG=matchMedia('(pointer:fine)').matches&&Math.min(screen.width,screen.height)>=700,Q=BIG?'':'_s',TOTAL=BIG?5596462:4312360;
 async function get(u){const r=await fetch(u);if(!r.ok)throw Error(u+' '+r.status);const rd=r.body.getReader(),a=[];for(;;){const{done,value}=await rd.read();if(done)break;a.push(value);got+=value.length;$('#bar i').style.width=Math.min(100,got/TOTAL*100)+'%'}return new Blob(a)}
 async function tex(u,c){const b=await get(u),i=await createImageBitmap(b,{colorSpaceConversion:'none',imageOrientation:'none'}),t=new T.Texture(i);t.flipY=false;t.colorSpace=c?T.SRGBColorSpace:T.NoColorSpace;t.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy());t.wrapS=t.wrapT=T.RepeatWrapping;t.needsUpdate=true;return t}
 try{

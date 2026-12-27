@@ -71,7 +71,7 @@ oc.addEventListener('start',()=>{go=null;named=null;for(const b of $('#views').c
 function size(){const w=innerWidth,h=innerHeight;R.setSize(w,h);cam.aspect=w/h;cam.setViewOffset(w,h,(q=>!q.hidden&&(w>700||h<=480)?(q.offsetWidth+12)/2:0)($('#ref')),(UIH()-TOP())/2,w,h);cam.updateProjectionMatrix()}
 addEventListener('resize',()=>{size();if(named&&!go)view(named,1)});size();view('斜め',1);
 const spinOK=!matchMedia('(prefers-reduced-motion:reduce)').matches;spin(spinOK);
-let got=0;const BIG=matchMedia('(pointer:fine)').matches&&Math.min(screen.width,screen.height)>=700,Q=BIG?'':'_s',TOTAL=BIG?10179155:7585457;
+let got=0;const BIG=matchMedia('(pointer:fine)').matches&&Math.min(screen.width,screen.height)>=700,Q=BIG?'':'_s',TOTAL=BIG?8613231:7585457;
 async function get(u){const r=await fetch(u);if(!r.ok)throw Error(u+' '+r.status);const rd=r.body.getReader(),a=[];for(;;){const{done,value}=await rd.read();if(done)break;a.push(value);got+=value.length;$('#bar i').style.width=Math.min(100,got/TOTAL*100)+'%'}return new Blob(a)}
 // アニメ塗り：明るい面・中間・影をはっきり分ける。金属の部分だけ、するどい光を1つのせる
 const GR=(()=>{const n=256,d=new Uint8Array(n*4),st=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};for(let i=0;i<n;i++){const x=i/(n-1)*2-1,v=.52*st(.02,.09,x)+.48*st(.60,.67,x);d.set([v*255,v*255,v*255,255],i*4)}const t=new T.DataTexture(d,n,1);t.minFilter=t.magFilter=T.LinearFilter;t.needsUpdate=true;return t})();

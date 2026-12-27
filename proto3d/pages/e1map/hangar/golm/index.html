@@ -75,7 +75,7 @@ const PK=[0.00000,4.60000,-0.55000],MB=[1.66000,4.98000,-0.86000],ME=[1.66000,5.
 const ANG=(a,b)=>Math.atan2(b[2]-a[2],b[1]-a[1]),A1=ANG(MB,ME),A2=ANG(ME,MP);
 function pose(k){const e=k*k*(3-2*k),b=1-e,up=.30*Math.sin(Math.PI*e),p=[MP[0],MP[1]-.05*b+up,MP[2]-.78*b],dy=p[1]-MB[1],dz=p[2]-MB[2],D=Math.min(Math.hypot(dy,dz),ML*1.998),h=Math.sqrt(ML*ML-D*D/4),q=[MB[0],MB[1]+dy/2+dz/D*h*-1*-1,MB[2]+dz/2-dy/D*h];
  M1.rotation.x=ANG(MB,q)-A1;M2.rotation.x=ANG(q,p)-A2;M2.position.set(q[0]-PK[0],q[1]-PK[1],q[2]-PK[2]);CN.position.set(p[0]-PK[0],p[1]-PK[1],p[2]-PK[2]);CN.rotation.x=-(10*b)*Math.PI/180}
-let got=0;const BIG=matchMedia('(pointer:fine)').matches&&Math.min(screen.width,screen.height)>=700,Q=BIG?'':'_s',TOTAL=BIG?7373374:4826254;
+let got=0;const BIG=matchMedia('(pointer:fine)').matches&&Math.min(screen.width,screen.height)>=700,Q=BIG?'':'_s',TOTAL=BIG?6322880:4826254;
 async function get(u){const r=await fetch(u);if(!r.ok)throw Error(u+' '+r.status);const rd=r.body.getReader(),a=[];for(;;){const{done,value}=await rd.read();if(done)break;a.push(value);got+=value.length;$('#bar i').style.width=Math.min(100,got/TOTAL*100)+'%'}return new Blob(a)}
 async function tex(u,c){const b=await get(u),i=await createImageBitmap(b,{colorSpaceConversion:'none',imageOrientation:'none'}),t=new T.Texture(i);t.flipY=false;t.colorSpace=c?T.SRGBColorSpace:T.NoColorSpace;t.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy());t.wrapS=t.wrapT=T.RepeatWrapping;t.needsUpdate=true;return t}
 try{

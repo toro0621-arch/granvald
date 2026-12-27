@@ -74,7 +74,7 @@ addEventListener('resize',()=>{size();if(named&&!go)view(named,1)});size();view(
 const spinOK=!matchMedia('(prefers-reduced-motion:reduce)').matches;spin(spinOK);
 // ガトリングの銃身：つけ根の軸のまわりに回す（だんだん速く、だんだん止まる）
 const GX=new T.Vector3(-0.15605,-0.98528,0.06976).normalize();let GT=null,gon=false,gv=0,ga=0;const gun=dt=>{gv+=((gon?22:0)-gv)*Math.min(1,dt*(gon?2.2:1.3));if(gv>.02){ga=(ga+gv*dt)%(Math.PI*2);GT.quaternion.setFromAxisAngle(GX,ga)}};
-let got=0;const BIG=matchMedia('(pointer:fine)').matches&&Math.min(screen.width,screen.height)>=700,Q=BIG?'':'_s',TOTAL=BIG?6365294:4275234;
+let got=0;const BIG=matchMedia('(pointer:fine)').matches&&Math.min(screen.width,screen.height)>=700,Q=BIG?'':'_s',TOTAL=BIG?5525136:4275234;
 async function get(u){const r=await fetch(u);if(!r.ok)throw Error(u+' '+r.status);const rd=r.body.getReader(),a=[];for(;;){const{done,value}=await rd.read();if(done)break;a.push(value);got+=value.length;$('#bar i').style.width=Math.min(100,got/TOTAL*100)+'%'}return new Blob(a)}
 async function tex(u,c){const b=await get(u),i=await createImageBitmap(b,{colorSpaceConversion:'none',imageOrientation:'none'}),t=new T.Texture(i);t.flipY=false;t.colorSpace=c?T.SRGBColorSpace:T.NoColorSpace;t.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy());t.wrapS=t.wrapT=T.RepeatWrapping;t.needsUpdate=true;return t}
 try{
