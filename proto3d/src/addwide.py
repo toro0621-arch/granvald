@@ -236,4 +236,5 @@ r("al=='cla'?(c=='mg'","al=='lan'?['l_base',...(w('cal')?(c=='cross'?['l_chg','l
 r("if(m.foe?.m=='ehre'&&e=='cross'&&!IM.cut_johann)","if(m.ally=='lan'&&c=='cross'&&!IM.cut_leo)IM.cut_leo=await raw('cut_leo');if(m.foe?.m=='ehre'&&e=='cross'&&!IM.cut_johann)")
 r("'a_base','a_gun','a_wide'];","'a_base','a_gun','a_wide','l_base','l_run','l_stab','l_chg','l_cut6'];")
 r("if(c=='cross'&&!IM.cut_cal)","if(c=='cross'&&m.ally!='lan'&&!IM.cut_cal)")
+s=s.replace('../battle/','')   # 前の戦闘画面（battle/）はなくした。front.json と plate.jpg は battle2/ にある
 open(sys.argv[2],'w').write(s)
