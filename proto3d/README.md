@@ -350,3 +350,9 @@
 - 武器は突撃槍とランスチャージの2つ（新しいモデルに銃がないので、射撃のアニメは作っていない）。絵は `src/newbattle/lposes.py`（`ub.py lance lance.json` → `ubshot.py` → `U1=lance widepack.py ub`）、走りは `lrun.py`、撮影ページは `lance.html`。味方なので、はじめから左向きに撮ってある（反転しない。槍は右手のまま）。
 - 演出は `src/lancecut.js`（`addwide.py` が入れる）。カットインの絵 `cut_leo.webp` は `talk/p_leo1.webp` を縮めたもの。
 - マップのページ：`src/addlancebt.py` をかける（レオのゼクト・ランスの id は `lan`）。マップのページを作り直したらかけ直す。
+
+## 前の戦闘画面（battle/）を外した（2026-12-27、ユーザーの了解ずみ）
+- 容量の上限（1つの版で256MB）に近づいたため、`battle/` と「前の戦闘画面で見る」ボタンを外した（`src/rmoldbattle.py <e1mapフォルダ>`）。必要なら git の履歴から戻せる
+- 新しい戦闘画面が借りていた `front.json` と `plate.jpg` は `battle2/` へ移した。`addwide.py` などで戦闘ページやマップのページを作り直したら、`rmoldbattle.py` をかけ直す
+- 外したあとの公開ページの合計は約243MB（格納庫73・戦闘48・マップの背景44・マップの機体と第1話の背景51・会話と曲27）
+
