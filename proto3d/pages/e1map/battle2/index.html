@@ -363,7 +363,7 @@ async function strafe(a,d,B){const E=d.D,hf=!!B.hit;talk(a,a.ln.mg||a.ln.shot);S
  await cut(MGF.length/30,e=>{const F=e*30,f=Math.min(MGF.length-1,F|0),n=MGF[f];wr(()=>bg(a.cx-7,0,2),['big',1.22,HB]);fxpart(true);if(f>=MGP-2&&f<MGP+2)fig(MGF[f-1],dB,0,sB,.22);fig(n,dB,0,sB);
    on('up',13/30,()=>S.servo());on('dn',(MGP-3)/30,()=>S.swing());on('pl',MGP/30,()=>{S.stomp();S.boom(.45);S.cock();cur.h=cur.e;for(let j=0;j<16;j++)P('smoke',SX_+rnd(-60,60),936,rnd(.5,1),rnd(-420,420),-rnd(20,240),{r:rnd(30,74),dr:2.6,sq:.7,c:1,a:.8});rocks(SX_,934,9,.7);P('ring',SX_,934,.35,0,0,{r:300,sq:.2,c:'w'});});on('gr',(MGP+11)/30,()=>S.cock());
    if(f>=MGP+14){const q=1-Math.abs(F-MGP-18)/4,[x,y]=pt(n,'head',dB,sB);if(q>0)star(x-10,y,62*q+6,q*.85,-10);}fxpart(false);},
-  {yw:112,v:e=>[1.03+.05*slow(cl((e-MGP/30)/.6)),420,560,cur.h!=null?20*Math.exp(-(e-cur.h)*9):0,0]});talk();
+  {yw:142,v:e=>[1.03+.05*slow(cl((e-MGP/30)/.6)),420,560,cur.h!=null?20*Math.exp(-(e-cur.h)*9):0,0]});talk();
  // 撃つ所。L＝撃つ時刻、fr＝コマの名前、k＝大きさ（炎・弾・薬きょう）
  const fire=(L,fr,m,dx0,s,k0,e,bk)=>{let i=-1;while(i<L.length-1&&L[i+1]<=e)i++;const ph=i<0?9:(e-L[i])/.058,k=ph<1.6?Math.exp(-ph*2.2):0,n=fr+(i<0||ph>1.7?1:(i*2+(ph>.5?1:0))%m),dx=dx0+6*k*k0;bk(dx);fxpart(true);fig(n,dx,0,s);
    const[tx,ty]=pt(n,'tip',dx,s),[bx,by]=pt(n,'base',dx,s),an=Math.atan2(ty-by,tx-bx),ax=Math.cos(an),ay=Math.sin(an);      // an＝絵の銃身の向き。弾・火花・光はこの延長線にそろえる
@@ -377,7 +377,7 @@ async function strafe(a,d,B){const E=d.D,hf=!!B.hit;talk(a,a.ln.mg||a.ln.shot);S
    return ph;};
  const kick=(L,e)=>{let i=-1;while(i<L.length-1&&L[i+1]<=e)i++;const ph=i<0?9:(e-L[i])/.058;return ph<1.6?Math.exp(-ph*2.2):0;};
  // CUT B 全身：腰を据えて撃つ
- await cut(MGB[9]+.17,e=>fire(MGB,'c_g2',6,dB,sB,1,e,()=>wr(()=>bg(a.cx-7,0,2),['big',1.22,HB])),{yw:112,v:e=>[1.08+.03*slow(cl(e)),420,560,6*kick(MGB,e),0]});
+ await cut(MGB[9]+.17,e=>fire(MGB,'c_g2',6,dB,sB,1,e,()=>wr(()=>bg(a.cx-7,0,2),['big',1.22,HB])),{yw:142,v:e=>[1.08+.03*slow(cl(e)),420,560,6*kick(MGB,e),0]});
  // CUT B2 下からあおる寄り：炎と薬きょうを散らして一気に撃つ
  const HC=hor(9.2,2.6,8.6,7.4)-HY,sC=wide?1.16:.96,dC=wide?120:175;
  await cut(MGC[15]+.26,e=>{fire(MGC,'c_r',4,dC,sC,1.7,e,()=>{wr(()=>bg(a.cx-9+e*.6,0,3),['tilt',5,1.14],['big',1.5,Math.min(HC,300)]);speed(.12,e*30|0);});},{yw:110,v:e=>[1.02+.08*slow(cl(e/1.1)),380,430,10*kick(MGC,e)+1,e<.034?.5:0]});
