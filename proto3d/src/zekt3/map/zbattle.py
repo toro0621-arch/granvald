@@ -54,7 +54,8 @@ def solve(p):
         rf=(bd@fu((0,0,-1),(1,0,0))@R0.inverted(),pk((.62,.80,6.15)))
         if axm=='two':arm(W,bd,BP,'R',pt(p.get('gr',gR)),PR,ax=dz)
         else:arm(W,bd,BP,'R',at(p['hR']),PR)
-    if axm=='two':arm(W,bd,BP,'L',pt(p.get('gl',gL)),PL,ax=dz)
+    if p.get('free'):arm(W,bd,BP,'L',at(p['hL'],'L'),PL)      # 左手は斧から離す
+    elif axm=='two':arm(W,bd,BP,'L',pt(p.get('gl',gL)),PL,ax=dz)
     elif axm=='left' or p.get('grab'):arm(W,bd,BP,'L',pt(p['gl']),PL,ax=dz)
     elif axm=='rest':pass
     elif p.get('sup') and wp=='rifle':

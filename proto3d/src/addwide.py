@@ -238,5 +238,16 @@ r("'a_base','a_gun','a_wide'];","'a_base','a_gun','a_wide','l_base','l_run','l_s
 r("if(c=='cross'&&!IM.cut_cal)","if(c=='cross'&&m.ally!='lan'&&!IM.cut_cal)")
 r("b.k=='cannon'&&m.turns[0].w=='mg'?b.idle:b.P+'talkg'","b.k=='lance'||b.k=='cannon'&&m.turns[0].w=='mg'?b.idle:b.P+'talkg'")
 r("if(m.solo&&AL.hp>0&&FO.hp>0){}else if(AL.hp>0){","if(AL.k=='lance'&&AL.hp>0&&FO.hp<=0&&m.turns.findLast(q=>q.k=='cal')?.w=='shot')await lancepull(FO);if(m.solo&&AL.hp>0&&FO.hp>0){}else if(AL.hp>0){")
+# ---- ブルーノの必殺技「ドタマかち割り」は src/brunocut.js（絵は q_。zekt3/map/zposes.py の B） ----
+r("const dustOnce=",open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'brunocut.js')).read()+"const dustOnce=")
+r("a.k=='lance'?(q.w=='cross'?lancecharge","a==U.bru&&q.w=='cross'?skullsplit:a.k=='lance'?(q.w=='cross'?lancecharge")
+r("U.lan={k:'lance'","U.bru.ln.cross='へへっ……いくぜぇ！';U.lan={k:'lance'")
+r("LA=a.k=='lance',im=IM[C?'cut_cal':","LA=a.k=='lance',BR=a==U.bru,im=IM[C?'cut_cal':BR?'cut_bru':")
+r("gc=C?['#0b1a44','#24499c','#7fb2ff']:","gc=C?['#0b1a44','#24499c','#7fb2ff']:BR?['#1c0a06','#8a3414','#ffb23a']:")
+r("(c=='mg'?['k_basem','k_mg']:['k_base','k_gun']):c=='melee'?","(c=='mg'?['k_basem','k_mg']:['k_base','k_gun']):al=='bru'&&c=='cross'?['b_base','b_basea','q_a','q_b','q_c']:c=='melee'?")
+r("if(m.ally=='lan'&&c=='cross'&&!IM.cut_leo)","if(m.ally=='bru'&&c=='cross'&&!IM.cut_bru)IM.cut_bru=await raw('cut_bru');if(m.ally=='lan'&&c=='cross'&&!IM.cut_leo)")
+r("if(c=='cross'&&m.ally!='lan'&&!IM.cut_cal)","if(c=='cross'&&m.ally!='lan'&&m.ally!='bru'&&!IM.cut_cal)")
+r("'l_throw','l_spear','l_pull'];","'l_throw','l_spear','l_pull','q_a','q_b','q_c'];")
+r("MIR=AL.k=='zekt'&&q.k=='cal';","MIR=AL.k=='zekt'&&q.k=='cal'&&!(AL==U.bru&&q.w=='cross');")
 s=s.replace('../battle/','')   # 前の戦闘画面（battle/）はなくした。front.json と plate.jpg は battle2/ にある
 open(sys.argv[2],'w').write(s)

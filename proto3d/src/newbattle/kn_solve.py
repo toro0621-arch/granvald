@@ -51,7 +51,7 @@ def solve_kn(p,W,bd,BP,at,w,PR,PL,X,HP,hip):
     if who=='lance':      # spin＝槍を軸で回す／off＝槍を手放したあと／only＝槍だけ／gz＝地面より下を描かない
         if p.get('spin'):W['sword']=W['sword']@M.Rotation(math.radians(p['spin']),3,SAX)
         X['vis']['sword']=0 if p.get('off',0)>.5 else 1;X['only']='sword' if p.get('only') else '';X['gz']=1 if p.get('gz') else 0
-    if who=='lance':X['pos']['sword']=[round(REST_S.x,4),round(REST_S.z,4),round(-REST_S.y,4)]
+    if who=='lance':q_=REST_S+SAX*p.get('gs',0);X['pos']['sword']=[round(q_.x,4),round(q_.z,4),round(-q_.y,4)]      # gs＝柄の後ろのほうを握る
     elif 'rifle' not in X['pos']:W['rifle']=bd;X['pos']['rifle']=[round(REST_R.x,4),round(REST_R.z,4),round(-REST_R.y,4)];X['pos']['sword']=[round(REST_S.x,4),round(REST_S.z,4),round(-REST_S.y,4)]
     # 盾：sa があれば、取っ手だけを持って前へ出す（盾の縦の向き sa・面の向き sn）。なければ前腕についたまま、面の向きだけ合わせる
     if 'sa' in p:
