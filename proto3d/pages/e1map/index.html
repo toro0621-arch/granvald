@@ -53,7 +53,7 @@ body.ls #bt{z-index:5}body.bf:not(.ls){overflow:hidden}body.bf:not(.ls) #bt{posi
 body.ls #wipe{z-index:6}
 
 #tk{position:absolute;inset:0;width:100%;height:100%;border:0;z-index:8;background:#07080c;display:none}body.tk #tk{display:block}
-/*hangar*/#hg{position:absolute;inset:0;width:100%;height:100%;border:0;z-index:9;background:#c9d0d6}body.hg #hud,body.hg #tkb,body.hg #lsb{visibility:hidden}#hgb{position:absolute;left:124px;bottom:8px;min-height:44px;padding:0 14px;font-size:15px}body.ls #hgb{display:none}@media(max-height:350px),(max-width:350px){body.ls #hud{gap:4px}body.ls #hud button{min-height:44px;padding-top:2px;padding-bottom:2px;line-height:1.15}}
+/*hangar*/#hg{position:fixed;inset:0;z-index:95;display:flex;flex-direction:column;background:#c9d0d6;color:#1d2433}#hg>button{flex:none;align-self:flex-start;min-height:44px;margin:6px 10px;padding:0 14px;font-size:15px}#hge{flex:1;min-height:0;width:100%;overflow:hidden}#hge p{margin:0;padding:24px 20px 8px}#hge a{display:inline-block;margin:0 20px;padding:12px 18px;border-radius:6px;background:#34475a;color:#fff}body.hg{overflow:hidden}body.hg #hud,body.hg #tkb,body.hg #lsb{visibility:hidden}#hgb{position:absolute;left:124px;bottom:8px;min-height:44px;padding:0 14px;font-size:15px}body.ls #hgb{display:none}@media(max-height:350px),(max-width:350px){body.ls #hud{gap:4px}body.ls #hud button{min-height:44px;padding-top:2px;padding-bottom:2px;line-height:1.15}}
 #tkb{position:absolute;left:8px;bottom:8px;min-height:44px;padding:0 14px;font-size:15px;background:#5a1a22e8}body.ls #tkb{display:none}
 #wipe{display:grid;place-items:center;color:#3a3f4c;font-size:17px}
 </style></head><body><main>
@@ -363,10 +363,12 @@ async function talk(on,n){if(on){if(inB||mbusy||Object.values(U).some(u=>u.busy)
 $('lst').onclick=$('tkb').onclick=()=>talk(true);
 addEventListener('message',e=>{if(e.source!=$('tk').contentWindow)return;if(e.data?.t=='talkClose')talk(false);if(e.data?.t=='talkEnd')talk(false,e.data.ep);});
 window.__talk=talk;
-// ---- 格納庫：開いているあいだはマップを止め、閉じたらまるごと片づける ----
-let hgWas=false;
-function hangar(on){if(on){if($('hg')||inB||mbusy||hold||Object.values(U).some(u=>u.busy))return;hgWas=LS;document.body.classList.remove('mn');const f=document.createElement('iframe');f.id='hg';f.title='格納庫';f.src='hangar/index.html';$('tk').after(f);document.body.classList.add('hg');hold=true;land(true);}
- else if($('hg')){$('hg').remove();document.body.classList.remove('hg');hold=false;if(!hgWas)land(false);}}
-$('lsh').onclick=$('hgb').onclick=()=>hangar(true);
-addEventListener('message',e=>{if(e.data?.t=='hgClose'&&$('hg')&&e.source==$('hg').contentWindow)hangar(false);});window.__hangar=hangar;
+// ---- 格納庫（別のページ）：開いているあいだはマップを止め、閉じたらまるごと片づける ----
+const HGURL='https://claude.ai/artifact/NefLcK9BxUHd3Hohz2746Z';let hgE=null;
+async function hangar(on){if(on){if($('hg')||inB||mbusy||hold||Object.values(U).some(u=>u.busy))return;document.body.classList.remove('mn');const f=document.createElement('div');f.id='hg';
+  f.innerHTML='<button>← マップに戻る</button><div id="hge" title="格納庫"><p>ここに映らないときは、下のボタンから格納庫のページを開けます。</p><a href="'+HGURL+'" target="_blank" rel="noopener">格納庫を開く</a></div>';
+  f.firstChild.onclick=()=>hangar(false);document.body.append(f);document.body.classList.add('hg');hold=true;
+  try{const m=await self.claude?.use?.('embed');if(m?.render&&f.isConnected){const h=await m.render($('hge'),{server:'Artifacts',tool:'render_artifact',input:{slug:HGURL},theme:'light'});if(f.isConnected)hgE=h;else h?.remove?.();}}catch(e){console.warn('hangar',e);}}
+ else if($('hg')){try{hgE?.remove?.();}catch(e){}hgE=null;$('hg').remove();document.body.classList.remove('hg');hold=false;}}
+$('lsh').onclick=$('hgb').onclick=()=>hangar(true);window.__hangar=hangar;
 }</script></body></html>

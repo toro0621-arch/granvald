@@ -31,7 +31,7 @@ body.dk h1{color:#eef1f4}
 <div id="v"></div>
 <h1>カラドリウス<small>1本指で回す・2本指で拡大</small></h1>
 <div id="ref" hidden><img loading="lazy" width="1344" height="756" src="ref.webp" alt="元の設定画（正面・横・背面・斜め）"></div>
-<div id="hb"><button id="hl">一覧</button><button id="hx">とじる</button></div>
+<div id="hb"><button id="hl">一覧へ</button></div>
 <div id="ui">
  <div class="row" id="views"></div>
  <div class="row" id="mo"><button data-mode="stand" aria-pressed="true">立つ</button><button data-mode="run" aria-pressed="false">走る</button><button id="slow" aria-pressed="false" hidden>スロー</button><button data-mode="rifle" aria-pressed="false">ライフル</button><button data-mode="mg" aria-pressed="false">マシンガン</button><button data-mode="sword" aria-pressed="false">剣</button><button id="eye" aria-pressed="true">目の光</button><button id="dark" aria-pressed="false">暗く</button><button id="spin" aria-pressed="true">自動で回す</button><button id="cel" aria-pressed="false">アニメ塗り</button><button id="cmp" aria-pressed="false">設定画</button><button data-part="shield" aria-pressed="true">盾</button></div>
@@ -144,4 +144,4 @@ const ck=new T.Clock();
 function frame(fx){const dt=typeof fx==='number'&&fx<1?fx:Math.min(.05,ck.getDelta());if(go){go.t=Math.min(1,go.t+dt/.8);const e=1-(1-go.t)**3,a=go.a,b=go.b,s=new T.Spherical(a.radius+(b.radius-a.radius)*e,a.phi+(b.phi-a.phi)*e,a.theta+(b.theta-a.theta)*e);oc.target.lerpVectors(go.c,go.d,e);cam.position.setFromSpherical(s).add(oc.target);if(go.t>=1)go=null}runStep(dt);oc.update(dt);KD.value.copy(key.position).sub(key.target.position).transformDirection(cam.matrixWorldInverse);R.render(S,cam)}
 window.__v={S,view,spin,frame,R,mode,set:(a,b)=>{ph=a;w=b;k=1},ortho:(d,x,y,z,w,hide,fix)=>{S.getObjectByName('thigh_L').visible=true;for(const n of hide)S.getObjectByName(n).visible=false;const c=new T.OrthographicCamera(-w/2,w/2,w/2,-w/2,.1,60),t=new T.Vector3(x,y,z);c.position.set(...d).normalize().multiplyScalar(20).add(t);c.lookAt(t);c.updateMatrixWorld();runStep(.0001);for(const n in fix||{})S.getObjectByName(n).quaternion.set(...fix[n]);S.updateMatrixWorld(true);R.shadowMap.needsUpdate=true;R.render(S,c)},held:()=>[held,...['rifle','mg','sword'].map(n=>S.getObjectByName(n).parent.name)],links:()=>{const o={};for(const n of['shin_R','foot_R','shin_L','foot_L','hand_R','shield']){const q=S.getObjectByName(n),v=new T.Vector3(.3,.2,.3);q.updateWorldMatrix(true,false);o[n]=v.applyMatrix4(q.matrixWorld).toArray()}return o}};
 if(!location.hash.includes('still'))R.setAnimationLoop(frame);
-</script><script>for(const[i,t]of[['hl','list'],['hx','hgClose']])document.getElementById(i).onclick=()=>parent.postMessage({t},'*');addEventListener('keydown',e=>{if(e.key==='Escape')parent.postMessage({t:'list'},'*')})</script></body></html>
+</script><script>document.getElementById('hl').onclick=()=>parent.postMessage({t:'list'},'*');addEventListener('keydown',e=>{if(e.key==='Escape')parent.postMessage({t:'list'},'*')})</script></body></html>

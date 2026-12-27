@@ -29,8 +29,8 @@ for d,n,_,_2 in M:
     s=re.sub(r'(ref\w*)\.jpg',r'\1.webp',s); s=re.sub(r"\.jpg(?=['\"`])",'.webp',s)
     s=re.sub(r'(<div id="ref"[^>]*>\s*<img )',r'\1loading="lazy" ',s)
     r('</style>',CSS+'</style>')
-    r('<div id="ui">','<div id="hb"><button id="hl">一覧</button><button id="hx">とじる</button></div>\n<div id="ui">')
-    r('</body>',"<script>for(const[i,t]of[['hl','list'],['hx','hgClose']])document.getElementById(i).onclick=()=>parent.postMessage({t},'*');addEventListener('keydown',e=>{if(e.key==='Escape')parent.postMessage({t:'list'},'*')})</script></body>")
+    r('<div id="ui">','<div id="hb"><button id="hl">一覧へ</button></div>\n<div id="ui">')
+    r('</body>',"<script>document.getElementById('hl').onclick=()=>parent.postMessage({t:'list'},'*');addEventListener('keydown',e=>{if(e.key==='Escape')parent.postMessage({t:'list'},'*')})</script></body>")
     # 横長で背の低い画面では、設定画を右に置いて機体を左へずらす
     s,k=re.subn(r'innerWidth<=700\?','innerWidth<=700&&innerHeight>480?',s); assert k>=1,d
     s,k=re.subn(r'cam\.setViewOffset\(w,h,0,',"cam.setViewOffset(w,h,(q=>!q.hidden&&(w>700||h<=480)?(q.offsetWidth+12)/2:0)($('#ref')),",s); assert k==1,d
@@ -38,18 +38,17 @@ for d,n,_,_2 in M:
     open(f'{o}/index.html','w').write(s)
 cards=''.join(f'<button class="c" data-k="{d}"><img src="t_{d}.webp" width="300" height="360" alt=""><b>{n}</b><small>{j}</small></button>' for d,n,j,_ in M)
 open(f'{O}/index.html','w').write('''<!DOCTYPE html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>格納庫</title>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>グランヴァルド 格納庫</title><meta name="claude:search" content="機甲戦線グランヴァルドの格納庫。ゲームで使っている機体の立体モデルを一覧から選び、指で回して見るページ。カラドリウスやゼクトなど、設定画と見くらべるボタンもある。">
 <style>:root{color-scheme:light;--ink:#1d2433;--navy:#34475a;--gold:#c98a1e;--bg:#c9d0d6}*{box-sizing:border-box}html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.4 "Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",sans-serif;overflow:auto}
-header{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:12px;padding:10px 10px 10px 16px;background:var(--bg)}h1{margin:0;font-size:22px;line-height:1.2;flex:1}
+header{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:12px;padding:12px 16px;background:var(--bg)}h1{margin:0;font-size:22px;line-height:1.2;flex:1}
 button{font:inherit;color:inherit;border:0;border-radius:6px;background:#f4f6f7;cursor:pointer}header button{min-height:44px;padding:0 14px;font-size:15px}button:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
 main{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:10px;padding:2px 12px 20px;max-width:1100px;margin:auto}
 .c{padding:0 0 10px;display:grid;justify-items:center;overflow:hidden}.c img{width:100%;height:auto;aspect-ratio:5/6;object-fit:cover;display:block;background:var(--bg);margin-bottom:8px}.c b{font-size:15px}.c small{font-size:13px;opacity:.75}
 iframe{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:3;background:var(--bg)}</style></head><body>
-<header><h1>格納庫</h1><button id="x">とじる</button></header><main>'''+cards+'''</main>
-<script>let f=null;const up=t=>parent.postMessage({t},'*');
+<header><h1>格納庫</h1></header><main>'''+cards+'''</main>
+<script>let f=null;
 function shut(){if(f){f.remove();f=null}}
 function open1(k){shut();f=document.createElement('iframe');f.title=k;f.src=k+'/index.html';document.body.append(f)}
 document.querySelector('main').onclick=e=>{const b=e.target.closest('.c');if(b)open1(b.dataset.k)};
-document.getElementById('x').onclick=()=>up('hgClose');addEventListener('keydown',e=>{if(e.key==='Escape')up('hgClose')});
-addEventListener('message',e=>{if(!f||e.source!==f.contentWindow)return;if(e.data?.t==='list')shut();if(e.data?.t==='hgClose'){shut();up('hgClose')}});</script></body></html>''')
+addEventListener('message',e=>{if(!f||e.source!==f.contentWindow)return;if(e.data?.t==='list')shut()});</script></body></html>''')

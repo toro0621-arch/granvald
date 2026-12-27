@@ -32,7 +32,7 @@ body.dk h1{color:#eef1f4}
 <div id="v"></div>
 <h1>ゼクト・エーレ<small>1本指で回す・2本指で拡大</small></h1>
 <div id="ref" hidden><img loading="lazy" src="ref.webp" alt="元の設定画"></div>
-<div id="hb"><button id="hl">一覧</button><button id="hx">とじる</button></div>
+<div id="hb"><button id="hl">一覧へ</button></div>
 <div id="ui">
  <div class="row" id="views"></div>
  <div class="row"><button id="spin" aria-pressed="true">回す</button><button data-part="sword" aria-pressed="true">剣</button><button data-part="shield" aria-pressed="true">盾</button><button data-part="rifle" aria-pressed="true">ライフル</button><button data-part="cl_L" aria-pressed="true">布</button><button id="eye" aria-pressed="true">目の光</button><button id="dark" aria-pressed="false">暗く</button><button id="cmp" aria-pressed="false">設定画</button></div>
@@ -100,4 +100,4 @@ const ck=new T.Clock();
 function frame(){const dt=Math.min(.05,ck.getDelta());if(go){go.t=Math.min(1,go.t+dt/.8);const e=1-(1-go.t)**3,a=go.a,b=go.b,s=new T.Spherical(a.radius+(b.radius-a.radius)*e,a.phi+(b.phi-a.phi)*e,a.theta+(b.theta-a.theta)*e);oc.target.lerpVectors(go.c,go.d,e);cam.position.setFromSpherical(s).add(oc.target);if(go.t>=1)go=null}if(RD){__eye(dt,ck.elapsedTime);__dark(dt)}oc.update(dt);R.render(S,cam)}
 window.__pose=()=>{};window.__v={V:VIEWS,view,spin,frame,R};
 if(!location.hash.includes('still'))R.setAnimationLoop(frame);
-</script><script>for(const[i,t]of[['hl','list'],['hx','hgClose']])document.getElementById(i).onclick=()=>parent.postMessage({t},'*');addEventListener('keydown',e=>{if(e.key==='Escape')parent.postMessage({t:'list'},'*')})</script></body></html>
+</script><script>document.getElementById('hl').onclick=()=>parent.postMessage({t:'list'},'*');addEventListener('keydown',e=>{if(e.key==='Escape')parent.postMessage({t:'list'},'*')})</script></body></html>
