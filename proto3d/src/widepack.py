@@ -49,7 +49,7 @@ if 'zekt' in sys.argv:       # 新しいゼクト（zekt3/map/zbattle.py → zbs
         if c=='b':
             for n in sum(G.values(),[]):M['pt']['b_'+n]={k:[round(1-v[0],4),v[1]] for k,v in B['f'][n if n=='front' else 'L'+n]['pt'].items()}
     for k in[k for k in M['at'] if k[:2]=='q_']:del M['at'][k];M['pt'].pop(k,None)
-    for g,ps in(('q_a','ad'),('q_b','k'),('q_c','rs')):L=[n for n in B['f'] if n[0]=='B' and n[1] in ps];atlas(g,[('q_'+n[1:],rd(f'{S}/z_{n}.png',0),PADW) for n in L],WW=2800);M['pt'].update({'q_'+n[1:]:B['f'][n]['pt'] for n in L})      # ブルーノの必殺技
+    for g,ps in(('q_b','k'),('q_c','rs')):L=[n for n in B['f'] if n[0]=='B' and n[1] in ps and n not in('Bk00','Bk01','Bk02','Bk03','Bk13','Bs06','Bs07')];atlas(g,[('q_'+n[1:],rd(f'{S}/z_{n}.png',0),PADW) for n in L],WW=2800);M['pt'].update({'q_'+n[1:]:B['f'][n]['pt'] for n in L})      # ブルーノの必殺技
     for k in('za','zr'):
         atlas('f_'+k,[(f'F_{k}{i}',rd(f'{S}/z_{k}{i}.png',1.05),PADW) for i in range(5)],WW=2700)
         for i in range(5):M['pt'][f'F_{k}{i}']=B['f'][f'{k}{i}']['pt']

@@ -91,6 +91,10 @@ b2=X2(4.95,(2,0,0),(-4,0,-4),(-8,0,6),(.62,2.05,3.75),(.06,.50,.95),(.10,-.90,.4
 b3=X2(5.10,(-2,0,-5),(-9,0,-12),(0,0,14),(.80,1.05,4.35),(.10,-.25,1),(.95,.15,.1));b3.update(LG_,**TW);b3.update(fL=T(-1.6,-2.0,.12,34,28))
 BS=[a0,mix2(a0,a1,.5),mix2(a0,a1,.82),a1,mix2(a1,a2,.6),a2,mix2(a2,a3,.55),b0,mix2(b0,b1,.55),b1,mix2(b1,b2,.5),b2,mix2(b2,b3,.6),b3]
 for i,p_ in enumerate(BS):add(f'Bs{i:02d}',p_,64,KC,1.)
+# 斧の持ち方：柄が体に入らない・手首が自然になる所を zfix.py で探した値（bfix.json）で上書きする
+import json as _j,os as _o
+if _o.path.exists('/home/claude/z/zm/bfix.json') and not _o.environ.get('NOFIX'):
+    for n,v in _j.load(open('/home/claude/z/zm/bfix.json')).items():FIG[n]['p'].update({k:(tuple(x) if isinstance(x,list) else x) for k,x in v.items()})
 for n in[n for n in FIG if n[0]=='B']:
     f=FIG[n];c=dict(f['cam']);[c.__setitem__(k,-c[k]) for k in('x','roll') if k in c];FIG[n]=dict(f,yaw=-f['yaw'],cam=c)
 # 味方の斧も右手のまま左向きに撮る

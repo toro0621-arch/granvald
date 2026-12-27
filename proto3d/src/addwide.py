@@ -169,7 +169,7 @@ r("P('ring',x,y,.45,0,0,{r:430*R});P('ring',x,y,.6","if(R>.9)for(let i=0;i<6;i++
 r("async function battle(m){","let BID=0;\nasync function battle(m){const id=++BID;live=false;")
 r("await new Promise(r=>setTimeout(r,450));live=false;}","await new Promise(r=>setTimeout(r,450));if(id==BID)live=false;}")
 # ---- 必殺技は src/assault.js ----
-r("st_=n_>5?100:132,fs=n_>5?112:138;","st_=n_>8?(wide?84:70):n_>5?100:132,fs=n_>8?(wide?96:80):n_>5?112:138,sd=n_>8?.05:.075;")
+r("st_=n_>5?100:132,fs=n_>5?112:138;","st_=n_>7?(wide?84:70):n_>5?100:132,fs=n_>7?(wide?96:80):n_>5?112:138,sd=n_>7?.05:.075;")
 r("e-.34-k*.075","e-.34-k*sd")
 r("const dustOnce=",open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'assault.js')).read()+"const dustOnce=")
 r("a==U.cal&&q.w=='shot'?kneelshot:","a==U.cal&&q.w=='shot'?kneelshot:a==U.cal&&q.w=='cross'?assault:")
@@ -237,16 +237,16 @@ r("'a_base','a_gun','a_wide'];","'a_base','a_gun','a_wide','l_base','l_run','l_s
 r("if(c=='cross'&&!IM.cut_cal)","if(c=='cross'&&m.ally!='lan'&&!IM.cut_cal)")
 r("b.k=='cannon'&&m.turns[0].w=='mg'?b.idle:b.P+'talkg'","b.k=='lance'||b.k=='cannon'&&m.turns[0].w=='mg'?b.idle:b.P+'talkg'")
 r("if(m.solo&&AL.hp>0&&FO.hp>0){}else if(AL.hp>0){","if(AL.k=='lance'&&AL.hp>0&&FO.hp<=0&&m.turns.findLast(q=>q.k=='cal')?.w=='shot')await lancepull(FO);if(m.solo&&AL.hp>0&&FO.hp>0){}else if(AL.hp>0){")
-# ---- ブルーノの必殺技「ドタマかち割り」は src/brunocut.js（絵は q_。zekt3/map/zposes.py の B） ----
+# ---- ブルーノの必殺技「ドライシュラーク」は src/brunocut.js（絵は q_。zekt3/map/zposes.py の B） ----
 r("const dustOnce=",open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'brunocut.js')).read()+"const dustOnce=")
 r("a.k=='lance'?(q.w=='cross'?lancecharge","a==U.bru&&q.w=='cross'?skullsplit:a.k=='lance'?(q.w=='cross'?lancecharge")
 r("U.lan={k:'lance'","U.bru.ln.cross='へへっ……いくぜぇ！';U.lan={k:'lance'")
 r("LA=a.k=='lance',im=IM[C?'cut_cal':","LA=a.k=='lance',BR=a==U.bru,im=IM[C?'cut_cal':BR?'cut_bru':")
 r("gc=C?['#0b1a44','#24499c','#7fb2ff']:","gc=C?['#0b1a44','#24499c','#7fb2ff']:BR?['#1c0a06','#8a3414','#ffb23a']:")
-r("(c=='mg'?['k_basem','k_mg']:['k_base','k_gun']):c=='melee'?","(c=='mg'?['k_basem','k_mg']:['k_base','k_gun']):al=='bru'&&c=='cross'?['b_base','b_basea','b_axe','q_a','q_b','q_c']:c=='melee'?")
+r("(c=='mg'?['k_basem','k_mg']:['k_base','k_gun']):c=='melee'?","(c=='mg'?['k_basem','k_mg']:['k_base','k_gun']):al=='bru'&&c=='cross'?['b_base','b_basea','b_axe','q_b','q_c']:c=='melee'?")
 r("if(m.ally=='lan'&&c=='cross'&&!IM.cut_leo)","if(m.ally=='bru'&&c=='cross'&&!IM.cut_bru)IM.cut_bru=await raw('cut_bru');if(m.ally=='lan'&&c=='cross'&&!IM.cut_leo)")
 r("if(c=='cross'&&m.ally!='lan'&&!IM.cut_cal)","if(c=='cross'&&m.ally!='lan'&&m.ally!='bru'&&!IM.cut_cal)")
-r("'l_throw','l_spear','l_pull'];","'l_throw','l_spear','l_pull','q_a','q_b','q_c'];")
+r("'l_throw','l_spear','l_pull'];","'l_throw','l_spear','l_pull','q_b','q_c'];")
 r("MIR=AL.k=='zekt'&&q.k=='cal';","MIR=AL.k=='zekt'&&q.k=='cal'&&!(AL==U.bru&&q.w=='cross');")
 # ---- 次の戦闘の絵を読みこんでいる間に前の画面を描いても止まらないように、絵がなければ飛ばす（戦闘中なら記録に残す） ----
 r("function fig(n,dx=0,dy=0,s=1,a=1){const q=M.at[n],z=s/.8;","function fig(n,dx=0,dy=0,s=1,a=1){const q=M.at[n],z=s/.8;if(!q||!IM[q[0]]){if(live)console.error('絵がない',n);return;}")
