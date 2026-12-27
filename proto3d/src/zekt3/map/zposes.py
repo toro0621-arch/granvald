@@ -79,7 +79,7 @@ for i,p_ in enumerate(BK):add(f'Bk{i:02d}',p_,64,KC,1.)
 RC=dict(d=14,z=2.0,h=15.8,t=5.6,x=.9,roll=3)
 rg=dict(FIG['aim']['p'],hip=T(0,.6,4.45),hr=T(20,0,0),tr=T(10,0,20),hd=T(-28,0,-6),fL=T(-1.25,-4.1,1.0,10,58),fR=T(1.3,1.1,.8,6,20),kn=.12)
 for i in range(4):
-    k=(1,.3,.8,0)[i];add(f'Br{i}',dict(rg,hip=T(0,.6-.10*k,4.45+.05*(i%2)),tr=T(10-3*k,0,20-2*k),hR=T(1.35,2.45-.35*k,1.75),fL=T(-1.25,-4.1+.12*i,1.0,10,58+2*i)),60,RC,1.)
+    k=(1,.3,.8,0)[i];add(f'Br{i}',dict(rg,hip=T(0,.6-.10*k,4.45+.05*(i%2)),tr=T(10-3*k,0,20-2*k),hR=T(1.35,2.45-.35*k,1.85),wR=T(-.10,1,.25),fL=T(-1.25,-4.1+.12*i,1.0,10,58+2*i)),60,RC,1.)
 TW=dict(gr=2.9,gl=1.5)
 a0=X2(4.85,(6,0,-6),(2,0,-16),(-10,0,14),(1.75,.45,3.95),(.55,-.45,.95),(-.5,.6,.55));a0.update(ST_,**TW)
 a1=X2(4.40,(12,0,2),(9,0,2),(-17,0,0),(.95,2.35,3.05),(.20,.95,.40),(-.55,.30,-.80));a1.update(LG_,**TW)
@@ -91,8 +91,23 @@ b2=X2(4.95,(2,0,0),(-4,0,-4),(-8,0,6),(.62,2.05,3.75),(.06,.50,.95),(.10,-.90,.4
 b3=X2(5.10,(-2,0,-5),(-9,0,-12),(0,0,14),(.80,1.05,4.35),(.10,-.25,1),(.95,.15,.1));b3.update(LG_,**TW);b3.update(fL=T(-1.6,-2.0,.12,34,28))
 BS=[a0,mix2(a0,a1,.5),mix2(a0,a1,.82),a1,mix2(a1,a2,.6),a2,mix2(a2,a3,.55),b0,mix2(b0,b1,.55),b1,mix2(b1,b2,.5),b2,mix2(b2,b3,.6),b3]
 for i,p_ in enumerate(BS):add(f'Bs{i:02d}',p_,64,KC,1.)
+# ---- オットーの必殺技（j＝跳びさがりながら連射、n＝着地して滑る、h＝踏んばって重い一発、c＝寄り）。銃は右手、左手をそえる ----
+GR_=dict(FIG['aim']['p'],kn=.12);JB=dict(d=14,z=6.4,h=18.5,t=7.4,x=.6)
+gj=dict(GR_,hip=T(0,-.2,7.1),hr=T(-6,0,0),tr=T(6,0,20),hd=T(-4,0,-8),fR=T(1.35,1.5,2.7,8,-8),fL=T(-1.35,-.9,2.5,14,44),hR=T(1.35,2.45,1.85),wR=T(-.10,1,.02),ws=1.)
+for i in range(4):
+    k=(1,.3,.85,0)[i];add(f'Bj{i}',dict(gj,hip=T(0,-.2-.12*k,7.1),tr=T(6-3.5*k,0,20-2*k),hR=T(1.35,2.45-.35*k,1.88),fR=T(1.35,1.5+.1*i,2.7,8,-8-3*i)),60,JB,1.)
+HB_=dict(d=14,z=4.6,h=16.2,t=5.9,x=1.2);WL=dict(fR=T(1.5,-1.9,.0,34,4),fL=T(-1.45,2.1,0,8,0))
+gn=dict(GR_,**WL);gn.update(hip=T(0,-.1,4.25),hr=T(10,0,0),tr=T(10,0,18),hd=T(-18,0,-6),hR=T(1.35,2.3,1.6),wR=T(-.10,1,.20))
+gh=dict(gn,hip=T(0,.1,4.72),hr=T(5,0,0),tr=T(6,0,20),hd=T(-9,0,-8),hR=T(1.35,2.45,1.85),wR=T(-.10,1,.10))
+add('Bn0',gn,62,HB_,1.);add('Bn1',mix2(gn,gh,.6),62,HB_,1.);add('Bh0',gh,62,HB_,1.)
+add('Bh1',dict(gh,hip=T(0,-.42,4.55),hr=T(-3,0,0),tr=T(-5,0,14),hd=T(3,0,-6),hR=T(1.40,1.95,2.0),wR=T(-.08,1,.34)),62,HB_,1.);add('Bh2',dict(gh,hip=T(0,-.22,4.62),hr=T(1,0,0),tr=T(0,0,17),hd=T(-3,0,-7),hR=T(1.38,2.2,1.92),wR=T(-.09,1,.20)),62,HB_,1.)
+add('Bc0',dict(gh,tr=T(8,0,24),hd=T(-10,0,-14)),66,dict(d=9.4,z=7.4,h=8.2,t=8.0,x=1.2),1.)
+import json as _js,os as _os
+# 撃つポーズの銃口は、画面の上で水平にそろえる（zlevel.py で探した値。下や上を向いて撃っているように見えないように）
+if _os.path.exists('/home/claude/z/zm/glev.json') and not _os.environ.get('NOLEV'):
+    for n,v in _js.load(open('/home/claude/z/zm/glev.json')).items():FIG[n]['p']['wR']=(*FIG[n]['p']['wR'][:2],v)
 # 斧の持ち方：柄が体に入らない・手首が自然になる所を zfix.py で探した値（bfix.json）で上書きする
-import json as _j,os as _o
+_j,_o=_js,_os
 if _o.path.exists('/home/claude/z/zm/bfix.json') and not _o.environ.get('NOFIX'):
     for n,v in _j.load(open('/home/claude/z/zm/bfix.json')).items():FIG[n]['p'].update({k:(tuple(x) if isinstance(x,list) else x) for k,x in v.items()})
 for n in[n for n in FIG if n[0]=='B']:

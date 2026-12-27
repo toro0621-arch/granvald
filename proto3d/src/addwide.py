@@ -248,6 +248,18 @@ r("if(m.ally=='lan'&&c=='cross'&&!IM.cut_leo)","if(m.ally=='bru'&&c=='cross'&&!I
 r("if(c=='cross'&&m.ally!='lan'&&!IM.cut_cal)","if(c=='cross'&&m.ally!='lan'&&m.ally!='bru'&&!IM.cut_cal)")
 r("'l_throw','l_spear','l_pull'];","'l_throw','l_spear','l_pull','q_b','q_c'];")
 r("MIR=AL.k=='zekt'&&q.k=='cal';","MIR=AL.k=='zekt'&&q.k=='cal'&&!(AL==U.bru&&q.w=='cross');")
+# ---- オットー「アイゼンハーゲル」とクラーラ「シュテルンレーゲン」は src/duocut.js（絵は q_o・q_c の q_r・k_stern） ----
+r("const dustOnce=",open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'duocut.js')).read()+"const dustOnce=")
+r("a==U.bru&&q.w=='cross'?skullsplit:","a==U.bru&&q.w=='cross'?skullsplit:a==U.otto&&q.w=='cross'?ironhail:a==U.cla&&q.w=='cross'?starrain:")
+r("U.bru.ln.cross='へへっ……いくぜぇ！';","U.bru.ln.cross='へへっ……いくぜぇ！';U.otto.ln.cross='こ、来ないでください……！';U.cla.ln.cross='全弾、装填。……撃ち上げます。';")
+r("BR=a==U.bru,im=IM[C?'cut_cal':BR?'cut_bru':","BR=a==U.bru,OT=a==U.otto,CL=a==U.cla,im=IM[C?'cut_cal':BR?'cut_bru':OT?'cut_otto':CL?'cut_clara':")
+r("BR?['#1c0a06','#8a3414','#ffb23a']:","BR?['#1c0a06','#8a3414','#ffb23a']:OT?['#08161a','#1f5a5e','#9fe0c8']:CL?['#120a26','#4a2f86','#c9a8ff']:")
+r("al=='cla'?(c=='mg'?","al=='cla'?(c=='cross'?['k_base','k_gun','k_stern']:c=='mg'?")
+r("al=='bru'&&c=='cross'?[","al=='otto'&&c=='cross'?['b_base','b_gun','q_c','q_o']:al=='bru'&&c=='cross'?[")
+r("if(m.ally=='bru'&&c=='cross'&&!IM.cut_bru)","if(m.ally=='otto'&&c=='cross'&&!IM.cut_otto)IM.cut_otto=await raw('cut_otto');if(m.ally=='cla'&&c=='cross'&&!IM.cut_clara)IM.cut_clara=await raw('cut_clara');if(m.ally=='bru'&&c=='cross'&&!IM.cut_bru)")
+r("m.ally!='bru'&&!IM.cut_cal)","m.ally!='bru'&&m.ally!='otto'&&m.ally!='cla'&&!IM.cut_cal)")
+r("'q_b','q_c'];","'q_b','q_c','q_o','k_stern'];")
+r("&&!(AL==U.bru&&q.w=='cross')","&&!((AL==U.bru||AL==U.otto)&&q.w=='cross')")
 # ---- 次の戦闘の絵を読みこんでいる間に前の画面を描いても止まらないように、絵がなければ飛ばす（戦闘中なら記録に残す） ----
 r("function fig(n,dx=0,dy=0,s=1,a=1){const q=M.at[n],z=s/.8;","function fig(n,dx=0,dy=0,s=1,a=1){const q=M.at[n],z=s/.8;if(!q||!IM[q[0]]){if(live)console.error('絵がない',n);return;}")
 s=s.replace('../battle/','')   # 前の戦闘画面（battle/）はなくした。front.json と plate.jpg は battle2/ にある

@@ -16,3 +16,16 @@ aim=dict(I,**{k:v for k,v in AR.items()});aim.update(hip=T(0,-.1,5.0),hr=T(3,0,-
 add('mfront',dict(aim,hr=T(4,0,8),tr=T(6,0,14),hd=T(-8,0,-20),hR=T(1.5,3.3,1.95),wR=T(-.02,1,.02),hL=T(2.5,.1,-.2),sn=T(-.95,.3,.02)),-30,dict(muz=(2.3,-.66,-.50),lens=21,look=(.05,.42,-.05)))
 for i,t in enumerate(YT):add(f'my{i:02d}',dict(stag(t,low)[0]),-52,KS_)
 add('mev',dict(low,**EV),-46,KS_)
+
+# ---- 必殺技「シュテルンレーゲン」（s で始まる名前）：盾を前に立てて踏んばり、砲を空へ上げて撃ち上げる → 水平に戻して、とどめの一発（ひざはつかない） ----
+SA=dict(d=17,z=3.0,h=19.5,t=7.3,x=-.6);LEGS=dict(fR=T(1.95,-2.2,0,40,4),fL=T(-1.9,1.9,0,12,0))
+SHF=dict(hL=T(2.65,.35,-.15),eL=T(1,-.8,-.1),sn=T(-.95,.30,.04))
+u0=dict(I,**LEGS);u0.update(SHF,hip=T(0,0,4.95),hr=T(3,0,-4),tr=T(4,0,-2),hd=T(-6,0,4),lv=14.,emax=60)
+u1=dict(u0,hip=T(0,-.15,4.70),hr=T(1,0,-4),tr=T(-2,0,-4),hd=T(-8,0,6),lv=46.)
+for i,t in enumerate((0,.35,.75,1.)):add(f's{i}',mix(u0,u1,t),-46,SA)
+add('s4',dict(u1,hip=T(0,-.40,4.42),hr=T(-1,0,-4),tr=T(-6,0,-5),hd=T(-2,0,6)),-46,SA);add('s5',dict(u1,hip=T(0,-.28,4.55),tr=T(-4,0,-4),hd=T(-5,0,6)),-46,SA)
+SB_=dict(d=9.5,z=4.6,h=9.4,t=9.0,x=-.3,roll=3)      # 顔と砲の寄り（下から）
+add('s6',dict(u1,hd=T(-14,0,10)),-34,SB_)
+SD=dict(d=15,z=4.2,h=15.4,t=6.3,x=-1.3)
+v1=dict(u0,hip=T(0,.15,4.72),hr=T(8,0,-4),tr=T(8,0,0),hd=T(-12,0,2),lv=-7.);add('s7',v1,-50,SD)
+add('s8',dict(v1,hip=T(0,-.45,4.55),hr=T(-3,0,-4),tr=T(-4,0,-2),hd=T(2,0,2),lv=-3.),-50,SD);add('s9',dict(v1,hip=T(0,-.18,4.62),hr=T(2,0,-4),tr=T(2,0,-1),hd=T(-5,0,2),lv=-5.5),-50,SD)

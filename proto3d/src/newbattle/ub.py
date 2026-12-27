@@ -107,7 +107,7 @@ def solve(p):
         for q in 'RL':W['shoulder_'+q]=bd@I3.to_quaternion().slerp((bd.inverted()@W['arm_'+q]).to_quaternion(),.24).to_matrix()
         W.update(mnt=bd,hose1=bd,hose2=bd);cw=bd@CD;el=0
         if p.get('lv') is not None:
-            f=V((bd@V((0,-1,0))));f.z=0;now=math.degrees(math.asin(max(-1,min(1,cw.z))));el=p['lv']-now;el=max(-24,min(16,el))
+            f=V((bd@V((0,-1,0))));f.z=0;now=math.degrees(math.asin(max(-1,min(1,cw.z))));el=p['lv']-now;el=max(-24,min(p.get('emax',16),el))
         W['cannon']=bd@Rx(-el);X['el']=el
     if who in('ehre','acker','lance'):solve_kn(p,W,bd,BP,at,w,PR,PL,X,HP,hip)
     for q in 'RL':     # ひじの曲がり（0＝まっすぐ）

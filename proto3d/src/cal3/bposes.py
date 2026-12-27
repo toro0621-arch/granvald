@@ -103,13 +103,13 @@ for i in range(6):     # 連射：1発ごとに銃がまっすぐ後ろへ下が
 # ---- マシンガン（2026-12-27 両手持ち）：盾を地面に突き立てて手を離し（a）、左手で前の握りをにぎって（p）、腰を据えて撃つ（g） ----
 def PL(z,t=0,x=1.95,y=-1.25,yw=-16):      # 盾の場所：根もとの高さ・かたむき（地面に立てたときは z=.62）
     c,s_=math.cos(math.radians(yw/2)),math.sin(math.radians(yw/2));a,b=math.cos(math.radians(t/2)),math.sin(math.radians(t/2));return[x,z,y,b*c,s_*a,-b*s_,c*a]
-GM=dict(d=15,z=2.2,h=14.2,t=5.5,x=.0,roll=-2);GY=float(os.environ.get('GY','-52'))
+GM=dict(d=15,z=4.6,h=14.2,t=5.4,x=.0,roll=0);GY=float(os.environ.get('GY','-52'))
 LS=dict(fL=T(-1.4,2.55,0,8,0),fR=T(1.55,-2.55,.0,30,7))      # 左足を前、右足を後ろに開いて受ける
 q0=MGp(FIG['mtalk']['p'],ws=.4);q0.update(LS,hip=T(0,.1,4.75),hr=T(4,0,-6),tr=T(4,0,-6),hd=T(-8,0,10),hR=T(1.75,.95,1.1),eR=T(1,-.5,-.6),wR=T(.05,1,.35),uR=T(0,-.3,1),hL=T(2.6,-.2,1.35),eL=T(1,-.5,-.4),sn=T(-1,.25,.10),sf=0.)
 q1=dict(q0,hip=T(0,.1,4.35),hr=T(9,0,-10),tr=T(10,-6,-12),hd=T(-16,0,20),hL=T(2.75,-.35,-1.35),eL=T(1,-.8,.2))      # 真下へ突き下ろす
 # 手首・ひじの曲がりが自然になる所を計算で探した値（右の手首0度・左の手首1度）。銃床は右の肩、左手は前の縦の握り
 GH=dict(hR=T(1.1,1.083,1.787),wR=T(-.45,1,.339),uR=T(.345,0,1),eR=T(.518,-.163,-1.604),eL2=T(1.42,1.625,-2.114),two=1.,sl2=.06,sa=25.,sb=-35.)
-m2=dict(q1,**GH);m2.update(hip=T(0,.2,4.52),hr=T(9,0,-10),tr=T(9,0,-14),hd=T(-16,0,21),hL=T(2.0,1.5,.9),ws=1.2);m2.update(fL=T(-1.4,2.55,0,8,0),fR=T(1.55,-2.55,.0,30,7))
+m2=dict(q1,**GH);m2.update(hip=T(0,.2,4.52),hr=T(9,0,-10),tr=T(13,0,-14),hd=T(-20,0,21),hL=T(2.0,1.5,.9),ws=1.2);m2.update(fL=T(-1.4,2.55,0,8,0),fR=T(1.55,-2.55,.0,30,7))
 PG=PL(.62,5)
 def AD(n,p,gr,yw=-50,c=GM):add(n,p,yw,c);FIG[n]['gr']=gr
 FN=[(0,q0,'s'),(4,dict(q0,hip=T(0,.05,4.95),hL=T(2.7,-.1,2.3),tr=T(0,4,-2)),'s'),(8,q1,'i')]
@@ -117,9 +117,9 @@ for i,f in enumerate((0,3,5,7,8)):AD(f'p0{i}',dict(anim(FN,f,8),wp='mg',ph=f*.3)
 qf=dict(q1,**{k:GH[k] for k in('eL2','sl2')},sa=0.,sb=0.);AD('p05',dict(qf,two=0.),PG)
 _mx=lambda a,b,t:{k:(tuple(x+(y-x)*t for x,y in zip(a[k],b[k])) if isinstance(b[k],tuple) else b[k] if isinstance(b[k],str) else a.get(k,b[k])+(b[k]-a.get(k,b[k]))*t) for k in b}
 for i,t in enumerate((.3,.62,.88,1.)):AD(f'p0{6+i}',dict(_mx(dict(qf,two=0.),m2,t),ph=2+i*.4),PG)
-CM=dict(d=9.2,z=2.6,h=8.6,t=7.4,x=-.15,roll=-5)      # 下からあおる寄り
+CM=dict(d=9.2,z=5.8,h=8.6,t=7.4,x=-.15,roll=0)      # 寄り。銃口は画面の上で水平にする（上や下を向いて見えないように、カメラの高さを決めた）
 for i in range(6):     # 1発ごとに銃が肩へ下がり、胴と頭が少しおくれて受ける
-    q=_r.Random(120+i);k=(1,.35,.85,.25,1,.4)[i];tx=-1.6*k;p=dict(m2,hip=T(q.uniform(-.02,.02),.2-.12*k,4.52),tr=T(9+tx,0,-14+1.2*k),hd=T(-16+1.6*k,0,21-1.5*k),hR=T(1.1,1.083-.16*k,1.787),ph=i*1.05);AD(f'g{i+20}',p,PG)
+    q=_r.Random(120+i);k=(1,.35,.85,.25,1,.4)[i];tx=-1.6*k;p=dict(m2,hip=T(q.uniform(-.02,.02),.2-.12*k,4.52),tr=T(13+tx,0,-14+1.2*k),hd=T(-20+1.6*k,0,21-1.5*k),hR=T(1.1,1.083-.16*k,1.787),ph=i*1.05);AD(f'g{i+20}',p,PG)
     if i<4:AD(f'r{i}',p,PG,-46,CM)
 # ==== 絵コンテ CUT05・06（ライフル）：ひざ立ち → 精密照準 → 発砲 ====
 def RFp(p,**k):return dict({a:b for a,b in p.items() if a not in('pull','pb','grab','sw_')},wp='rifle',**k)

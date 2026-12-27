@@ -9,8 +9,8 @@ const fxpart=b=>{const all=fx.splice(0);fx.push(...all.filter(p=>!!p.bk===b));fx
 const gray=a=>{if(a<=0)return;g.save();g.globalCompositeOperation='saturation';g.globalAlpha=Math.min(1,a);g.fillStyle='#808080';g.fillRect(XL-300,-300,XR-XL+600,1600);g.restore();g.globalAlpha=1;};
 async function strafe(a,d,B){const E=d.D,hf=!!B.hit;talk(a,a.ln.mg||a.ln.shot);S.servo();
  // CUT A 盾を振り上げて、地面へ突き立てる。手を離して、両手で構える（ここから寄りまで、機体も盾も同じ場所）
- const HB=hor(15,2.2,14.2,5.5)-HY,sB=wide?.95:.93,dB=wide?40:-20,SX_=pt('c_p05','base',dB,sB)[0]+(wide?560:520)*sB;
- await cut(MGF.length/30,e=>{const F=e*30,f=Math.min(MGF.length-1,F|0),n=MGF[f];wr(()=>bg(a.cx-7,0,2),['big',1.22,HB]);fxpart(true);if(f>=MGP-2&&f<MGP+2)fig(MGF[f-1],dB,0,sB,.22);fig(n,dB,0,sB);
+ const HB=hor(15,4.6,14.2,5.4)-HY,sB=wide?.95:.93,dB=wide?40:-20,SX_=pt('c_p05','base',dB,sB)[0]+(wide?560:520)*sB;
+ await cut(MGF.length/30,e=>{const F=e*30,f=Math.min(MGF.length-1,F|0),n=MGF[f];wr(()=>bg(a.cx-7,0,2),['big',1.45,HB]);fxpart(true);if(f>=MGP-2&&f<MGP+2)fig(MGF[f-1],dB,0,sB,.22);fig(n,dB,0,sB);
    on('up',13/30,()=>S.servo());on('dn',(MGP-3)/30,()=>S.swing());on('pl',MGP/30,()=>{S.stomp();S.boom(.45);S.cock();cur.h=cur.e;for(let j=0;j<16;j++)P('smoke',SX_+rnd(-60,60),936,rnd(.5,1),rnd(-420,420),-rnd(20,240),{r:rnd(30,74),dr:2.6,sq:.7,c:1,a:.8});rocks(SX_,934,9,.7);P('ring',SX_,934,.35,0,0,{r:300,sq:.2,c:'w'});});on('gr',(MGP+11)/30,()=>S.cock());
    if(f>=MGP+14){const q=1-Math.abs(F-MGP-18)/4,[x,y]=pt(n,'head',dB,sB);if(q>0)star(x-10,y,62*q+6,q*.85,-10);}fxpart(false);},
   {yw:142,v:e=>[1.03+.05*slow(cl((e-MGP/30)/.6)),420,560,cur.h!=null?20*Math.exp(-(e-cur.h)*9):0,0]});talk();
@@ -27,21 +27,21 @@ async function strafe(a,d,B){const E=d.D,hf=!!B.hit;talk(a,a.ln.mg||a.ln.shot);S
    return ph;};
  const kick=(L,e)=>{let i=-1;while(i<L.length-1&&L[i+1]<=e)i++;const ph=i<0?9:(e-L[i])/.058;return ph<1.6?Math.exp(-ph*2.2):0;};
  // CUT B 全身：腰を据えて撃つ
- await cut(MGB[9]+.17,e=>fire(MGB,'c_g2',6,dB,sB,1,e,()=>wr(()=>bg(a.cx-7,0,2),['big',1.22,HB])),{yw:142,v:e=>[1.08+.03*slow(cl(e)),420,560,6*kick(MGB,e),0]});
- // CUT B2 下からあおる寄り：炎と薬きょうを散らして一気に撃つ
- const HC=hor(9.2,2.6,8.6,7.4)-HY,sC=wide?1.16:.96,dC=wide?120:175;
+ await cut(MGB[9]+.17,e=>fire(MGB,'c_g2',6,dB,sB,1,e,()=>wr(()=>bg(a.cx-7,0,2),['big',1.45,HB])),{yw:142,v:e=>[1.08+.03*slow(cl(e)),420,560,6*kick(MGB,e),0]});
+ // CUT B2 寄り（銃口は水平）：炎と薬きょうを散らして一気に撃つ
+ const HC=hor(9.2,5.8,8.6,7.4)-HY,sC=wide?1.16:.96,dC=wide?120:175;
  await cut(MGC[15]+.26,e=>{fire(MGC,'c_r',4,dC,sC,1.7,e,()=>{wr(()=>bg(a.cx-9+e*.6,0,3),['tilt',5,1.14],['big',1.5,Math.min(HC,300)]);speed(.12,e*30|0);});},{yw:110,v:e=>[1.02+.08*slow(cl(e/1.1)),380,430,10*kick(MGC,e)+1,e<.034?.5:0]});
  if(!hf)return evade(d,2);
- // CUT C 敵側：同じ刻みで弾が届く。足もと → 盾にした腕 → 胴。火花が中心で、煙は小さく
- const h0=d.hp,sum=Math.round(B.dmg*.6),dxE=E<0?30:-30,cy=d.cy||0,TD=.12,HT=MGT(TD,5).concat(MGT(TD+.36,5),MGT(TD+.74,14)),HN_=HT.length,HP_=HT.map((t,j)=>{const r=sr(j*13+5);return j<5?[330-j*4+r()*150,915,1]:j<10?[400+(r()-.5)*170,430+r()*130+cy*.7,0]:[400+(r()-.5)*160,410+r()*260+cy*.7,0];});let spent=0,hn=-1;
- await cut(HT[23]+.16,e=>{let i=-1;while(i<HN_-1&&HT[i+1]<=e)i++;const ph=i<0?9:(e-HT[i])/.058,k=ph<3?Math.exp(-ph*1.8):0,b=i<5?0:i<10?1:2,push=b?-(b==1?8:14+2.2*(i-10)):0,n=b==0?d.idle:d.Q+'y0'+(b==1?(ph<2?1:3):ph<2?[1,2,1,3][(i>>1)%4]:3),jx=b&&k>.1?rnd(-1,1)*(3+b):0;
+ // CUT C 敵側：弾はまっすぐ水平に届く（地面には撃たない）。かばった腕 → 胴。火花が中心で、煙は小さく
+ const h0=d.hp,sum=Math.round(B.dmg*.6),dxE=E<0?30:-30,cy=d.cy||0,TD=.12,HT=MGT(TD,5).concat(MGT(TD+.36,5),MGT(TD+.74,14)),HN_=HT.length,HP_=HT.map((t,j)=>{const r=sr(j*13+5);return j<10?[400+(r()-.5)*170,430+r()*130+cy*.7,0]:[400+(r()-.5)*160,410+r()*260+cy*.7,0];});let spent=0,hn=-1;
+ await cut(HT[23]+.16,e=>{let i=-1;while(i<HN_-1&&HT[i+1]<=e)i++;const ph=i<0?9:(e-HT[i])/.058,k=ph<3?Math.exp(-ph*1.8):0,b=i<0?0:i<10?1:2,push=b?-(b==1?8:14+2.2*(i-10)):0,n=b==0?d.idle:d.Q+'y0'+(b==1?(ph<2?1:3):ph<2?[1,2,1,3][(i>>1)%4]:3),jx=b&&k>.1?rnd(-1,1)*(3+b):0;
    bg(d.cx-e*.15,0,E<0?undefined:3);shade([[400+dxE+push,925,190,28]],.5);
    fig(n,dxE+push+jx,0);
-   for(let j=0;j<HN_;j++){const u=HT[j]-e;if(u>0&&u<.22){const[x,y]=HP_[j],r=sr(j+40),sl=(j<5?.10:-.02)+.03*r(),L=130+70*r(),X=x+dxE+u*4300+L*.5;if(X<XR+300)spin(X,y-(X-x)*sl,L,6+2*r(),.95,-sl);}}
-   for(let j=hn+1;j<=i;j++){const[hx,y,gd]=HP_[j],x=hx+dxE+push,z=Math.max(0,j-4)/19;cur.p=[x,y,gd];S.ping();if(j%3==0)S.tat();d.hp=Math.max(1,h0-Math.round(sum*z));spent=h0-d.hp;hp();
+   for(let j=0;j<HN_;j++){const u=HT[j]-e;if(u>0&&u<.22){const[x,y]=HP_[j],r=sr(j+40),sl=-.012+.024*r(),L=130+70*r(),X=x+dxE+u*4300+L*.5;if(X<XR+300)spin(X,y-(X-x)*sl,L,6+2*r(),.95,-sl);}}
+   for(let j=hn+1;j<=i;j++){const[hx,y,gd]=HP_[j],x=hx+dxE+push,z=(j+1)/24;cur.p=[x,y,gd];S.ping();if(j%3==0)S.tat();d.hp=Math.max(1,h0-Math.round(sum*z));spent=h0-d.hp;hp();
      if(gd){for(let m=0;m<4;m++)P('smoke',x+rnd(-16,16),936,rnd(.4,.8),rnd(-120,60),-rnd(140,460),{r:rnd(20,44),dr:2.6,c:1,a:.75});rocks(x,932,2,.55);}
      else{P('boom',x,y,rnd(.24,.40),-20,-40,{r:rnd(22,38)+22*z});P('smoke',x,y,rnd(.4,.8),-rnd(20,140),-rnd(40,140),{r:rnd(18,38),dr:2,a:.45,c:2});for(let m=0;m<11;m++){const w=pick([Math.PI,-.5,-1.1])+gs()*.7,v=rnd(250,1100);P('spark',x,y,rnd(.12,.4),Math.cos(w)*v,Math.sin(w)*v-140,{g:1200,w:pick([2,3])});}if(j%3==0)P('deb',x,y,.9,rnd(-420,220),-rnd(180,520),{g:1500,r:rnd(4,9),a0:rnd(0,6),w0:rnd(-16,16),fl:rnd(910,955)});}}
    hn=i;fxdraw();if(cur.p&&!cur.p[2]&&k>.1)star(cur.p[0],cur.p[1],70*k+10,k,30);
-   on('b2',HT[5],()=>S.hit());on('b3',HT[10],()=>{S.hit();S.step();});},
-  {v:e=>{let i=-1;while(i<HN_-1&&HT[i+1]<=e)i++;const ph=i<0?9:(e-HT[i])/.058;return[1.02+.05*slow(cl(e/1.6)),400,520,i>=5&&ph<2?6*Math.exp(-ph*1.5):0,0];}});
+   on('b2',HT[0],()=>S.hit());on('b3',HT[10],()=>{S.hit();S.step();});},
+  {v:e=>{let i=-1;while(i<HN_-1&&HT[i+1]<=e)i++;const ph=i<0?9:(e-HT[i])/.058;return[1.02+.05*slow(cl(e/1.6)),400,520,i>=0&&ph<2?6*Math.exp(-ph*1.5):0,0];}});
  await stagger(d,Math.max(0,B.dmg-spent),3,0,B.dmg,0);}
