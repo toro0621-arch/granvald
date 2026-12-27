@@ -146,7 +146,7 @@ def camera(f,O,pos,X):
         if n[0]=='m':pts['tip']=w('rifle',RT);pts['base']=w('rifle',RT-RF*1.2)
         else:pts['tip']=w('cannon',CT);pts['base']=w('cannon',CT-CD*1.4)
     if who=='wolf':
-        pts.update(head=w('head',V((0,-1.33,5.62))-J['head']),chest=w('body',V((0,-1.15,.95))))
+        pts.update(eye=w('head',V((0,-1.27,5.95))-J['head']),head=w('head',V((0,-1.33,5.62))-J['head']),chest=w('body',V((0,-1.15,.95))))
         if n[:3] in('aim','rec','fro'):pts['tip']=w('gat',GTIP);pts['base']=w('gat',GTIP-GAX*1.2)
         else:pts['tip']=w('sword',STIP);pts['base']=w('sword',STIP-SAX*(STIP.dot(SAX))*.72)
     if who in('ehre','acker'):points_kn(pts,w,O,f,X)
@@ -158,6 +158,7 @@ def camera(f,O,pos,X):
     pr={}
     for k,v in pts.items():l=Rm.inverted()@(v-lo);z=max(.05,-l.z);pr[k]=[round(.5+l.x/z/vh*1000/800,4),round(.5-(l.y/z/vh-sh),4)]
     q=lambda v:[round(v.x,4),round(v.z,4),round(-v.y,4)]
+    if 'eye' in pr:pr['head']=pr.pop('eye')      # 目の光は、Tの字の横棒に置く（縦棒の下だと口が光って見える）。カメラは前のまま
     return dict(eye=q(lo),up=q(Rm.col[1]),to=q(lo-Rm.col[2]*10),vh=round(vh,5),sh=round(sh,5)),pr
 O_={};h3=lambda h:[round(h.x,4),round(h.z,4),round(-h.y,4)]
 for n,f in FIG.items():

@@ -1,10 +1,20 @@
 # ゼクト・エーレ（右手に長剣・左手に盾・背中のライフル）とアッカー（右手に猟銃をくくり付け・左手は爪）
 def wang(Fo,H):c=math.degrees((Fo.inverted()@H).to_quaternion().angle);return min(c,360-c)
+def swtw(Fo,H,ax):      # 手首の曲がり（前腕の軸から手がどれだけ折れるか）と、ひねり
+    q=(Fo.inverted()@H).to_quaternion();return math.degrees(ax.angle(q.to_matrix()@ax)),(math.degrees(2*math.atan2(V((q.x,q.y,q.z)).dot(ax),q.w))+180)%360-180
+AXR=(J['hand_R']-J['fore_R']).normalized()
+def grip_(p,W,bd,BP,P,PR,d,u,free):
+    """剣をにぎる手の向き。free＝構えや走り：刃の向きは決めず、手首がいちばん楽な向きをえらぶ。切るときは刃の向きを守り、裏表だけえらぶ"""
+    best=None
+    for a in(range(0,360,15) if free else(0,180)):
+        H=fu(d,M.Rotation(math.radians(a),3,d)@u)@fu(SAX,SED).inverted();arm(W,bd,BP,'R',P,PR,Hf=H,grip=GRS);s,t=swtw(W['fore_R'],H,AXR);c=s+.30*abs(t)
+        if best is None or c<best[0]:best=(c,H,s,t)
+    arm(W,bd,BP,'R',P,PR,Hf=best[1],grip=GRS);return best[1:]
 def twist(W,q,H,k=.45):      # 前腕も手首のひねりの半分だけついていく
     fo=W['fore_'+q];ax=(J['hand_'+q]-J['fore_'+q]).normalized();dq=(fo.inverted()@H).to_quaternion();tw=2*math.atan2(V((dq.x,dq.y,dq.z)).dot(ax),dq.w);tw=(tw+math.pi)%(2*math.pi)-math.pi;W['fore_'+q]=fo@M.Rotation(tw*k,3,ax)
 if who=='ehre':
     g=GEO['sword'];gm=g.mean(0);_,_,vt=np.linalg.svd((g-gm)[::3],full_matrices=False);SAX=V(vt[0]);SAX=SAX if SAX.y<0 else -SAX;w_=[g[(g@np.array(SAX))>1.2]@np.array(V(a)) for a in vt[1:]];SED=V(vt[1]) if np.ptp(w_[0])>np.ptp(w_[1]) else V(vt[2]);STIP=ends('sword',SAX,.10);GRS=J['sword']-J['hand_R']
-    print('剣の軸',[round(v,2) for v in SAX],'刃の側',[round(v,2) for v in SED],'幅',round(np.ptp(w_[0]),2),round(np.ptp(w_[1]),2),'先',round(STIP.dot(SAX),2))
+    print('剣と前腕の角（もと）',round(math.degrees(SAX.angle((J['hand_R']-J['fore_R'])))),'剣の軸',[round(v,2) for v in SAX],'刃の側',[round(v,2) for v in SED],'幅',round(np.ptp(w_[0]),2),round(np.ptp(w_[1]),2),'先',round(STIP.dot(SAX),2))
     DW=V((.035,.060,-1)).normalized();UPg=V((1,0,0));UPg=(UPg-DW*UPg.dot(DW)).normalized();RF=-DW;RG=(DW*285-UPg*190)*.00232;RT=DW*-2.404;REST_R=J['rifle']-J['pack'];REST_S=J['sword']-J['hand_R']
     SN0=V((.96,-.28,.014)).normalized();SGR=V((0,0,0))
 if who=='acker':
@@ -25,10 +35,7 @@ def solve_kn(p,W,bd,BP,at,w,PR,PL,X,HP,hip):
     if sw=='hand':
         d,u=w(p['wR']),w(p['uR']);P=at(p['hR']);best=None
         if p.get('gw',0)>.5:h_=V((d.x,d.y,0)).normalized();sn_=max(-1,min(.6,(p.get('gnd',.05)-P.z)/STIP.dot(SAX)));d=h_*math.sqrt(1-sn_*sn_)+V((0,0,sn_))
-        for sg in(1,-1):          # 諸刃なので、手首の曲がりが小さいほうの向きで持つ
-            H=fu(d,u*sg)@fu(SAX,SED).inverted();arm(W,bd,BP,'R',P,PR,Hf=H,grip=GRS);c=wang(W['fore_R'],H)
-            if best is None or c<best[0]:best=(c,H)
-        H=best[1];arm(W,bd,BP,'R',P,PR,Hf=H,grip=GRS);X['wr']=round(best[0]);twist(W,'R',H);W['sword']=H
+        H,sw_,tw_=grip_(p,W,bd,BP,P,PR,(-d if p.get('rv') else d).normalized(),u,p.get('fr'));X['wr']=round(sw_);X['tw']=round(tw_);twist(W,'R',H,.7);W['sword']=H if not p.get('rv') else H@M.Rotation(math.pi,3,SED)      # rv＝逆手（刃が小指の側）
     else:                         # ライフルを右手に。手は、剣の柄をにぎる形のまま銃のにぎりへ
         d,u=w(p['wR']),w(p['uR']);Hr=fu(d,u)@fu(RF,UPg).inverted();P=at(p['hR']);kn=SED if SED.dot(V((0,-1,0)))>0 else -SED;best=None
         for sg in(1,-1):

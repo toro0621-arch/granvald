@@ -41,8 +41,12 @@ if 'zekt' in sys.argv:       # 新しいゼクト（zekt3/map/zbattle.py → zbs
     for k in[k for k in M['at'] if k[:2] in('z_','b_')]:del M['at'][k];M['pt'].pop(k,None)
     G=dict(base=['idle','ev']+['y'+i for i in Y],gun=['talkg','aim','rec','front'],axe=['dash']+[f'x{i}' for i in range(4)]+[f'w{i}' for i in range(5)]+[f'f{i}' for i in range(8)],basea=['aidle','aev']+['ay'+i for i in Y])
     for c,t in(('z',.98),('b',0)):
-        for g,L in G.items():atlas(f'{c}_{g}',[(f'{c}_{n}',rd(f'{S}/z_{n}.png',t),PADW) for n in L],WW=3000 if g=='axe' else 2400)
-        M['pt'].update({f'{c}_'+n:f['pt'] for n,f in B['f'].items() if n[0]!='z'})
+        # 味方（b）は画面で左右を裏返して出すので、銃の絵は「左向きに撮った絵（L+名前）」を先に裏返して入れておく（裏返すと左手持ちに見えるため）
+        im=lambda n,g:rd(f'{S}/z_{n}.png',t) if c=='z' or g not in('base','gun') else rd(f"{S}/z_{n if n=='front' else 'L'+n}.png",t)[:,::-1].copy()
+        for g,L in G.items():atlas(f'{c}_{g}',[(f'{c}_{n}',im(n,g),PADW) for n in L],WW=3000 if g=='axe' else 2400)
+        M['pt'].update({f'{c}_'+n:f['pt'] for n,f in B['f'].items() if n[0] not in 'zL'})
+        if c=='b':
+            for n in G['base']+G['gun']:M['pt']['b_'+n]={k:[round(1-v[0],4),v[1]] for k,v in B['f'][n if n=='front' else 'L'+n]['pt'].items()}
     for k in('za','zr'):
         atlas('f_'+k,[(f'F_{k}{i}',rd(f'{S}/z_{k}{i}.png',1.05),PADW) for i in range(5)],WW=2700)
         for i in range(5):M['pt'][f'F_{k}{i}']=B['f'][f'{k}{i}']['pt']
@@ -59,6 +63,12 @@ if 'ub' in sys.argv:       # 新しいハウンド・ゴルム改・ゼクト・
             for i in range(5):M['pt'][f'F_{k}{i}']=B[f'{k}{i}']['pt'];used.add(f'{k}{i}')
         if w=='wolf':M['WW']=json.load(open(U_+'ww.json'))
         print(w,'入れていない',set(B)-used)
+if 'truck' in sys.argv:       # 整備車両（truck3/bmk.py → bshot.py）
+    U_='/home/claude/z/tk/';B=json.load(open(U_+'truck.json'))['f']
+    for k in[k for k in M['at'] if k[:2]=='t_']:del M['at'][k];M['pt'].pop(k,None)
+    G=dict(base=['talkg']+['y'+i for i in Y],ev=['ev','ev2']+[f'{k}{i}' for k in('rv','fw') for i in range(4)],drive=[f'r{i}' for i in range(8)]+[f'b{i}' for i in range(8)],gun=[f'tu{i}' for i in range(8)]+['front','frontr','aim','rec','rec2'],win=['win']+[f'win{i}' for i in range(1,7)])
+    for g,L in G.items():atlas('t_'+g,[('t_'+n,rd(f'{U_}bt/t_{n}.png'),PADW) for n in L],WW=3000)
+    M['pt'].update({'t_'+n:f['pt'] for n,f in B.items()})
 if 'wide' in sys.argv:
     fs={}
     for p in sorted(glob.glob('/home/claude/proto/bw/*_*.png')):
