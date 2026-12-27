@@ -2,7 +2,7 @@
 import sys,os,json
 from scipy.ndimage import gaussian_filter
 GAM,GAIN,SHD,SAT=1.10,.97,1.0,1.3
-PF=dict(hound='h',golm='g',cannon='k',wolf='w',ehre='e',acker='a')[os.environ['GD']];A_=sys.argv[1:];OUT=A_[0];KS=float(A_[1]);TEST='test' in A_;AN=0 if 'real' in A_ else 1;os.makedirs(OUT,exist_ok=True)
+PF=dict(hound='h',golm='g',cannon='k',wolf='w',ehre='e',acker='a',lance='l')[os.environ['GD']];A_=sys.argv[1:];OUT=A_[0];KS=float(A_[1]);TEST='test' in A_;AN=0 if 'real' in A_ else 1;os.makedirs(OUT,exist_ok=True)
 sys.argv=['x','o','64','64','x']
 """ページの確認: pv.py 出力 幅 高さ 向き,向き…"""
 import os,sys,threading,http.server,functools,re

@@ -19,6 +19,14 @@ def arms(W,bd,xR,xL,d,bR=46,bL=44):
         ua=-2-20*x+3*d;W['arm_'+q]=bd@Ry(g*OA)@Rx(ua);fo=bd@Ry(g*OA*.9)@Rx(ua-b-7*x+5*d)
         for n in {'R':('fore_R','hand_R','sword'),'L':('fore_L','hand_L','shield')}[q]:W[n]=fo
 ""","W['pack']=W['rifle']=bd")
+mk('rigl','lrun.py',1.70,16,"""        f=max(0,lift[q]*1.05+2);b=max(0,-lift[q]-3);W['sk_'+q]=hip@Rx(-min(95,f))@Ry(g*2);W['ss_'+q]=hip@Ry(g*(5+min(18,max(0,f-20)*.22)+max(0,out-10)*.8))@Rx(-min(14,f*.18));W['cl_'+q]=hip@Rx(min(50,5+b*.9))
+    a=max(lift.values());W['sk_F']=hip@Rx(-(3+.95*max(0,a)));W['sk_B']=hip@Rx(min(34,2+.75*max(0,-min(lift.values())-6)));return lift
+""","""OA=13
+def arms(W,bd,xR,xL,d,bR=46,bL=44):
+    for q,g,x,b in(('R',1,xR,bR),('L',-1,xL,bL)):
+        ua=-2-20*x+3*d;W['arm_'+q]=bd@Ry(g*OA)@Rx(ua);fo=bd@Ry(g*OA*.9)@Rx(ua-b-7*x+5*d)
+        for n in {'R':('fore_R','hand_R','sword'),'L':('fore_L','hand_L','shield')}[q]:W[n]=fo
+""","W['pack']=bd")
 mk('riga','arun.py',1.50,13,"""        pass
     a=max(lift.values());W['cl_F']=hip@Rx(-(2+.45*max(0,a-14)));return lift
 ""","""OA=10

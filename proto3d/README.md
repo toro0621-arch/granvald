@@ -345,3 +345,8 @@
 - マップ：`src/zektl3/map`（作業場所 `/home/claude/z/lm`）。`rigv.py`→`vrun.py run|walk`→`vshot.py`→`packlance.py`（鉄を暗く、紺を少し濃くして詰める）→`addlance.py`（第3〜8話の `ro.lan`。レオは第2話だけふつうのゼクト）。マップのページを作り直したら `addlance.py` をかけ直す
 - 戦闘アニメはまだない（`WA` に `lan` がないので「まだありません」と出る）
 - `pages/zektlance`：回して見るページ。格納庫にも入れてある
+
+## ゼクト・ランス（レオ）の戦闘アニメ（2026-12-27）
+- 武器は突撃槍とランスチャージの2つ（新しいモデルに銃がないので、射撃のアニメは作っていない）。絵は `src/newbattle/lposes.py`（`ub.py lance lance.json` → `ubshot.py` → `U1=lance widepack.py ub`）、走りは `lrun.py`、撮影ページは `lance.html`。味方なので、はじめから左向きに撮ってある（反転しない。槍は右手のまま）。
+- 演出は `src/lancecut.js`（`addwide.py` が入れる）。カットインの絵 `cut_leo.webp` は `talk/p_leo1.webp` を縮めたもの。
+- マップのページ：`src/addlancebt.py` をかける（レオのゼクト・ランスの id は `lan`）。マップのページを作り直したらかけ直す。
