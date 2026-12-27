@@ -1,0 +1,7 @@
+import {NodeIO} from '@gltf-transform/core';import {ALL_EXTENSIONS,EXTMeshoptCompression} from '@gltf-transform/extensions';import {quantize,reorder,weld} from '@gltf-transform/functions';import {MeshoptEncoder,MeshoptDecoder} from 'meshoptimizer';import fs from 'fs';
+await MeshoptEncoder.ready;const io=new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({'meshopt.encoder':MeshoptEncoder,'meshopt.decoder':MeshoptDecoder});
+for(const [d,f] of Object.entries({acker:'acker',caladrius:'caladrius',golm:'golm',grauwolf:'grauwolf',hound:'hound',truck:'truck',zekt:'zekt',zektc:'zektc',zektehre:'zektehre'})){const D=await io.read(`${d}/${f}.glb`),A=new Set();let v=0;for(const m of D.getRoot().listMeshes())for(const p of m.listPrimitives()){p.listSemantics().forEach(s=>A.add(s+':'+p.getAttribute(s).getComponentType()+(p.getAttribute(s).getNormalized()?'n':'')));v+=p.getAttribute('POSITION').getCount();}
+ const nn=D.getRoot().listNodes().length;
+ await D.transform(reorder({encoder:MeshoptEncoder}),quantize({pattern:/^(NORMAL|TEXCOORD_\d|TANGENT)$/,quantizeNormal:12,quantizeTexcoord:16}));
+ D.createExtension(EXTMeshoptCompression).setRequired(true).setEncoderOptions({method:EXTMeshoptCompression.EncoderMethod.QUANTIZE});
+ await io.write(`${d}/m.glb`,D);console.log(d,'頂点',v,'部位',nn,[...A].join(' '),(fs.statSync(`${d}/${f}.glb`).size/1e6).toFixed(1),'→',(fs.statSync(`${d}/m.glb`).size/1e6).toFixed(2));}

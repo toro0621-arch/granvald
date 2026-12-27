@@ -53,14 +53,15 @@ body.ls #bt{z-index:5}body.bf:not(.ls){overflow:hidden}body.bf:not(.ls) #bt{posi
 body.ls #bh{inset:auto;left:50%;top:0;width:400px;height:592px;transform-origin:0 0;transform:scale(var(--bs)) translateX(-50%);box-shadow:0 0 0 3000px #0b0e17;z-index:5}body.ls #wipe{z-index:6}
 
 #tk{position:absolute;inset:0;width:100%;height:100%;border:0;z-index:8;background:#07080c;display:none}body.tk #tk{display:block}
+/*hangar*/#hg{position:absolute;inset:0;width:100%;height:100%;border:0;z-index:9;background:#c9d0d6}body.hg #hud,body.hg #tkb,body.hg #lsb{visibility:hidden}#hgb{position:absolute;left:124px;bottom:8px;min-height:44px;padding:0 14px;font-size:15px}body.ls #hgb{display:none}@media(max-height:350px),(max-width:350px){body.ls #hud{gap:4px}body.ls #hud button{min-height:44px;padding-top:2px;padding-bottom:2px;line-height:1.15}}
 #tkb{position:absolute;left:8px;bottom:8px;min-height:44px;padding:0 14px;font-size:15px;background:#5a1a22e8}body.ls #tkb{display:none}
 #wipe{display:grid;place-items:center;color:#3a3f4c;font-size:17px}
 </style></head><body><main>
-<div id="top"><div id="stage"><canvas id="cv" width="800" height="1000"></canvas><canvas id="mm" width="560" height="310" role="img" aria-label="全体の地図。タップした場所へ画面が動きます"></canvas><div id="ml" role="status" hidden></div><button id="tkb">会話を見る</button><button id="lsb">横画面にする</button><div id="load">絵を読み込んでいます<div><i id="lb"></i></div></div></div>
+<div id="top"><div id="stage"><canvas id="cv" width="800" height="1000"></canvas><canvas id="mm" width="560" height="310" role="img" aria-label="全体の地図。タップした場所へ画面が動きます"></canvas><div id="ml" role="status" hidden></div><button id="tkb">会話を見る</button><button id="hgb">格納庫</button><button id="lsb">横画面にする</button><div id="load">絵を読み込んでいます<div><i id="lb"></i></div></div></div>
 <div id="msg"><img id="face" alt="" src="ernst.png"><div><b id="who">カラドリウス（エルンスト）</b><p id="say">青いマスをタップすると、そこまで歩きます。</p></div></div>
 <iframe id="bt" title="戦闘アニメ" allow="autoplay" tabindex="-1"></iframe><iframe id="bh" title="戦闘アニメ（前の画面）" allow="autoplay" tabindex="-1"></iframe><div id="wipe"></div></div>
 <div id="info" class="lsx"></div>
-<div id="hud" class="lsx"><button id="lsu">機体を選ぶ<small id="lsn"></small></button><button id="lsz">カメラ<small id="lzn"></small></button><button id="lst">会話</button><button id="lsm">メニュー</button><button id="lsp">縦に戻す</button></div>
+<div id="hud" class="lsx"><button id="lsu">機体を選ぶ<small id="lsn"></small></button><button id="lsz">カメラ<small id="lzn"></small></button><button id="lst">会話</button><button id="lsh">格納庫</button><button id="lsm">メニュー</button><button id="lsp">縦に戻す</button></div>
 <div id="dim" class="lsx"></div><iframe id="tk" title="会話パート" allow="autoplay" tabindex="-1"></iframe>
 <div id="ctl"><button id="lsc" class="lsx">メニューを閉じる</button>
 <section id="maps"><h2>マップをえらぶ</h2><div class="mp"><button data-m="1" aria-pressed="true">第1話<small>リンデ村</small></button><button data-m="2" aria-pressed="false">第2話<small>狼の巣</small></button><button data-m="3" aria-pressed="false">第3話<small>川の渡し</small></button><button data-m="4" aria-pressed="false">第4話<small>補給基地</small></button><button data-m="5" aria-pressed="false">第5話<small>城館の夜</small></button><button data-m="6" aria-pressed="false">第6話<small>峠道</small></button><button data-m="7" aria-pressed="false">第7話<small>兵站倉庫</small></button><button data-m="8" aria-pressed="false">第8話<small>運河の夜</small></button></div></section>
@@ -363,4 +364,10 @@ async function talk(on,n){if(on){if(inB||mbusy||Object.values(U).some(u=>u.busy)
 $('lst').onclick=$('tkb').onclick=()=>talk(true);
 addEventListener('message',e=>{if(e.source!=$('tk').contentWindow)return;if(e.data?.t=='talkClose')talk(false);if(e.data?.t=='talkEnd')talk(false,e.data.ep);});
 window.__talk=talk;
+// ---- 格納庫：開いているあいだはマップを止め、閉じたらまるごと片づける ----
+let hgWas=false;
+function hangar(on){if(on){if($('hg')||inB||mbusy||hold||Object.values(U).some(u=>u.busy))return;hgWas=LS;document.body.classList.remove('mn');const f=document.createElement('iframe');f.id='hg';f.title='格納庫';f.src='hangar/index.html';$('tk').after(f);document.body.classList.add('hg');hold=true;land(true);}
+ else if($('hg')){$('hg').remove();document.body.classList.remove('hg');hold=false;if(!hgWas)land(false);}}
+$('lsh').onclick=$('hgb').onclick=()=>hangar(true);
+addEventListener('message',e=>{if(e.data?.t=='hgClose'&&$('hg')&&e.source==$('hg').contentWindow)hangar(false);});window.__hangar=hangar;
 }</script></body></html>

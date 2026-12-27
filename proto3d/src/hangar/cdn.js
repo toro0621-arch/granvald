@@ -1,0 +1,1 @@
+const fs=require('fs');module.exports=c=>c.route('https://cdn.jsdelivr.net/npm/three@0.170.0/**',r=>r.fulfill({path:'/home/claude/proto/hg/node_modules/three/'+r.request().url().split('three@0.170.0/')[1],contentType:'text/javascript',headers:{'access-control-allow-origin':'*'}}));
