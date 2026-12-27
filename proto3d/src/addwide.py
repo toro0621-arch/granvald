@@ -163,7 +163,6 @@ function mgcase(p,x,y,r){const f=(((p.a0+p.t*p.w0)/6.2832*24|0)%24+24)%24,L=r*2.
 function fxdraw(){""")
 r("else if(p.k=='deb'){const a=","else if(p.k=='deb')p.c=='#e1aa3c'?mgcase(p,x,y,r):shard(p,x,y,r,e);\n else if(p.k=='_deb'){const a=")
 r("c:pick(['#6b5636','#4f4230','#7d6a45'])","st:1")
-r("{g:1700,r:rnd(5,11),a0:rnd(0,6),w0:rnd(-16,16)});}}","{g:1700,r:rnd(5,11),a0:rnd(0,6),w0:rnd(-16,16),st:1});}}")
 r("async function attack(q){orient(q);const a=q.k=='cal'?AL:FO,d=q.k=='cal'?FO:AL;","async function attack(q){orient(q);const a=q.k=='cal'?AL:FO,d=q.k=='cal'?FO:AL;DBK=d.k=='zekt'&&d==AL?'cannon':d.k;")
 r("P('ring',x,y,.45,0,0,{r:430*R});P('ring',x,y,.6","if(R>.9)for(let i=0;i<6;i++){const a=rnd(-2.75,-.4),v=rnd(420,900);P('deb',x+rnd(-40,40),y+rnd(-40,40),rnd(1.1,1.7),Math.cos(a)*v,Math.sin(a)*v,{g:1350,r:rnd(20,34)*Math.min(1.25,R),a0:rnd(0,6),w0:rnd(-9,9),fl:rnd(905,955)});}P('ring',x,y,.45,0,0,{r:430*R});P('ring',x,y,.6")
 # ---- 続けて戦闘すると止まるのを防ぐ：次の絵を読むあいだは、前の画面を描かない ----
@@ -244,10 +243,12 @@ r("a.k=='lance'?(q.w=='cross'?lancecharge","a==U.bru&&q.w=='cross'?skullsplit:a.
 r("U.lan={k:'lance'","U.bru.ln.cross='へへっ……いくぜぇ！';U.lan={k:'lance'")
 r("LA=a.k=='lance',im=IM[C?'cut_cal':","LA=a.k=='lance',BR=a==U.bru,im=IM[C?'cut_cal':BR?'cut_bru':")
 r("gc=C?['#0b1a44','#24499c','#7fb2ff']:","gc=C?['#0b1a44','#24499c','#7fb2ff']:BR?['#1c0a06','#8a3414','#ffb23a']:")
-r("(c=='mg'?['k_basem','k_mg']:['k_base','k_gun']):c=='melee'?","(c=='mg'?['k_basem','k_mg']:['k_base','k_gun']):al=='bru'&&c=='cross'?['b_base','b_basea','q_a','q_b','q_c']:c=='melee'?")
+r("(c=='mg'?['k_basem','k_mg']:['k_base','k_gun']):c=='melee'?","(c=='mg'?['k_basem','k_mg']:['k_base','k_gun']):al=='bru'&&c=='cross'?['b_base','b_basea','q_a','q_b']:c=='melee'?")
 r("if(m.ally=='lan'&&c=='cross'&&!IM.cut_leo)","if(m.ally=='bru'&&c=='cross'&&!IM.cut_bru)IM.cut_bru=await raw('cut_bru');if(m.ally=='lan'&&c=='cross'&&!IM.cut_leo)")
 r("if(c=='cross'&&m.ally!='lan'&&!IM.cut_cal)","if(c=='cross'&&m.ally!='lan'&&m.ally!='bru'&&!IM.cut_cal)")
-r("'l_throw','l_spear','l_pull'];","'l_throw','l_spear','l_pull','q_a','q_b','q_c'];")
+r("'l_throw','l_spear','l_pull'];","'l_throw','l_spear','l_pull','q_a','q_b'];")
 r("MIR=AL.k=='zekt'&&q.k=='cal';","MIR=AL.k=='zekt'&&q.k=='cal'&&!(AL==U.bru&&q.w=='cross');")
+# ---- 次の戦闘の絵を読みこんでいる間に前の画面を描いても止まらないように、絵がなければ飛ばす（戦闘中なら記録に残す） ----
+r("function fig(n,dx=0,dy=0,s=1,a=1){const q=M.at[n],z=s/.8;","function fig(n,dx=0,dy=0,s=1,a=1){const q=M.at[n],z=s/.8;if(!q||!IM[q[0]]){if(live)console.error('絵がない',n);return;}")
 s=s.replace('../battle/','')   # 前の戦闘画面（battle/）はなくした。front.json と plate.jpg は battle2/ にある
 open(sys.argv[2],'w').write(s)
