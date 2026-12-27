@@ -5,7 +5,7 @@ out,SZ,SO,SPP=sys.argv[1],int(sys.argv[2]),int(sys.argv[3]),int(sys.argv[4]);os.
 build()
 t=lambda v:tuple(v)
 mx=lambda v:V((-v[0],v[1],v[2]))
-PIV={'body':((0,.0,BD.Q(0,0,1005).z),'hip'),'hip':((0,.0,LG.HP.z),None),'head':(t(BD.Q(0,1535,390)),'body'),'pack':(t(BD.Q(0,1290,560)),'body')}
+PIV={'body':((0,.0,BD.Q(0,0,1005).z),'hip'),'hip':((0,.0,LG.HP.z),None),'head':(t(BD.Q(0,1535,390)+BD.HDN),'body'),'pack':(t(BD.Q(0,1290,560)),'body')}
 for q in 'RL':
     g=-1 if q=='R' else 1;PIV['cl_'+q]=(t(BD.Q(g*220,1300,1045)),'hip');PIV['sk_'+q]=(t(BD.Q(g*205,1690,1035)),'hip');PIV['ss_'+q]=(t(BD.Q(g*318,1480,1005)),'hip')
     PIV['arm_'+q]=(t(AR.PV['arm_'+q]),'body');PIV['fore_'+q]=(t(AR.PV['fore_'+q]),'arm_'+q);PIV['hand_'+q]=(t(AR.PV['hand_'+q]),'fore_'+q)

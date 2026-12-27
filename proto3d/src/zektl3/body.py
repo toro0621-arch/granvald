@@ -54,9 +54,9 @@ def chest():
     w=sy([(196,1372,900),(196,1668,900),(210,1382,900),(210,1650,900),(206,1362,1000),(206,1680,1000),(224,1375,1000),(224,1662,1000)],'met',bev=.012,seg=3)
     lathe(Q(0,1520,1000),Q(0,1520,1040),[(0,196*S),(1,196*S)],'met2',n=48,bev=0)
     # 首のまわりの、えり
-    top=[(110,1693,392),(176,1572,352),(160,1398,318)];bas=[(120,1716,462),(198,1580,405),(186,1378,380)];LP=lambda L,k=1,dy=0,cx=1545:[Q(u*k,cx+(x-cx)*k,y+dy) for u,x,y in L]+[Q(-u*k,cx+(x-cx)*k,y+dy) for u,x,y in L[::-1]]
-    co=loft([LP(bas),LP(top),LP(top,.84,2),LP(top,.80,60)],'yel',cap=False,bev=.010,seg=3,ang=20,smooth=30);[pit(co,Q(g*100,0,421),F,.030,.052) for g in(-1,1)]
-    hull(LP(top,.86,46)+LP(top,.86,70),'inner',bev=0);lathe(Q(0,1535,425),Q(0,1540,352),[(0,112*S),(.7,112*S),(.72,96*S),(1,92*S),(1,74*S),(.6,72*S)],'met2',n=48,bev=0,smooth=32)
+    top=[(110,1693,415),(176,1572,378),(160,1398,343)];bas=[(120,1716,462),(198,1580,405),(186,1378,380)];LP=lambda L,k=1,dy=0,cx=1545:[Q(u*k,cx+(x-cx)*k,y+dy) for u,x,y in L]+[Q(-u*k,cx+(x-cx)*k,y+dy) for u,x,y in L[::-1]]
+    co=loft([LP(bas),LP(top),LP(top,.84,2),LP(top,.80,60)],'yel',cap=False,bev=.010,seg=3,ang=20,smooth=30);[pit(co,Q(g*100,0,438),F,.030,.036) for g in(-1,1)]
+    hull(LP(top,.86,46)+LP(top,.86,70),'inner',bev=0);lathe(Q(0,1535,450),Q(0,1540,392),[(0,112*S),(.7,112*S),(.72,96*S),(1,92*S),(1,74*S),(.6,72*S)],'met2',n=48,bev=0,smooth=32)
     # 体の横から、おなかの後ろへまわる管
     for g in(-1,1):
         a=Q(g*300,1338,704);lathe(a-V((g*.02,0,0)),a+V((g*.075,0,0)),[(0,30*S),(1,30*S)],'met2',n=28,bev=0)
@@ -118,9 +118,12 @@ def skirts():
     a=sy([(u,X(y)+d,y) for u,y in((132,1030),(140,1338)) for d in(0,54)],'yel',bev=.011,seg=3);b=sy([(138,X(1343)-1,1343),(138,X(1343)+70,1343),(108,1256,1420),(108,1316,1420)],'yel',bev=.011,seg=3)
     line(a,[Q(0,0,1032),Q(0,0,1180),Q(0,0,1336)],BK,.009);riv(a,[(g*u,0,y) for g in(-1,1) for u,y in((98,1070),(104,1295))],BK,.023);sy([(70,1262,1418),(58,1276,1466),(70,1310,1418),(58,1310,1466),(66,1262,1440)],'met2',bev=.008)
     tone.paint(PARTS[n0:],'body',inv)
+HDN=V((0,-.04,-.175))
 def head():
     import head as HD
     n0=len(PARTS);BONE[0]='head';HD.helmet();HD.face();n1=len(PARTS);BONE[0]='body';HD.neck_only();q=HD.Q;k=.94
     P0=q(0,535,291.5);T=M.Translation(V((0,-.20,5.225)))@M.Scale(k,4)@M.Translation(V((0,0,-P0.z)));tone.paint(PARTS[n0:],'body',lambda p:((80+0,300),(560,300),(850,220)),0)
     for p in PARTS[n0:]:p.data.transform(T)
+    # 重装甲の胴と肩にあわせて、頭を沈めて少し前へ（ユーザーの希望。首を浮かせない）
+    for p in PARTS[n0:]:p.data.transform(M.Translation(HDN))
 def build():head();chest();pack();skirts()
