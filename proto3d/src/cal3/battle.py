@@ -14,6 +14,22 @@ def st(Fo,H):
     """手首の曲がり（曲げ・ひねり）"""
     q=(Fo.inverted()@H).to_quaternion();sw=math.degrees(AXR.angle(q.to_matrix()@AXR));v=V((q.x,q.y,q.z)).dot(AXR);tw=math.degrees(2*math.atan2(v,q.w));return sw,(tw+180)%360-180
 EDU=int(os.environ.get('EDU','1'))
+mir=lambda v:V((-v.x,v.y,v.z))
+GL,FL_,DL=mir(_g),mir(_f),mir(_dn);AXL=(J['hand_L']-J['fore_L']).normalized();JF=FR(FL_,-DL)
+def two(p,W,pos,bd,BP):
+    """盾を手放した左手で、銃の先台の下の縦の握りをにぎる。握りは丸い棒なので、手首がいちばん楽な回し方を選ぶ。t＝1でにぎる、0は hL の所"""
+    X=world(W,pos);o,F=HANDF('mg');Hr=W['hand_R'];gf=(Hr@F@V((0,1,0))).normalized();gu=(Hr@F@V((0,0,1))).normalized();G=X['hand_R'][1]+Hr@(o-J['hand_R'])+gf*1.86-gu*.27
+    A=BP+bd@(J['arm_L']-J['body']);l1=(J['arm_L']-J['fore_L']).length;l2=(J['fore_L']-J['hand_L']).length;pole=(bd@Pv(p.get('eL2',(1,-.2,-.9)),-1)).normalized();best=None
+    for a in range(-80,81,5):
+        ro=M.Rotation(math.radians(a),3,gu);f=ro@gf;tl=M.Rotation(math.radians(p.get('lt',16)),3,f.cross(gu));H=FR(tl@f,tl@gu)@JF.inverted();h=G-H@(GL-J['hand_L']);e,h2=ik(A,h,l1,l2,pole);fo=fr(e,h2,pole)@fr(J['fore_L'],J['hand_L'],BY).inverted()
+        q=(fo.inverted()@H).to_quaternion();sw=math.degrees(AXL.angle(q.to_matrix()@AXL));v=V((q.x,q.y,q.z)).dot(AXL);tw=(math.degrees(2*math.atan2(v,q.w))+180)%360-180;c=sw+.3*abs(tw)+300*(h-h2).length
+        if best is None or c<best[0]:best=(c,H,e,h2,(h-h2).length,sw,tw,a)
+    _,H,e,h2,miss,sw,tw,a=best;t=p['two']
+    if t<1:
+        g0=A+bd@Pv(V(p['hL'])-SHO,-1)*U_*1.1;e0,q0=ik(A,g0,l1,l2,pole);H0=fr(e0,q0,pole)@fr(J['fore_L'],J['hand_L'],BY).inverted();h=q0.lerp(h2,t);H=H0.to_quaternion().slerp(H.to_quaternion(),t).to_matrix();e,h2=ik(A,h,l1,l2,pole)
+    W['hand_L']=H;W['arm_L']=fr(A,e,pole)@fr(J['arm_L'],J['fore_L'],BY).inverted();W['fore_L']=fr(e,h2,pole)@fr(J['fore_L'],J['hand_L'],BY).inverted()@M.Rotation(math.radians(tw*.6*t),3,AXL);W['smount']=W['fore_L'];W['shield']=H
+    W['shoulder_L']=bd@M.Identity(3).to_quaternion().slerp((bd.inverted()@W['arm_L']).to_quaternion(),p.get('sl2',.24)).to_matrix()@R3((float(os.environ.get('SA',p.get('sa',0))),float(os.environ.get('SB',p.get('sb',0))),float(os.environ.get('SC_',p.get('sc',0)))))
+    ua=(e-A).normalized();print('　左手首',round(sw),round(tw),'届かない' if miss>.03 else '',round(miss,2),'ひじ',round(180-math.degrees((A-e).angle(h2-e)) if 0 else math.degrees((A-e).angle(h2-e))),end='')
 def solve(p):
     W={};pos={};wp=p['wp'];hx,hy,hz=p['hip'];hr=p['hr'];hip=R3(hr);W['hip']=hip
     zj=J['foot_R'].z+(hz-.1-.68)/5.04*LEG                      # 股関節の高さ
@@ -60,6 +76,7 @@ def solve(p):
     W['shoulder_R']=bd@M.Identity(3).to_quaternion().slerp((bd.inverted()@W['arm_R']).to_quaternion(),p.get('sr',.24)).to_matrix()
     if pull is None:hold(W,pos,wp if wp in('rifle','mg','sword') else None)
     else:hold(W,pos,'sword' if p.get('grab',1) else None)
+    if p.get('two') and wp=='mg':two(p,W,pos,bd,BP)
     X=world(W,pos)
     return W,pos,X
 Q4=lambda m:(lambda q:[round(q.x,4),round(q.z,4),round(-q.y,4),round(q.w,4)])(m.to_quaternion())
@@ -85,7 +102,7 @@ O={}
 for n,f in FIG.items():
     print(n,end='');W,pos,X=solve(f['p']);cam,pr=camera(f,X);h=pos['hip'];wp=f['p']['wp'];pl=f['p'].get('pull')
     held=None if(pl is not None and not f['p'].get('grab',1))or wp not in('rifle','mg','sword') else wp
-    O[n]=dict(hip=[round(h.x,4),round(h.z,4),round(-h.y,4)],q={k:Q4((W[a].inverted() if a else M.Identity(3))@W[k]) for k,(p,a) in PIV.items() if k not in('rifle','mg','sword')},hold=held,fist=1 if wp in('none','sword') else 0,yaw=f['yaw'],cam=cam,pt=pr,wind=f['p'].get('ws',.3),ph=f['p'].get('ph',0));print()
+    O[n]=dict(hip=[round(h.x,4),round(h.z,4),round(-h.y,4)],q={k:Q4((W[a].inverted() if a else M.Identity(3))@W[k]) for k,(p,a) in PIV.items() if k not in('rifle','mg','sword')},hold=held,fist=1 if wp in('none','sword') else 0,yaw=f['yaw'],two=1 if f['p'].get('two') is not None else 0,gr=f.get('gr'),cam=cam,pt=pr,wind=f['p'].get('ws',.3),ph=f['p'].get('ph',0));print()
 o,F=0,0;SL={}
 for k in('rifle','mg','sword'):
     o,F=HANDF(k);p=o-J['hand_R'];SL[k]=[round(p.x,4),round(p.z,4),round(-p.y,4)]+Q4(F@STF(k)[1].inverted())

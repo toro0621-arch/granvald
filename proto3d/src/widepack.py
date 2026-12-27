@@ -30,7 +30,7 @@ def rd(p,t=0):
 Y=[f'{i:02d}' for i in range(12)]
 if 'cal' in sys.argv:
     S=os.environ.get('CAL','/home/claude/cal3d/btf');B=json.load(open(os.environ.get('BT','/home/claude/cal3d/bt.json')))
-    G=dict(c_n=['ntalk','nev']+['ny'+i for i in Y],c_draw=[f'd{i}' for i in range(5)],c_base=['talk','ev']+['y'+i for i in Y],c_sword=['dash']+[f'w{i}' for i in range(5)]+[f'f{i}' for i in range(10)],c_cross=[f'g{i}' for i in range(9)]+['zan'],c_gun=['talkg','aim','rec','front'],c_gunb=[n for n in B['f'] if n[0] in 'oji' and n[1:].isdigit()],c_as1=[n for n in B['f'] if n[0] in 'zce' and n[1:].isdigit()],c_as2=[n for n in B['f'] if n[0] in 'xh' and n[1:].isdigit()],c_baseg=['gev']+['gy'+i for i in Y],c_mg=['mtalk']+[f'p{i:02d}' for i in range(8)],c_mgb=[f'g{i}' for i in range(20,26)],c_basem=['mev']+['my'+i for i in Y],c_sla=[n for n in B['f'] if n[0] in 'kl' and n[1:].isdigit()],c_slb=[n for n in B['f'] if n[0]=='q'],c_fin=[f'{k}{i}' for k in('wn','kn') for i in range(7)])
+    G=dict(c_n=['ntalk','nev']+['ny'+i for i in Y],c_draw=[f'd{i}' for i in range(5)],c_base=['talk','ev']+['y'+i for i in Y],c_sword=['dash']+[f'w{i}' for i in range(5)]+[f'f{i}' for i in range(10)],c_cross=[f'g{i}' for i in range(9)]+['zan'],c_gun=['talkg','aim','rec','front'],c_gunb=[n for n in B['f'] if n[0] in 'oji' and n[1:].isdigit()],c_as1=[n for n in B['f'] if n[0] in 'zce' and n[1:].isdigit()],c_as2=[n for n in B['f'] if n[0] in 'xh' and n[1:].isdigit()],c_baseg=['gev']+['gy'+i for i in Y],c_mg=['mtalk']+[f'p{i:02d}' for i in range(10)],c_mgb=[f'g{i}' for i in range(20,26)]+[f'r{i}' for i in range(4)],c_basem=['mev']+['my'+i for i in Y],c_sla=[n for n in B['f'] if n[0] in 'kl' and n[1:].isdigit()],c_slb=[n for n in B['f'] if n[0]=='q'],c_fin=[f'{k}{i}' for k in('wn','kn') for i in range(7)])
     if 'mg' in sys.argv:G={k:v for k,v in G.items() if k in('c_mg','c_mgb','c_basem')}      # マシンガンだけまとめ直す
     if 'as' in sys.argv:G={k:v for k,v in G.items() if k in('c_as1','c_as2')}      # 必殺技だけ
     if 'new' in sys.argv:G={k:v for k,v in G.items() if k in('c_mg','c_mgb','c_as1','c_as2','c_gunb','c_sla','c_slb')}      # 剣・マシンガン・ライフルの動き
@@ -49,7 +49,7 @@ if 'zekt' in sys.argv:       # 新しいゼクト（zekt3/map/zbattle.py → zbs
         if c=='b':
             for n in sum(G.values(),[]):M['pt']['b_'+n]={k:[round(1-v[0],4),v[1]] for k,v in B['f'][n if n=='front' else 'L'+n]['pt'].items()}
     for k in[k for k in M['at'] if k[:2]=='q_']:del M['at'][k];M['pt'].pop(k,None)
-    for g,ps in(('q_a','ad'),('q_b','k')):L=[n for n in B['f'] if n[0]=='B' and n[1] in ps];atlas(g,[('q_'+n[1:],rd(f'{S}/z_{n}.png',0),PADW) for n in L],WW=2800);M['pt'].update({'q_'+n[1:]:B['f'][n]['pt'] for n in L})      # ブルーノの必殺技
+    for g,ps in(('q_a','ad'),('q_b','k'),('q_c','rs')):L=[n for n in B['f'] if n[0]=='B' and n[1] in ps];atlas(g,[('q_'+n[1:],rd(f'{S}/z_{n}.png',0),PADW) for n in L],WW=2800);M['pt'].update({'q_'+n[1:]:B['f'][n]['pt'] for n in L})      # ブルーノの必殺技
     for k in('za','zr'):
         atlas('f_'+k,[(f'F_{k}{i}',rd(f'{S}/z_{k}{i}.png',1.05),PADW) for i in range(5)],WW=2700)
         for i in range(5):M['pt'][f'F_{k}{i}']=B['f'][f'{k}{i}']['pt']

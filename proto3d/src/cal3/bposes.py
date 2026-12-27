@@ -100,15 +100,27 @@ v3=dict(v2,hip=T(0,.45,3.90),hr=T(13,0,10),tr=T(10,0,24),hd=T(-22,0,-12),wR=T(.1
 for f in(0,3,6,8,9,10,11,12,13,14,16,18,21,24):add(f'v{f:02d}',dict(anim([(0,v0,'s'),(6,v1,'s'),(12,v2,'i'),(20,v3,'o')],f,99),ph=f*.3),Y4,C4)
 for i in range(6):     # 連射：1発ごとに銃がまっすぐ後ろへ下がり、肩・胴・頭がおくれてついてくる（銃口の向きは変えない）
     q=_r.Random(20+i);k=(1,.35,.9,.25,1,.4)[i];w=lambda v,a:T(*[x+q.uniform(-a,a) for x in v]);tx=-2.5*k;add(f't{i}',dict(v3,hip=w((0,.45-.12*k,3.90),.02),tr=T(10+tx,0,24-3*k),hd=w((-22+2*k,0,-12+3*k),.5),hR=w((2.30-.03*k,3.02-.42*k,2.30),.012),wR=T(.10,1,GZ+tx*.0175*1.1),hL=w(v3['hL'],.05),ph=i*1.05,ws=1.1),Y4,C4)
-# ---- マシンガン（2026-12-27 作り直し）：腰から肩へ構える（p）→ 滑りながら連射（g）→ 肩ごしに撃つ（r） ----
-MC=dict(d=9.5,z=4.6,h=10.4,t=7.6,x=-.5,roll=-2)
-m0=MGp(FIG['mtalk']['p'],ws=.2);m0.update(hip=T(0,0,5.05),tr=T(4,0,-4),hd=T(-4,0,4),hR=T(1.45,1.05,.35),wR=T(.05,1,-.55),hL=T(2.5,.35,-.1),eL=T(1,-.7,-.1),sn=T(-1,.10,.08),sf=.15)
-m1=dict(m0,hip=T(0,.05,4.85),hr=T(6,0,2),tr=T(10,0,8),hd=T(-13,0,-6),hR=T(1.85,2.35,2.0),eR=T(.8,-.3,-1),wR=T(.03,1,.09),uR=T(-.1,-.1,1),hL=T(2.55,.75,.15),sn=T(-1,.35,.08),fR=T(1.45,1.5,0,8,0),fL=T(-1.55,-1.7,0,28,12),ws=.5)
-for f in range(8):add(f'p{f:02d}',dict(anim([(0,m0,'s'),(5,m1,'i'),(7,dict(m1,tr=T(12,0,9),hip=T(0,.05,4.78)),'o')],f,99),wp='mg',ph=f*.3),-40,MC)
-GM=dict(d=15,z=2.4,h=14.6,t=5.6,x=-.3,roll=-2)
-m2=dict(m1,hip=T(0,.55,4.35),hr=T(12,0,6),tr=T(12,0,18),hd=T(-21,0,-14),fR=T(1.45,2.35,0,4,-2),fL=T(-1.5,-2.75,.04,22,24),hR=T(1.95,2.72,2.12),eR=T(.8,-.3,-1),hL=T(2.65,.35,.35),sn=T(-1,.20,.10),ws=1.3)
-for i in range(6):     # 1発ごとに銃が肩へ下がり、胴と頭が少しおくれて受ける。銃口の向きは変えない
-    q=_r.Random(120+i);k=(1,.35,.85,.25,1,.4)[i];w=lambda v,a:T(*[x+q.uniform(-a,a) for x in v]);tx=-2.2*k;add(f'g{i+20}',dict(m2,hip=w((0,.55-.10*k,4.35),.02),tr=T(12+tx,0,18-2.5*k),hd=T(-21+1.8*k,0,-14+2.5*k),hR=T(1.95,2.72-.30*k,2.12),wR=T(.03,1,.08+tx*.0175*1.1),ph=i*1.05),-52,GM)
+# ---- マシンガン（2026-12-27 両手持ち）：盾を地面に突き立てて手を離し（a）、左手で前の握りをにぎって（p）、腰を据えて撃つ（g） ----
+def PL(z,t=0,x=1.95,y=-1.25,yw=-16):      # 盾の場所：根もとの高さ・かたむき（地面に立てたときは z=.62）
+    c,s_=math.cos(math.radians(yw/2)),math.sin(math.radians(yw/2));a,b=math.cos(math.radians(t/2)),math.sin(math.radians(t/2));return[x,z,y,b*c,s_*a,-b*s_,c*a]
+GM=dict(d=15,z=2.2,h=14.2,t=5.5,x=.0,roll=-2);GY=float(os.environ.get('GY','-52'))
+LS=dict(fL=T(-1.4,2.55,0,8,0),fR=T(1.55,-2.55,.0,30,7))      # 左足を前、右足を後ろに開いて受ける
+q0=MGp(FIG['mtalk']['p'],ws=.4);q0.update(LS,hip=T(0,.1,4.75),hr=T(4,0,-6),tr=T(4,0,-6),hd=T(-8,0,10),hR=T(1.75,.95,1.1),eR=T(1,-.5,-.6),wR=T(.05,1,.35),uR=T(0,-.3,1),hL=T(2.6,-.2,1.35),eL=T(1,-.5,-.4),sn=T(-1,.25,.10),sf=0.)
+q1=dict(q0,hip=T(0,.1,4.35),hr=T(9,0,-10),tr=T(10,-6,-12),hd=T(-16,0,20),hL=T(2.75,-.35,-1.35),eL=T(1,-.8,.2))      # 真下へ突き下ろす
+# 手首・ひじの曲がりが自然になる所を計算で探した値（右の手首0度・左の手首1度）。銃床は右の肩、左手は前の縦の握り
+GH=dict(hR=T(1.1,1.083,1.787),wR=T(-.45,1,.339),uR=T(.345,0,1),eR=T(.518,-.163,-1.604),eL2=T(1.42,1.625,-2.114),two=1.,sl2=.06,sa=25.,sb=-35.)
+m2=dict(q1,**GH);m2.update(hip=T(0,.2,4.52),hr=T(9,0,-10),tr=T(9,0,-14),hd=T(-16,0,21),hL=T(2.0,1.5,.9),ws=1.2);m2.update(fL=T(-1.4,2.55,0,8,0),fR=T(1.55,-2.55,.0,30,7))
+PG=PL(.62,5)
+def AD(n,p,gr,yw=-50,c=GM):add(n,p,yw,c);FIG[n]['gr']=gr
+FN=[(0,q0,'s'),(4,dict(q0,hip=T(0,.05,4.95),hL=T(2.7,-.1,2.3),tr=T(0,4,-2)),'s'),(8,q1,'i')]
+for i,f in enumerate((0,3,5,7,8)):AD(f'p0{i}',dict(anim(FN,f,8),wp='mg',ph=f*.3),None)
+qf=dict(q1,**{k:GH[k] for k in('eL2','sl2')},sa=0.,sb=0.);AD('p05',dict(qf,two=0.),PG)
+_mx=lambda a,b,t:{k:(tuple(x+(y-x)*t for x,y in zip(a[k],b[k])) if isinstance(b[k],tuple) else b[k] if isinstance(b[k],str) else a.get(k,b[k])+(b[k]-a.get(k,b[k]))*t) for k in b}
+for i,t in enumerate((.3,.62,.88,1.)):AD(f'p0{6+i}',dict(_mx(dict(qf,two=0.),m2,t),ph=2+i*.4),PG)
+CM=dict(d=9.2,z=2.6,h=8.6,t=7.4,x=-.15,roll=-5)      # 下からあおる寄り
+for i in range(6):     # 1発ごとに銃が肩へ下がり、胴と頭が少しおくれて受ける
+    q=_r.Random(120+i);k=(1,.35,.85,.25,1,.4)[i];tx=-1.6*k;p=dict(m2,hip=T(q.uniform(-.02,.02),.2-.12*k,4.52),tr=T(9+tx,0,-14+1.2*k),hd=T(-16+1.6*k,0,21-1.5*k),hR=T(1.1,1.083-.16*k,1.787),ph=i*1.05);AD(f'g{i+20}',p,PG)
+    if i<4:AD(f'r{i}',p,PG,-46,CM)
 # ==== 絵コンテ CUT05・06（ライフル）：ひざ立ち → 精密照準 → 発砲 ====
 def RFp(p,**k):return dict({a:b for a,b in p.items() if a not in('pull','pb','grab','sw_')},wp='rifle',**k)
 C5=dict(d=15,z=2.9,h=14.8,t=5.75,x=-.7,roll=-1);Y5=-52
