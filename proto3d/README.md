@@ -335,3 +335,11 @@
 
 ## ゼクト・エーレとアッカーのマップの絵
 - `src/map_ehre_acker`（作業場所 `/home/claude/z`）：`mapprep.py` → `rend.sh` → `mappack2.py` → `addehre.py`。アッカーは操縦士4人ぶん（`acker_p.webp` を重ねる）
+
+## ゼクト・ランスの新しいモデル（2026-12-27、設定画 `docs/ref/zekt-lance-v1-*.jpg` から）
+- `src/zektl3`（作業場所 `/home/claude/z/ln`、資料は `ref/`：full・leg・arm・hand・body・lance・shield）。作り方はゼクト・エーレと同じ：`export.py outf 4096 2048 5`（約7分）→ `mkpage.py` → `pack.sh outf`。部位ごとの見くらべは `pv.py body|leg|arm|close|hand 出力`
+- 槍は、槍の資料の長いほう（全身の絵の短い槍ではない）。顔は今のゼクトの頭（`zekt3/head.py`）を元に2つ目（どちらもユーザーの希望）
+- 首まわりは、全身の絵の「左右の箱」ではなく、胴体の資料の「えり」に合わせてある
+- マップ：`src/zektl3/map`（作業場所 `/home/claude/z/lm`）。`rigv.py`→`vrun.py run|walk`→`vshot.py`→`packlance.py`（鉄を暗く、紺を少し濃くして詰める）→`addlance.py`（第3〜8話の `ro.lan`。レオは第2話だけふつうのゼクト）。マップのページを作り直したら `addlance.py` をかけ直す
+- 戦闘アニメはまだない（`WA` に `lan` がないので「まだありません」と出る）
+- `pages/zektlance`：回して見るページ。格納庫にも入れてある
