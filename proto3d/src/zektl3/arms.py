@@ -22,7 +22,7 @@ def shoulder(stripe):
     if stripe:
         k=lambda x,y:(1,((x-985)/345*363),30+(y-262)/353*395);a,b,c_,d=[k(*p) for p in((1207,322),(1145,565),(1105,560),(1165,325))]
         decal([A],[q(a[1],0,a[2]),q(b[1],0,b[2])],[q(d[1],0,d[2]),q(c_[1],0,c_[2])],F,'redp',.0035)
-        decal([A],[q(900,x,y) for x,y in((300,128),(238,262))],[q(900,x,y) for x,y in((262,128),(200,262))],RS,'redp',.0035)
+        decal([A],[q(900,x,y) for x,y in((242,120),(300,280))],[q(900,x,y) for x,y in((200,120),(258,280))],RS,'redp',.0035)
     # 中：四角い関節の箱と軸
     H([(u,240+s*a,y) for s in(-1,1) for u,a,y in((22,86,168),(22,108,190),(22,102,372),(22,84,392),(285,86,168),(285,108,190),(285,102,372),(285,84,392))],'met',bev=.014,seg=3)
     a,b=q(24,240,255),q(-14,240,255);lathe(a,b,[(0,76*SA),(.3,76*SA),(.34,68*SA),(.62,66*SA),(.66,58*SA),(1,56*SA)],'met2',n=56,bev=0,smooth=32);lathe(q(0,240,255),q(-64,240,255),[(0,46*SA),(1,46*SA)],'met',n=44,bev=0)
@@ -41,7 +41,7 @@ def upper():
         H([(u0+g*k,x+a,y+b) for k in(20,36) for a,b in((-60,-46),(62,-54),(80,0),(70,66),(-50,60))],'met',bev=.008)
     lathe(q(u0-44,x,y),q(u0+44,x,y),[(0,60*SA),(1,60*SA)],'met2',n=40,bev=0);H([(u0+a,x+b,y+c) for a in(-15,15) for b,c in((30,-74),(76,-70),(80,-30),(30,-30))],'met2',bev=.006);H([(u0+a,x+b,y+c) for a in(-15,15) for b,c in((30,54),(74,54),(74,84),(30,84))],'met2',bev=.006)
     # 外がわの後ろをまわる管
-    hose([q(218,178,432),q(262,120,470),q(286,72,530),q(292,48,600),q(286,64,668),q(268,104,714),q(238,150,746)],15*SA,'met2',n=16,k=6,rib=.15)
+    hose([q(216,178,432),q(246,122,470),q(262,78,530),q(266,58,600),q(262,70,668),q(252,106,714),q(236,150,746)],15*SA,'met2',n=16,k=6,rib=.15)
 def fore():
     R8=lambda y,u0,u1,x0,x1,c,d:[q(u,x,y) for u,x in((u0+c,x1),(u1-c,x1),(u1,x1-d),(u1,x0+d),(u1-c,x0),(u0+c,x0),(u0,x0+d),(u0,x1-d))]
     T=loft([R8(692,92,240,146,302,22,22),R8(722,72,276,120,334,26,28),R8(876,82,296,146,362,28,30),R8(910,96,286,166,352,28,30)],'yel',bev=.014,seg=3,ang=14)
@@ -54,15 +54,19 @@ def fore():
     lathe(q(188,256,955),q(188,262,1012),[(0,50*SA),(.5,50*SA),(.52,44*SA),(1,44*SA)],'met2',n=36,bev=0,smooth=32)
 WR0=(188,262,1020)
 PS=q(150,240,255);SPR=M.Translation(PS)@M.Rotation(math.radians(6.5),4,'Y')@M.Translation(-PS);qr=lambda *a:SPR@q(*a)
-WR=qr(*WR0);EL=qr(*EB)
+# 8面図：上腕は少し後ろへ、前腕は少し前へ。ひじが体のまん中より後ろにくる
+EL=(M.Translation(PS)@M.Rotation(math.radians(9),4,'X')@M.Translation(-PS)@SPR)@q(*EB)
+TU=M.Translation(PS)@M.Rotation(math.radians(9),4,'X')@M.Translation(-PS)@SPR;TF=M.Translation(EL)@M.Rotation(math.radians(-10),4,'X')@M.Translation(-(SPR@q(*EB)))@SPR;qf=lambda *a:TF@q(*a)
+WR=qf(*WR0);PADM=M.Translation(V((0,.03,.035)))
 SX=.765
 mir=lambda v:V((-v.x,v.y,v.z))
 PV={}
 def armor(side):
-    n=len(PARTS);BONE[0]='arm_R';shoulder(side=='L');k=len(PARTS);upper();BONE[0]='fore_R';fore();tone.paint(PARTS[n:],'arm',inv)
-    for p in PARTS[k:]:p.data.transform(SPR)
+    n=len(PARTS);BONE[0]='arm_R';shoulder(side=='L');k=len(PARTS);upper();k2=len(PARTS);BONE[0]='fore_R';fore();tone.paint(PARTS[n:],'arm',inv)
+    for p in PARTS[n:k]:p.data.transform(PADM)
+    for i,p in enumerate(PARTS[k:]):p.data.transform(TU if k+i<k2 else TF)
     if side=='L':o=PARTS[n:];mirror(o);[D.objects.remove(p) for p in o];del PARTS[n:n+len(o)]
-    s=V((-SX if side=='R' else SX,SH.y,SH.z))
+    s=V((-SX if side=='R' else SX,SH.y+.05,SH.z))
     for p in PARTS[n:]:p.data.transform(M.Translation(s))
     return s
 LD=V((-.10,-.70,-.70)).normalized()                  # 槍の先の向き
@@ -71,5 +75,5 @@ def build():
     Uo=(U-W*U.dot(W)).normalized();Bo=(Bk-W*Bk.dot(W)-Uo*Bk.dot(Uo)).normalized();G=w+(Uo*(80+6)-Bo*62)*HN.HS;HN.hand(G,W,Uo,Bk,'lance','hand_R',axis=(80,-62))
     PV.update(arm_R=s,fore_R=s+EL,hand_R=w,sword=G);WP.lance(G,W,Bo)
     s=armor('L');w=s+mir(WR);U=V((.02,-.05,-1)).normalized();W=V((-.30,-.95,0)).normalized();Bk=V((.95,-.30,0));Uo=(U-W*U.dot(W)).normalized();Bo=(Bk-W*Bk.dot(W)-Uo*Bk.dot(Uo)).normalized();G=w+(Uo*84-Bo*60)*HN.HS;HN.hand(G,W,Uo,Bk,'curl','hand_L',axis=(80,-62))
-    c=s+mir(qr(184,250,810));fd=(mir(qr(184,262,900))-mir(qr(176,232,720))).normalized();PV.update(arm_L=s,fore_L=s+mir(EL),hand_L=w,shield=c);WP.shield(c,fd)
+    c=s+mir(qf(184,250,810));fd=(mir(qf(184,262,900))-mir(qf(176,232,720))).normalized();PV.update(arm_L=s,fore_L=s+mir(EL),hand_L=w,shield=c);WP.shield(c,fd)
 def local():armor('R')

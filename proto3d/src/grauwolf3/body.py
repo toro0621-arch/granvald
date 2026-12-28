@@ -101,11 +101,16 @@ def hip():
         lathe(c(248),c(252),[(0,42*S),(1,41*S)],'met2',n=36,bev=0)
     sy([(112,420,1165),(112,700,1165),(100,440,1300),(100,680,1300),(80,500,1372),(80,620,1372)],'met2',bev=.012)
     # 前とうしろの、ぼろ布
+    # 上のはしは腰の帯の内がわにはさみ、帯の丸みにそって出てから垂れる（浮かせない）
+    def tuck(s_,uc,top,hem,f):
+        def off(u,t):
+            y=top+(hem(u)-top)*t;w=max(0,min(1,(y-1150)/150));w=w*w*(3-2*w);e=(1-min(1,abs(u-uc)/276)**2.3)**(1/2.3);b=532+s_*254*e*(.93+.065*max(0,min(1,(y-top)/45)))+s_*7*max(0,min(1,(y-1158)/20));g=f(u,t);return b*(1-w)+((b+s_*4)*.5+g*.5)*w
+        return off
     rn=random.Random(5);U=lambda a,b,n:[a+(b-a)*i/n for i in range(n+1)]
     hf=saw([(320,1500),(338,1665),(357,1712),(370,1610),(385,1530),(400,1600),(409,1652),(425,1575),(440,1512),(462,1600),(486,1716),(505,1610),(523,1535),(548,1640),(575,1618),(600,1632),(618,1600),(636,1622)])
-    BONE[0]='cl_F';f1=cloth(lambda u,x,y:QH(u-470,x,y),U(322,635,90),lambda u:1172,lambda u:hf(u)-40,lambda u,t:783+14*math.sin(u*.052+.6)*(.35+t)+7*math.sin(u*.13+t*2.2)*t-26*t)
+    BONE[0]='cl_F';f1=cloth(lambda u,x,y:QH(u-470,x,y),U(322,635,90),lambda u:1122,lambda u:hf(u)-40,tuck(1,470,1122,lambda u:hf(u)-40,lambda u,t:783+14*math.sin(u*.052+.6)*(.35+t)+7*math.sin(u*.13+t*2.2)*t-26*t),rows=34)
     hb=saw([(1263,1560),(1262,1585),(1300,1540),(1338,1480),(1360,1540),(1383,1606),(1410,1560),(1447,1470),(1470,1560),(1495,1620),(1520,1540),(1528,1490),(1555,1560),(1575,1540),(1602,1600)])
-    BONE[0]='cl_B';cloth(lambda u,x,y:QH(1438-u,x,y),U(1266,1597,90),lambda u:1150,lambda u:hb(u)-30,lambda u,t:264+12*math.sin(u*.045+1.1)*(.3+t)+6*math.sin(u*.12+t*2.5)*t-6*t)
+    BONE[0]='cl_B';cloth(lambda u,x,y:QH(1438-u,x,y),U(1266,1597,90),lambda u:1118,lambda u:hb(u)-30,tuck(-1,1438,1118,lambda u:hb(u)-30,lambda u,t:264+12*math.sin(u*.045+1.1)*(.3+t)+6*math.sin(u*.12+t*2.5)*t-6*t),rows=34)
     # 腰に巻いたくさり（2本）と、たれた1本
     BONE[0]='hip'
     el=lambda a,y,g=0,ru=300,rx=276:QH(ru*math.sin(a)+0,532+(rx+g)*math.cos(a),y);nr=lambda p:V((p.x/1.1,p.y-QH(0,532,0).y,0)).normalized()

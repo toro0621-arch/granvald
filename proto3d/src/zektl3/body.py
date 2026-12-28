@@ -25,7 +25,8 @@ def np_plane(P):
     import numpy as np;A=np.array([list(p) for p in P]);A=A-A.mean(0);return V(np.linalg.svd(A)[2][2]).normalized()
 def slab(P,t,out,m='yel',bev=.012,**k):
     P=[V(p) for p in P];c=sum(P,V())/len(P);n=np_plane(P);n=n if n.dot(V(out))>0 else -n;P=[p-n*(p-c).dot(n) for p in P];return hull(P+[p-n*t for p in P],m,bev=bev,**{'seg':3,**k}),n
-SH=Q(0,1468,522)      # 肩の受けの中心
+UPZ=.04;PKY=.12      # 上半身を少し上げる／背負い物を後ろへ（8面図に合わせる）
+SH=Q(0,1468,522)+V((0,0,UPZ))      # 肩の受けの中心
 def chest():
     BONE[0]='body';n0=len(PARTS)
     core=sy([(325,x,y) for x,y in((1345,392),(1545,392),(1668,492),(1668,660),(1610,762),(1352,762),(1299,690),(1299,430))]+[(292,x,y) for x,y in((1335,366),(1560,369),(1690,470),(1690,690),(1652,800),(1345,812),(1283,690),(1283,410))]+[(250,1650,830),(250,1350,830)],'yel',bev=.016,seg=3)
@@ -60,7 +61,7 @@ def chest():
     # 体の横から、おなかの後ろへまわる管
     for g in(-1,1):
         a=Q(g*300,1338,704);lathe(a-V((g*.02,0,0)),a+V((g*.075,0,0)),[(0,30*S),(1,30*S)],'met2',n=28,bev=0)
-        hose([Q(g*318,1340,704),Q(g*334,1318,712),Q(g*334,1278,762),Q(g*326,1254,830),Q(g*300,1256,905),Q(g*262,1300,945),Q(g*226,1352,936),Q(g*196,1392,922)],27*S,'met2',n=16,k=5,rib=.13)
+        hose([Q(g*314,1340,704),Q(g*322,1316,712),Q(g*312,1276,762),Q(g*294,1252,830),Q(g*270,1254,900),Q(g*244,1298,938),Q(g*226,1352,936),Q(g*196,1392,922)],27*S,'met2',n=16,k=5,rib=.13)
     tone.paint(PARTS[n0:],'body',inv)
 def pack():
     BONE[0]='pack';n0=len(PARTS)
@@ -77,11 +78,11 @@ def pack():
     for g in(-1,1):
         c=lambda u:Q(g*u,1207,452);r=66*S
         lathe(c(244),c(288),[(0,r),(.45,r),(.62,r*.95),(.80,r*.80),(.80,r*.62),(1,r*.58),(1,r*.42),(.88,r*.40),(.88,r*.18),(.98,r*.16),(.98,.001)],'met2',n=56,bev=0,smooth=32)
-        a=Q(g*128,1135,800);e=Q(g*128,1066,916);d=(e-a).normalized();L=(e-a).length
+        a=Q(g*128,1135,800);e=Q(g*128,1050,934);d=(e-a).normalized();L=(e-a).length
         lathe(a-d*.10,e,[(0,50*S),(.42,52*S),(.44,55*S),(.50,55*S),(.52,58*S),(1,73*S),(1,63*S),(.62,48*S)],'pipe',n=52,bev=0,smooth=32);p=a+d*L*.52;s,u,_=frame(d);mesh([p+(s*math.cos(t)+u*math.sin(t))*52*S for t in [TAU*i/36 for i in range(36)]],[tuple(range(36))],'dark',out=lambda q,d=d:d,bev=0)
         lathe(a+d*L*.50,a+d*L*.62,[(0,40*S),(1,34*S),(1,20*S),(0,20*S)],'met2',n=36,bev=0)
     # 左の排気筒：太い筒・前を向いた頭・細い管
-    U=280;c=lambda y,x=1240:Q(U,x,y);r=63*S
+    U=283;c=lambda y,x=1240:Q(U,x,y);r=70*S
     lathe(c(492),c(112),[(0,r*.94),(.02,r),(.985,r),(1,r*.88)],'met2',n=48,bev=0,smooth=32)
     lathe(c(192,1309),c(86,1309),[(0,60*S),(.07,68*S),(.90,68*S),(1,58*S)],'met2',n=48,bev=0,smooth=32);one(1,[(U+a,x,y) for a in(-50,50) for x in(1240,1300) for y in(118,186)],'met2',bev=.006)
     lathe(c(282),c(256),[(0,r*1.09),(.15,r*1.12),(.85,r*1.12),(1,r*1.09)],'met',n=48,bev=0,smooth=30);one(1,[(U+a,x,y) for a in(-14,14) for x in(1296,1316) for y in(260,278)],'met',bev=.004)
@@ -118,7 +119,7 @@ def skirts():
     a=sy([(u,X(y)+d,y) for u,y in((132,1030),(140,1338)) for d in(0,54)],'yel',bev=.011,seg=3);b=sy([(138,X(1343)-1,1343),(138,X(1343)+70,1343),(108,1256,1420),(108,1316,1420)],'yel',bev=.011,seg=3)
     line(a,[Q(0,0,1032),Q(0,0,1180),Q(0,0,1336)],BK,.009);riv(a,[(g*u,0,y) for g in(-1,1) for u,y in((98,1070),(104,1295))],BK,.023);sy([(70,1262,1418),(58,1276,1466),(70,1310,1418),(58,1310,1466),(66,1262,1440)],'met2',bev=.008)
     tone.paint(PARTS[n0:],'body',inv)
-HDN=V((0,-.04,-.175))
+HDN=V((0,.085,-.175+UPZ))
 def head():
     import head as HD
     n0=len(PARTS);BONE[0]='head';HD.helmet();HD.face();n1=len(PARTS);BONE[0]='body';HD.neck_only();q=HD.Q;k=.94
@@ -126,4 +127,18 @@ def head():
     for p in PARTS[n0:]:p.data.transform(T)
     # 重装甲の胴と肩にあわせて、頭を沈めて少し前へ（ユーザーの希望。首を浮かせない）
     for p in PARTS[n0:]:p.data.transform(M.Translation(HDN))
-def build():head();chest();pack();skirts()
+def neck_blocks():
+    """首の両わきの、紺のブロック（全身の資料）"""
+    BONE[0]='body';n0=len(PARTS)
+    for g in(-1,1):
+        P=lambda u,x,z:V((g*u,-x,z))
+        o=hull([P(u,x,z) for u in(.275,.545) for x,z in((.10,5.215),(.38,5.27),(.55,5.215),(.615,5.13),(.60,5.03),(.42,4.98),(.10,5.0))]+[P(.25,.36,5.12),(P(.25,.55,5.06))],'yel',bev=.022,seg=3)
+        p=hull([P(u,x,z) for u in(.33,.50) for x,z in((.20,5.255),(.36,5.29),(.36,5.24),(.20,5.21))],'yel',bev=.010);rivet(o,P(.50,5,5.09),F,.016)
+        line(o,[P(u,5,5.165) for u in(.24,.42,.56)],F,.007)
+    tone.paint(PARTS[n0:],'body',inv)
+def build():
+    n=len(PARTS);head();a=len(PARTS);chest();b=len(PARTS);pack();c=len(PARTS)
+    for p in PARTS[a:b]:p.data.transform(M.Translation(V((0,0,UPZ))))
+    for p in PARTS[b:c]:p.data.transform(M.Translation(V((0,PKY,UPZ))))
+    BONE[0]='pack';hull([V((s*u,y,z)) for s in(-1,1) for u,y,z in((.36,.30,5.10),(.36,.52,5.10),(.36,.30,4.42),(.36,.52,4.42))],'met2',bev=.02)
+    neck_blocks();skirts()

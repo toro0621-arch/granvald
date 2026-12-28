@@ -67,13 +67,13 @@ def lance(G,W,X):
 def sm(P):
     for _ in range(2):P=[P[0]]+[q for a,b in zip(P,P[1:]) for q in(a.lerp(b,.25),a.lerp(b,.75))]+[P[-1]]
     return P
-SS=.0018
+SS=.00172;SXW=1.36     # 盾は全身の資料（4面図・8面図とも）に合わせて、部品の資料より横に広い
 def shield(c,fd):
     """c=前腕のまん中 fd=前腕の向き（下へ）"""
-    BONE[0]='shield';n0=len(PARTS);n=V((.87,-.49,.04)).normalized();up=V((0,.17,1));up=(up-n*up.dot(n)).normalized();r=up.cross(n).normalized()   # r=後ろ向き（表から見て左）
+    BONE[0]='shield';n0=len(PARTS);n=V((.94,-.34,.03)).normalized();up=V((0,.17,1));up=(up-n*up.dot(n)).normalized();r=up.cross(n).normalized()   # r=後ろ向き（表から見て左）
     if r.y<0:r=-r
-    O=c+n*.40-up*.02;CY=470
-    P=lambda x,y,h=0:O+(r*x-up*(y-CY))*SS+n*h          # x=横（0がまん中）
+    O=c+n*.40-up*.02+V((0,-.08,0));CY=470
+    P=lambda x,y,h=0:O+(r*x*SXW-up*(y-CY))*SS+n*h          # x=横（0がまん中）
     half=[(194,37),(296,230),(296,935),(165,1212)];full=lambda L:[(x,y) for x,y in L]+[(-x,y) for x,y in L[::-1]]
     def ins(L,d):
         N=len(L);o=[]

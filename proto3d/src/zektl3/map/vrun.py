@@ -56,8 +56,8 @@ def legs(W,hip,HP,F):
 OA=13
 def arms(W,bd,xR,xL,d,bR=24,bL=14):
     """右＝槍を腰だめにかまえて、少しだけ振る（穂先は前）。左＝盾をかまえて、少しだけ振る。x は −1（後ろ）〜1（前）"""
-    ur=2-10*xR+3*d;W['arm_R']=bd@Ry(5)@Rx(ur);W['fore_R']=W['hand_R']=W['sword']=bd@Ry(3)@Rx(ur-bR-3*xR+4*d)
-    ul=-2-9*xL+2*d;W['arm_L']=bd@Ry(-9)@Rx(ul);W['fore_L']=W['hand_L']=W['shield']=bd@Ry(-12)@Rx(ul-bL-3*xL+3*d)
+    ur=2-10*xR+3*d;W['arm_R']=bd@Ry(5)@Rx(ur);W['fore_R']=W['hand_R']=W['sword']=bd@Ry(7)@Rx(ur-bR-3*xR+4*d)
+    ul=-2-9*xL+2*d;W['arm_L']=bd@Ry(-9)@Rx(ul);W['fore_L']=W['hand_L']=W['shield']=bd@Ry(-14)@Rx(ul-bL*.6-3*xL+3*d)
 def pose(T):
     T%=2;u=T%1;sg=1 if T<1 else -1;s=math.cos(math.pi*(T-(.06 if WALK else .05)));n=nod(u);d=drop(u);sw=side2(T);W={}
     ln=3 if WALK else 6;zz=z(u);zz=zz*c['sink']*(.95 if WALK else 1 if zz<0 else .9)*U*(.72 if WALK else .80)          # 前かがみは控えめ（上から見て変にならないように）
