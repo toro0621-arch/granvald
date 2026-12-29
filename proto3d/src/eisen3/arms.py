@@ -157,5 +157,5 @@ def gunhands():
     """銃をにぎる手（銃の座標で作る）"""
     import weapon as WP
     P,X,Y,Z=WP.GP,WP.GX,WP.GY,WP.GZ          # X=銃口へ Y=銃の上 Z=銃の右
-    Wd=(X*.86+Y*.51).normalized();U=(X*.51-Y*.86).normalized();o,u=HN.hand(P(937,142,2),Wd,U,Z,'fire','hand_R2',axis=(80,-62),spread=(4,2,0,0));PV['hand_R2']=o;PV['U_R2']=u
+    Wd=(X*.64+Y*.77).normalized();U=(X*.77-Y*.64).normalized();o,u=HN.hand(P(937,142,2),Wd,U,Z,'fire','hand_R2',axis=(80,-62),spread=(4,2,0,0));PV['hand_R2']=o;PV['U_R2']=u
     U=(-Z*.0+Z*1.0+X*.25).normalized();Wd=(X-Z*.25).normalized();o,u=HN.hand(P(655,121,0),Wd,U,-Y,'fore','hand_L2',axis=(80,-62));PV['hand_L2']=o;PV['U_L2']=u

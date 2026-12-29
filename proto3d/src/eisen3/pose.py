@@ -28,7 +28,7 @@ def setup(pv):
     R=(fr(ma-mb,bk)@fr(la-lb,WP.GZ).inverted()).to_4x4();rest['gun']=T_((ma+mb)/2)@R@T_(-(la+lb)/2)
     rest['hand_R2']=rest['hand_L2']=rest['gun']
     MT['rest']=rest;aim(P,rest,pv)
-YAW=-57.8;PIT=4;GU=-107;GXp=572.7;GYp=337.2;PR=(-1.07,-.48,.36);GD=.035
+PL=(.45,-.95,-.1);YAW=-52;PIT=3;GU=-90;GXp=547;GYp=342;PR=(-1.65,.14,-.06);GD=.035
 def ik(S,E,Wp,T,pole):
     """肩 S から T へ手首を届かせる。戻り値＝上腕と前腕の行列"""
     a=(E-S).length;b=(Wp-E).length;d=T-S;L=d.length;print('届く距離 %.2f / %.2f'%(L,a+b));L=min(L,(a+b)*.998);d=d.normalized();c=(a*a-b*b+L*L)/(2*L);h=math.sqrt(max(0,a*a-c*c));p=V(pole);p=(p-d*p.dot(d)).normalized();return S+d*c+p*h,S+d*L
@@ -39,13 +39,16 @@ def aim(P,rest,pv):
     # 銃：右わきの下に床尾をはさむ。前へまっすぐ、ほんの少し上向き
     x=V((GD,-1,math.sin(math.radians(PIT))));g=gunat(x,(0,0,1),Q(GU,GXp,GYp),(937,142,2));A['gun']=g
     for k in('hand_R2','hand_L2'):A[k]=g.copy()
-    for s,pole in(('R',PR),('L',(.75,-.10,-.75))):
+    for s,pole in(('R',PR),('L',PL)):
         S,E,W=[P[k+s] for k in('arm_','fore_','hand_')];u=(g.to_3x3()@V(pv['U_'+s+'2'])).normalized();o=g@V(P['hand_'+s+'2']);T=o-u*.035;S1=B@S
         e1,w1=ik(S,E,W,T,pole) if 0 else ik(S1,E,W,T,pole) if 0 else ik_(S1,(E-S).length,(W-E).length,T,pole)
-        A['arm_'+s]=T_(S1)@mini(B.to_3x3()@(E-S),e1-S1)@B.to_3x3().to_4x4()@T_(-S)
+        A['arm_'+s]=T_(S1)@mini(B.to_3x3()@(E-S),e1-S1)@B.to_3x3().to_4x4()@T_(-S)   # 肩の板のかたむき用
         hq=B.to_3x3().to_quaternion().slerp(A['arm_'+s].to_3x3().to_quaternion(),.42);A['lam_'+s]=T_(S1)@hq.to_matrix().to_4x4()@T_(-S);hq=B.to_3x3().to_quaternion().slerp(A['arm_'+s].to_3x3().to_quaternion(),.22);A['pad_'+s]=T_(S1)@hq.to_matrix().to_4x4()@T_(-S)
-        R0=A['arm_'+s].to_3x3().to_4x4();fd=R0.to_3x3()@(W-E);R1=mini(fd,w1-e1)@R0
-        tw={'R':TW[0],'L':TW[1]}[s];R1=M.Rotation(math.radians(tw),4,(w1-e1).normalized())@R1;A['fore_'+s]=T_(e1)@R1@T_(-E);A['hand_'+s]=A['fore_'+s].copy()
+        # 腕の「ひじの軸」を、曲がる面にそろえる（ひじの円盤とひじ当てが横を向かないように）
+        import arms as AR_;MX=M.Diagonal((-1,1,1)) if s=='L' else M.Identity(3);rf=lambda d,f:MX@AR_.rb(MX@V(d),MX@V(f)).to_3x3()@MX
+        r0=lambda D,F:MX@AR_.rb(D[s],F[s]).to_3x3()@MX;ua,fa=(e1-S1).normalized(),(w1-e1).normalized()
+        fit=lambda R,v,to:mini(R@v,to)@R.to_4x4()                     # 最後に、手首・ひじの位置へぴったり向ける
+        A['arm_'+s]=T_(S1)@fit(rf(ua,fa)@r0(AR_.DU,AR_.FU).inverted(),E-S,ua)@T_(-S);R1=fit(rf(fa,-ua)@r0(AR_.DF,AR_.FF).inverted(),W-E,fa);A['fore_'+s]=T_(e1)@R1@T_(-E);A['hand_'+s]=A['fore_'+s].copy()
     # 盾は背中、斧槍は横の地面に立てる
     A['shield']=A['shgrip']=SHB(P,B);A['sword']=T_(Q(-196,588,0)-V((P['sword'].x,P['sword'].y,Q(0,0,0).z)));MT['aim']=A
 TW=[0,0];RE=[]
