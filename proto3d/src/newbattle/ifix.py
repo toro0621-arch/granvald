@@ -16,17 +16,17 @@ def ev(p,p0,full=0):
         for g_ in Gs:
             P=Gs[g_]@np.array(o[g_][0]).T+np.array(o[g_][1]);pn+=max(0,dep(k,W,o,P).max()-(.10 if g_!='shield' else .0))*(0 if k=='body' and g_=='arm_L' else .8)
     C['pn']=(pn*14)**2
-    hd=np.array(o['head'][1]+o['head'][0]@V((0,-.1,.35)));sc=np.array(o['shield'][1]+o['shield'][0]@V(GEO['shield'].mean(0)));fw=(sc-hd);C['face']=(max(0,1.55-np.linalg.norm(fw))*7)**2
+    hd=np.array(o['head'][1]+o['head'][0]@V((0,-.1,.35)));sc=np.array(o['shield'][1]+o['shield'][0]@V(GEO['shield'].mean(0)));fw=(sc-hd);C['face']=(max(0,(1.9 if p0 is NS['KY'].get('w0') else 1.55)-np.linalg.norm(fw))*7)**2
     dv=0;ref=REF[id(p0)];tip=np.array(S+o['sword'][0]@STIP);bl=np.array(o['sword'][0]);C['dir']=(max(0,math.degrees(math.acos(max(-1,min(1,float(bl[:,2]@ref[1][:,2]))))) -9)*.3)**2+(max(0,math.degrees(math.acos(max(-1,min(1,float(-bl[:,1]@-ref[1][:,1])))))-22)*.12)**2;C['tip']=(np.linalg.norm(tip-ref[0])*2.2)**2
     yw=YW.get(p0_n(p0))
     if yw is not None:
         a=math.radians(yw);cd=np.array([-math.sin(a),-math.cos(a),0.]);h_=np.array(o['head'][1]+o['head'][0]@V((0,-.35,.40)));q_=[]
         for g_ in('fore_R','fore_L','shield','arm_R','hand_R'):
-            P=GEO[g_][::29]@np.array(o[g_][0]).T+np.array(o[g_][1])-h_;t_=P@cd;d_=np.linalg.norm(P-np.outer(t_,cd),axis=1);q_.append(np.clip(.62-d_[t_>0],0,None).max(initial=0))
-        C['cam']=(sum(q_)*9)**2
+            P=GEO[g_][::29]@np.array(o[g_][0]).T+np.array(o[g_][1])-h_;t_=P@cd;d_=np.linalg.norm(P-np.outer(t_,cd),axis=1);q_.append(np.clip(.85-d_[t_>0],0,None).max(initial=0))
+        C['cam']=(sum(q_)*18)**2
     C['hi']=(max(0,o['hand_R'][1].z-o['arm_R'][1].z+(.55 if p0 is NS['KY'].get('u2') else .25))*9)**2*(p0 is NS['KY'].get('u2') or p0 is NS['KY'].get('u3'))+(max(0,o['fore_R'][1].z-o['arm_R'][1].z+.2)*9)**2*(p0 is NS['KY'].get('u3'))+(max(0,1.9-abs(float(sc[0]-hd[0]))-abs(float(sc[2]-hd[2])))*5)**2*(p0 is NS['KY'].get('u2'));C['low']=(max(0,.05-shf[:,2].min())*20)**2;C['tr']=sum((a-b)**2 for a,b in zip(p['tr'],p0['tr']))*.004
     return (sum(C.values()),C,X) if full else sum(C.values())
-REF={};YW=dict(w0=30,w1=30,j0=60,c0=56)
+REF={};YW=dict(w0=58,c0=56)
 def p0_n(p):return next((k for k,v in NS['KY'].items() if v is p),None)
 def ref(p0):
     W,pos,X=solve(p0);o=world(W,pos);q=X['pos']['sword'];l=V((q[0],-q[2],q[1]));S=o['hand_R'][1]+o['hand_R'][0]@l;REF[id(p0)]=(np.array(S+o['sword'][0]@STIP),np.array(o['sword'][0]))

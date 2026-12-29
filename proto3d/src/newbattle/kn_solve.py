@@ -38,16 +38,20 @@ def solve_kn(p,W,bd,BP,at,w,PR,PL,X,HP,hip):
         if 'wW' in p:d=Pv(V(p['wW'])).normalized()      # 走っていても、穂先の向きは変えない
         if p.get('gw',0)>.5:h_=V((d.x,d.y,0)).normalized();sn_=max(-1,min(.6,(p.get('gnd',.05)-P.z)/STIP.dot(SAX)));d=h_*math.sqrt(1-sn_*sn_)+V((0,0,sn_))
         H,sw_,tw_=grip_(p,W,bd,BP,P,PR,(-d if p.get('rv') else d).normalized(),u,p.get('fr'));X['wr']=round(sw_);X['tw']=round(tw_);twist(W,'R',H,.7);W['sword']=H if not p.get('rv') else H@M.Rotation(math.pi,3,SED)      # rv＝逆手（刃が小指の側）
+    elif p.get('rb',0)>.5:        # 剣は地面、銃はまだ背中。右手だけが動く
+        d,u=w(p['wR']),w(p['uR']);H,sw_,tw_=grip_(p,W,bd,BP,at(p['hR']),PR,d,u,1);X['wr']=round(sw_);X['tw']=round(tw_);twist(W,'R',H,.7)
+        A=BP+bd@(J['arm_R']-J['body']);hp=A+W['arm_R']@(J['fore_R']-J['arm_R']);hp=hp+W['fore_R']@(J['hand_R']-J['fore_R']);W['rifle']=bd;X['pos']['rifle']=[round(REST_R.x,4),round(REST_R.z,4),round(-REST_R.y,4)]
+        q=p['plant'];S_=fu(V(q[3:6]).normalized(),V(q[6:9]))@fu(SAX,SED).inverted();Sp=V((-q[0]*U_,-q[1]*U_,q[2]*U_))-S_@STIP;W['sword']=S_;l=H.inverted()@(Sp-hp);X['pos']['sword']=[round(l.x,4),round(l.z,4),round(-l.y,4)]
     else:                         # ライフルを右手に。手は、剣の柄をにぎる形のまま銃のにぎりへ
         d,u=w(p['wR']),w(p['uR']);Hr=fu(d,u)@fu(RF,UPg).inverted();P=at(p['hR']);kn=SED if SED.dot(V((0,-1,0)))>0 else -SED;best=None
         for sg in(1,-1):
             H=fu(u,d*sg)@fu(SAX,SED).inverted();arm(W,bd,BP,'R',P,PR,Hf=H,grip=GRS);c=wang(W['fore_R'],H)
             if best is None or c<best[0]:best=(c,H)
-        H=best[1];arm(W,bd,BP,'R',P,PR,Hf=H,grip=GRS);X['wr']=round(best[0]);twist(W,'R',H)
+        H=best[1];arm(W,bd,BP,'R',P,PR,Hf=H,grip=GRS);s_,t_=swtw(W['fore_R'],H,AXR);X['wr']=round(s_);X['tw']=round(t_);twist(W,'R',H,.7)
         A=BP+bd@(J['arm_R']-J['body']);hp=A+W['arm_R']@(J['fore_R']-J['arm_R']);hp=hp+(W['fore_R'])@(J['hand_R']-J['fore_R']);G_=hp+H@GRS;W['rifle']=Hr;pk=BP+bd@(J['pack']-J['body'])
         l=bd.inverted()@(G_-Hr@RG-pk);X['pos']['rifle']=[round(l.x,4),round(l.z,4),round(-l.y,4)]
         # 剣は、すぐ横の地面に突き立てておく
-        q=p['plant'];S_=fu(V(q[3:6]).normalized(),V((1,0,0)))@fu(SAX,SED).inverted();tip=V((-q[0]*U_,-q[1]*U_,q[2]*U_));Sp=tip-S_@STIP;W['sword']=S_;l=H.inverted()@(Sp-hp);X['pos']['sword']=[round(l.x,4),round(l.z,4),round(-l.y,4)]
+        q=p['plant'];S_=fu(V(q[3:6]).normalized(),V(q[6:9]))@fu(SAX,SED).inverted();tip=V((-q[0]*U_,-q[1]*U_,q[2]*U_));Sp=tip-S_@STIP;W['sword']=S_;l=H.inverted()@(Sp-hp);X['pos']['sword']=[round(l.x,4),round(l.z,4),round(-l.y,4)]
     if who=='lance':      # spin＝槍を軸で回す／off＝槍を手放したあと／only＝槍だけ／gz＝地面より下を描かない
         if p.get('spin'):W['sword']=W['sword']@M.Rotation(math.radians(p['spin']),3,SAX)
         X['vis']['sword']=0 if p.get('off',0)>.5 else 1;X['only']='sword' if p.get('only') else '';X['gz']=1 if p.get('gz') else 0

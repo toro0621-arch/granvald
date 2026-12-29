@@ -84,6 +84,14 @@ x2=dict(x0,hip=T(0,-.1,5.1),hr=T(2,0,2),tr=T(-4,0,6),hd=T(-6,0,0),hR=T(2.8,1.8,1
 x3=dict(x0,hip=T(0,0,5.3),hr=T(0,0,2),tr=T(-2,0,4),hd=T(-4,0,-4),hR=T(2.7,1.2,1.75),eR=T(.8,-.7,-1),wR=T(0,0,1),wW=T(.12,-.46,.88),fR=T(1.4,.6,0,10,0),fL=T(-1.35,-.9,0,18,6))
 xm=dict(x2,hR=T(2.85,1.5,2.3),eR=T(.8,-.6,-.8),wW=T(.08,.35,1))
 for f in range(9):add(f'x{f:02d}',an([(0,x0,'s'),(2,x1,'s'),(4,x2,'o'),(6,xm,'l'),(8,x3,'o')],f),46,XC)
+# 槍だけ（地面に刺さった姿。x00 と同じ場所・同じカメラ）と、手ぶらで走ってきて、止まりながら槍へ手をのばす絵
+add('xl',dict(x0,only=1),46,XC)
+OR=dict(DR,off=1,sw='hand',fr=1,rv=0,lean=T(8,0,10),hd=T(-14,0,-8));OR.pop('wW',0)
+for i in range(16):
+    c=math.cos(math.pi*2*i/16);add(f'o{i:02d}',dict(OR,gait=2*i/16,cl=14.+6*math.cos(math.pi*4*i/16),hR=T(2.75,.35-1.15*c,.55+.35*abs(c)),eR=T(.5,-1,-.4),wR=T(.1,.45+.2*c,.85),uR=T(0,-1,.4)),46,XC)
+xo=dict(x0,off=1,wW=x0['wW'])
+q0=dict(xo,hip=T(0,-.35,4.9),hr=T(-5,0,2),tr=T(-6,0,4),hd=T(4,0,-4),hR=T(2.85,.55,.95),wR=T(0,.5,-.8),fR=T(1.5,1.9,.0,-6,0),fL=T(-1.45,-1.5,0,20,14),cl=-12.);q1=dict(q0,hip=T(0,-.15,4.75),hr=T(2,0,4),tr=T(3,0,12),hd=T(2,0,-6),hR=T(2.8,1.35,.75),fR=T(1.5,1.4,0,4,0),cl=6.)
+for f in range(7):add(f'q{f}',an([(0,q0,'s'),(3,q1,'s'),(6,xo,'o')],f),46,XC)
 for n,f in FIG.items():
     c=dict(f['cam'])
     for k in('x','roll'):

@@ -23,10 +23,16 @@ async function knightslash(a,d,B){const hf=!!B.hit,cy=d.cy||0;talk(a,a.ln.melee)
   if(hf)on('hit',H_/24,()=>{S.hit();S.boom(.5);cur.h=cur.e;gash(X0,Y0,110,.9,.8);P('ring',X0,Y0,.45,0,0,{r:420});P('glow',X0,Y0,.4,0,0,{r:460,c:'w'});for(let j=0;j<6;j++)P('deb',X0+rnd(-90,90),Y0+rnd(-110,110),rnd(.7,1.2),rnd(-200,600),-rnd(160,800),{g:1700,r:rnd(8,18),a0:rnd(0,6),w0:rnd(-15,15),fl:rnd(915,960),t:-.035});});
   fxr=stop?.12:1;if(stop)star(X0,Y0,320,1,25);fxdraw();if(!hf)big('MISS',(f-6)/24,190);},{v:e=>{const h=H_/24,t=e-h;return[1.0+(hf&&t>=0?.08*Math.exp(-t*3.6):.02),500,520,!hf||t<0?4:24*Math.exp(-Math.max(0,t-.16)*6),hf&&t>=0&&t<.042?.85:hf?cl((e*24-X_E.length-SP+4+3)/3)**2*.9:0];}});
  if(hf)await stagger(d,B.dmg,1,1);else await evadeEnd(d);}
+// 武器を地面に立てて、背中の銃を取り、構えるまで。T＝突き立てる・つかむ・前へ回す・構え終わる（コマ）。絵は1コマずつ。最後の絵は、撃つときの絵（aim）と同じ姿・同じカメラ
+async function drawgun(a,P_,N,T,px){const HG_=hor(15,a.k=='eisen'?4.6:3.2,a.k=='eisen'?16.4:15.4,a.k=='eisen'?6:5.6)-HY,F0=2.5,FR=25,N_=i=>P_+String(Math.max(0,Math.min(N-1,i|0))).padStart(2,0);
+ await cut((N+F0+5)/FR,e=>{const f=e*FR-F0,i=Math.max(0,Math.min(N-1,f|0)),dx=wide?-20:-50*slow(cl((f-T[1])/8));wr(()=>bg(a.cx-19+.25*slow(cl(e/1.3)),0,0),['big',1.5,HG_]);shade([[330+dx,925,190,32]],.6);
+  if(f>T[0]-2&&f<T[0]+1||f>T[2]-1&&f<T[3]-1)fig(N_(i-1),dx,0,1,.26);fig(N_(i),dx);
+  on('t',(T[0]+F0)/FR,()=>{S.stomp();S.ping();cur.h=cur.e;dust(px+dx,12);rocks(px+dx,930,8,.6);P('ring',px+dx,925,.35,0,0,{r:230,sq:.24,c:'w'});});on('v',(T[0]+4+F0)/FR,S.servo);on('g',(T[1]+F0)/FR,()=>{S.cock();});on('w',(T[1]+2+F0)/FR,()=>{S.swing();noise(.25,350,1300,.3,'bandpass');});on('k',(T[3]+F0)/FR,()=>{S.load();cur.k=cur.e;});fxdraw();},
+  {v:e=>[1.0+.05*slow(cl(e/1.2)),400,480,(cur.h!=null?14*Math.exp(-(e-cur.h)*11):0)+(cur.k!=null?5*Math.exp(-(e-cur.k)*14):0)]});}
 // ライフル：剣を地面に突き立ててから、背中の銃を取る
-async function knightgun(a,d,B){talk(a,a.ln.shot);S.servo();const HP_=hor(15,3,15,5.4)-HY;
- await cut(1.0,e=>{const f=e*24,n='e_'+(f<5?'p0':f<14?'p1':'p2');wr(()=>bg(a.cx-19,0,0),['big',1.5,HP_]);shade([[330,925,170,32]],.6);const k=f<5?f/5:0;fig(n,40,-10*k*k);if(f>=5&&f<7)fig('e_p0',40,0,1,.3);
-  on('t',5/24,()=>{S.stomp();S.ping();cur.h=cur.e;dust(235,12);rocks(235,930,8,.6);P('ring',235,925,.35,0,0,{r:230,sq:.24,c:'w'});});on('u',14/24,()=>{S.cock();});fxdraw();},{v:e=>[1.05+.03*e,380,520,cur.h!=null?14*Math.exp(-(e-cur.h)*11):0]});
+async function knightgun(a,d,B){talk(a,a.ln.shot);S.servo();
+ // 1カットで：剣を突き立てる → 手をはなして背中へ → 銃をつかんで前へ回す → 肩の高さにかまえる
+ await drawgun(a,'e_r',25,[6,14,17,22],235);
  await gun(a,d,B);}
 // ---- 名誉の突撃：盾をかまえて突進 → 盾で打ちはらう → 突き → 突き抜けて剣を払う → 後ろで爆発 ----
 async function honor(a,d,B){const hf=!!B.hit,cy=d.cy||0,h0=d.hp;let spent=0;const drain=p=>{const v=Math.min(h0-1,Math.round(B.dmg*p));if(v>spent){d.hp=h0-v;spent=v;hp();}};

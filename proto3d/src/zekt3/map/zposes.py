@@ -103,6 +103,9 @@ add('Bn0',gn,62,HB_,1.);add('Bn1',mix2(gn,gh,.6),62,HB_,1.);add('Bh0',gh,62,HB_,
 add('Bh1',dict(gh,hip=T(0,-.42,4.55),hr=T(-3,0,0),tr=T(-5,0,14),hd=T(3,0,-6),hR=T(1.40,1.95,2.0),wR=T(-.08,1,.34)),62,HB_,1.);add('Bh2',dict(gh,hip=T(0,-.22,4.62),hr=T(1,0,0),tr=T(0,0,17),hd=T(-3,0,-7),hR=T(1.38,2.2,1.92),wR=T(-.09,1,.20)),62,HB_,1.)
 add('Bc0',dict(gh,tr=T(8,0,24),hd=T(-10,0,-14)),66,dict(d=9.4,z=7.4,h=8.2,t=8.0,x=1.2),1.)
 import json as _js,os as _os
+# ライフルの両手の構え（左手は開いて、弾倉の前を下から支える）は zsup.py で探した値（zsup.json）で上書きする
+if _os.path.exists('/home/claude/z/zm/zsup.json') and not _os.environ.get('NOSUP'):
+    for n,v in _js.load(open('/home/claude/z/zm/zsup.json')).items():FIG[n]['p'].pop('sup',None);FIG[n]['p'].update({k:(tuple(x) if isinstance(x,list) else x) for k,x in v.items()})
 # 撃つポーズの銃口は、画面の上で水平にそろえる（zlevel.py で探した値。下や上を向いて撃っているように見えないように）
 if _os.path.exists('/home/claude/z/zm/glev.json') and not _os.environ.get('NOLEV'):
     for n,v in _js.load(open('/home/claude/z/zm/glev.json')).items():FIG[n]['p']['wR']=(*FIG[n]['p']['wR'][:2],v)
@@ -119,3 +122,4 @@ for n in ['idle','ev','talkg','aim','rec']+[f'y{i:02d}' for i in range(12)]+['da
         if k in c:c[k]=-c[k]
     if 'muz' in c:c['muz']=(c['muz'][0],-c['muz'][1],c['muz'][2]);c['look']=(-c['look'][0],*c['look'][1:])
     FIG['L'+n]=dict(f,yaw=-f['yaw'],cam=c)
+exec(open('/home/claude/z/zm/tzoom.py').read()) if _os.environ.get('TZOOM') else None

@@ -206,7 +206,7 @@ r("mul('#a8b6cc');fig(F);const[x,y]=pt(F),q=cl((e-.25)/.65)","mul('#a8b6cc');fig
 r("if(e>.3&&e<.58){const f=1-Math.abs(e-.44)/.14","if(!AC_&&e>.3&&e<.58){const f=1-Math.abs(e-.44)/.14")
 r("fig(f0>.03?R:A,-D*20*Math.exp(-f0*7))","fig(AC_&&f0>.17?p+'rec2':f0>.03?R:A,-D*(AC_?46:20)*Math.exp(-f0*7))")
 r("'k_base','k_gun','k_basem','k_mg'];","'k_base','k_gun','k_basem','k_mg','e_base','e_cleave','e_gun','e_fang','e_fangb','a_base','a_gun','a_wide'];")
-r("m.foe?.m=='graywolf'?['w_base'","m.foe?.m=='ehre'?['e_base',...({melee:['e_cleave'],cross:['e_fang','e_fangb']}[e]||['e_gun'])]:m.foe?.m=='acker'?['a_base','a_gun','a_wide']:m.foe?.m=='graywolf'?['w_base'")
+r("m.foe?.m=='graywolf'?['w_base'","m.foe?.m=='ehre'?['e_base',...({melee:['e_cleave'],cross:['e_fang','e_fangb']}[e]||['e_gun','e_draw'])]:m.foe?.m=='acker'?['a_base','a_gun','a_wide']:m.foe?.m=='graywolf'?['w_base'")
 r("if(m.foe?.m=='graywolf'&&e=='cross'&&!IM.cut_gert)","if(m.foe?.m=='ehre'&&e=='cross'&&!IM.cut_johann)IM.cut_johann=await raw('cut_johann');if(m.foe?.m=='graywolf'&&e=='cross'&&!IM.cut_gert)")
 # ---- 整備車両（新しいモデル）は src/truckcut.js ----
 r("const dustOnce=",open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'truckcut.js')).read()+"const dustOnce=")
@@ -231,7 +231,7 @@ r("EH=a.k=='ehre',im=IM[C?'cut_cal':","EH=a.k=='ehre',LA=a.k=='lance',im=IM[C?'c
 r("gc=C?['#0b1a44','#24499c','#7fb2ff']:","gc=C?['#0b1a44','#24499c','#7fb2ff']:LA?['#0c1626','#3a5a86','#f0c84a']:")
 r("ehre:'#a02a3c',","ehre:'#a02a3c',lance:'#66788f',")
 r("else if(k=='gw'&&AL.k=='truck'){","else if(k=='gw'&&AL.k=='lance'){const z=(wide?1.14:1.02)+.07*q;g.save();g.translate(400-400*z,(wide?345:380)-330*z);g.scale(z,z);fig('l_win');g.restore();}else if(k=='gw'&&AL.k=='truck'){")
-r("al=='cla'?(c=='mg'","al=='lan'?['l_base',...(w('cal')?(c=='cross'?['l_chg','l_run','l_cut6']:c=='shot'?['l_throw','l_spear','l_pull']:['l_run','l_stab']):[])]:al=='cla'?(c=='mg'")
+r("al=='cla'?(c=='mg'","al=='lan'?['l_base',...(w('cal')?(c=='cross'?['l_chg','l_run','l_cut6']:c=='shot'?['l_throw','l_spear','l_pull','l_carry']:['l_run','l_stab']):[])]:al=='cla'?(c=='mg'")
 r("if(m.foe?.m=='ehre'&&e=='cross'&&!IM.cut_johann)","if(m.ally=='lan'&&c=='cross'&&!IM.cut_leo)IM.cut_leo=await raw('cut_leo');if(m.foe?.m=='ehre'&&e=='cross'&&!IM.cut_johann)")
 r("'a_base','a_gun','a_wide'];","'a_base','a_gun','a_wide','l_base','l_run','l_stab','l_chg','l_cut6','l_throw','l_spear','l_pull'];")
 r("if(c=='cross'&&!IM.cut_cal)","if(c=='cross'&&m.ally!='lan'&&!IM.cut_cal)")
@@ -272,9 +272,9 @@ r("FO==U.ehre||FO==U.acker?'gm'","FO==U.ehre||FO==U.eisen||FO==U.acker?'gm'")
 r("glow(X_,Y_,190*f,'r',f);}}else if(k=='gw'&&AL.k=='lance')","glow(X_,Y_,190*f,u.k=='eisen'?'o':'r',f);}}else if(k=='gw'&&AL.k=='lance')")
 r("EK=a.k=='ehre',AC_=","EK=a.k=='ehre'||a.k=='eisen',AC_=")
 r("if(D>0)glow(hx,hy,90*f,'r',f);","if(D>0)glow(hx,hy,90*f,a.k=='eisen'?'o':'r',f);")
-r("K_.add(k);}for(const k of m.foe?.m=='ehre'?","K_.add(k);}for(const k of m.foe?.m=='eisen'?['i_base',...({melee:['i_run','i_cleave'],cross:['i_guard','i_rise','i_smash']}[e]||['i_gun'])]:m.foe?.m=='ehre'?") if "K_.add(k);}for(const k of m.foe?.m=='ehre'?" in s else r("for(const k of m.foe?.m=='ehre'?","for(const k of m.foe?.m=='eisen'?['i_base',...({melee:['i_run','i_cleave'],cross:['i_guard','i_rise','i_smash']}[e]||['i_gun'])]:m.foe?.m=='ehre'?")
+r("K_.add(k);}for(const k of m.foe?.m=='ehre'?","K_.add(k);}for(const k of m.foe?.m=='eisen'?['i_base',...({melee:['i_run','i_cleave'],cross:['i_guard','i_march','i_spin']}[e]||['i_gun','i_draw'])]:m.foe?.m=='ehre'?") if "K_.add(k);}for(const k of m.foe?.m=='ehre'?" in s else r("for(const k of m.foe?.m=='ehre'?","for(const k of m.foe?.m=='eisen'?['i_base',...({melee:['i_run','i_cleave'],cross:['i_guard','i_march','i_spin']}[e]||['i_gun','i_draw'])]:m.foe?.m=='ehre'?")
 r("if(m.foe?.m=='ehre'&&e=='cross'&&!IM.cut_johann)","if(m.foe?.m=='eisen'&&e=='cross'&&!IM.cut_dietrich)IM.cut_dietrich=await raw('cut_dietrich');if(m.foe?.m=='ehre'&&e=='cross'&&!IM.cut_johann)")
-r("'q_o','k_stern'];","'q_o','k_stern','i_base','i_run','i_cleave','i_gun','i_guard','i_rise','i_smash'];")
+r("'q_o','k_stern'];","'q_o','k_stern','i_base','i_run','i_cleave','i_gun','i_draw','i_guard','i_march','i_spin','l_carry','e_draw'];")
 # ---- 破片を細かく：大きい1枚を「小さめの本体＋細かいかけら」に分ける。細かいほど速く飛び出し、空気ですぐ減速してぱらぱら落ちる。最後は消えぎわをぼかす ----
 r("const P=(k,x,y,d,vx=0,vy=0,o={})=>fx.push({k,x,y,d,vx,vy,t:0,sd:Math.random()*99|0,...o});","""const P=(k,x,y,d,vx=0,vy=0,o={})=>{if(k=='deb'&&o.c!='#e1aa3c')return debris(x,y,d,vx,vy,o);fx.push({k,x,y,d,vx,vy,t:0,sd:Math.random()*99|0,...o});};
 function debris(x,y,d,vx,vy,o){const R=Math.random,st=o.st,r=o.r||10,add_=(k,q)=>fx.push({k:'deb',x,y,d,vx,vy,t:0,sd:R()*99|0,...o,...q});add_('deb',{r:Math.min(r*(st?.68:.60),st?14:16)*(.85+.3*R())});
@@ -283,6 +283,18 @@ function debris(x,y,d,vx,vy,o){const R=Math.random,st=o.st,r=o.r||10,add_=(k,q)=
 r("function shard(p,x,y,r,e){","""const DBM=new Map();function debmip(im,w){if(w>=70)return[im,1];const k=w>=34?2:w>=16?4:8;let q=DBM.get(im);if(!q)DBM.set(im,q={});if(!q[k]){const W_=im.naturalWidth||im.width,H_=im.naturalHeight||im.height;let c=im;for(let j=2;j<=k;j*=2){const m=canv(W_/j,H_/j),x=m.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(c,0,0,W_/j,H_/j);c=m;}q[k]=c;}return[q[k],k];}
 function shard(p,x,y,r,e){""")
 r("if(!st&&e<.3)glow(x,y,w*.34,'o',.55*(1-e/.3));g.save();g.translate(x,y);g.rotate(n+a*.22);g.drawImage(st?IM.deb:debimg(DBK),f*160,i*160,160,160,-w/2,-w/2,w,w);g.restore();","if(!st&&e<.3&&(r>5||p.sd%3==0))glow(x,y,Math.max(5,w*.34),'o',.55*(1-e/.3));const[im,k]=debmip(st?IM.deb:debimg(DBK),w),c=160/k;g.save();g.globalAlpha=Math.min(1,(1-e)*6);g.translate(x,y);g.rotate(n+a*.22);g.drawImage(im,f*c,i*c,c,c,-w/2,-w/2,w,w);g.restore();")
+# ---- 地面：画面の下のはしより先は、絵の最後の1行を引きのばさず、折り返して続ける（寄りの画面で縦じまに見えた） ----
+r("for(let y=Math.max(y0,HY+4);y<1000;){const st=y<HY+40?2:4,","for(let y=Math.max(y0,HY+4);y<1170;){const st=y<HY+40?2:y<996?4:6,ys=y<996?y:1992-y,")
+r("h=Math.min(st+1,1000-y),hh=y>=1000-st?90:h;","h=st+1,hh=h;")
+s=s.replace("(y-y0)*q,(b-a)*s,h*q","(ys-y0)*q,(b-a)*s,h*q")
+# ---- 整備車両の画面だけ、家や木を大きくする（車は機体の半分くらいの背なので、機体用の家のままだと車のほうが大きく見える）。目印は、整備車両の立ち位置 cx=525 ----
+r("const lvl=b=>","const TKS=2.6,tkbg=(k,cx,v)=>{const y1=M.bg[k][1];g.save();g.translate(400*(1-TKS),y1*(1-TKS));g.scale(TKS,TKS);tile(LV[k][lvl(v*FP/DZ[k])],...M.bg[k],1600+(cx-525)*FP/DZ[k]/TKS);g.restore();};\nconst lvl=b=>")
+r("for(const k of['e','d','c','b','a'])t(k);}","for(const k of['e','d','c','b','a'])cx>400?tkbg(k,cx,v):t(k);}")
+r("f:'mat',P:'t_',D:-1,cx:1","f:'mat',P:'t_',D:-1,cx:525,_:1")
+r("b.k=='lance'||b.k=='cannon'&&m.turns[0].w=='mg'?b.idle","b.k=='lance'||b.k=='ehre'||b.k=='eisen'||b.k=='cannon'&&m.turns[0].w=='mg'?b.idle")
+# ---- エーレとアイゼンは、銃を取って構えるまでを1カットで動かす（knightgun・musket）ので、gun() の最初の2カットは飛ばす ----
+r("await cut(EK?.55:AC_?.9:1.45,e=>{bg(","if(!EK)await cut(AC_?.9:1.45,e=>{bg(")
+r("talk();S.cock();\n await cut(.55,e=>{wr(()=>bg(a.cx+D*1.4)","talk();S.cock();\n if(!EK)await cut(.55,e=>{wr(()=>bg(a.cx+D*1.4)")
 # ---- 次の戦闘の絵を読みこんでいる間に前の画面を描いても止まらないように、絵がなければ飛ばす（戦闘中なら記録に残す） ----
 r("function fig(n,dx=0,dy=0,s=1,a=1){const q=M.at[n],z=s/.8;","function fig(n,dx=0,dy=0,s=1,a=1){const q=M.at[n],z=s/.8;if(!q||!IM[q[0]]){if(live)console.error('絵がない',n);return;}")
 s=s.replace('../battle/','')   # 前の戦闘画面（battle/）はなくした。front.json と plate.jpg は battle2/ にある

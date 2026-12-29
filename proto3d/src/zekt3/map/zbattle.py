@@ -58,6 +58,9 @@ def solve(p):
     elif axm=='two':arm(W,bd,BP,'L',pt(p.get('gl',gL)),PL,ax=dz)
     elif axm=='left' or p.get('grab'):arm(W,bd,BP,'L',pt(p['gl']),PL,ax=dz)
     elif axm=='rest':pass
+    elif p.get('og') and wp=='rifle':       # 開いた左手で、弾倉の前（og＝銃床の端からの長さ）を下から支える。ogt＝手の斜め具合
+        d,u=(rf[0]@RF).normalized(),(rf[0]@RU).normalized();dd=M.Rotation(math.radians(p.get('ogt',0)),3,u)@d;f_=dd.cross(u).normalized();k=AR_['L'];Wl=k['W'].normalized();fl=(k['f']-Wl*k['f'].dot(Wl)).normalized();H=fr3(dd,f_,dd.cross(f_))@fr3(Wl,fl,Wl.cross(fl)).inverted()
+        arm(W,bd,BP,'L',rf[1]+d*p['og']-H@(fl*-.012+Wl.cross(fl)*-.097),PL,Hf=H)
     elif p.get('sup') and wp=='rifle':
         d,u=rf[0]@RF,rf[0]@RU;arm(W,bd,BP,'L',rf[1]+d*p['sup']-u*.20,PL,ax=d)
     else:arm(W,bd,BP,'L',at(p['hL'],'L'),PL)
@@ -96,7 +99,7 @@ for n,f in FIG.items():
         return o[k]
     for k in PIV:
         if k not in SK:go(k)
-    cam,pr=camera(f,o,rf,axe);O[n]=dict(hip=h3(pos['hip']),q={k:Q((W[a].inverted() if a else M.Identity(3))@W[k]) for k,(_,a) in PIV.items() if k not in SK},rf=h3(rf[1])+Q(rf[0]),ax=h3(axe[1])+Q(axe[0]),rest=1 if r_ else 0,yaw=f['yaw'],cam=cam,pt=pr)
+    cam,pr=camera(f,o,rf,axe);O[n]=dict(oh=1 if f['p'].get('og') and not f['p'].get('free') and f['p'].get('axm') not in('two','left','rest') and not f['p'].get('grab') and f['p'].get('wp','rifle')=='rifle' else 0,hip=h3(pos['hip']),q={k:Q((W[a].inverted() if a else M.Identity(3))@W[k]) for k,(_,a) in PIV.items() if k not in SK},rf=h3(rf[1])+Q(rf[0]),ax=h3(axe[1])+Q(axe[0]),rest=1 if r_ else 0,yaw=f['yaw'],cam=cam,pt=pr)
     b=[m for m in MISS if m[1]>.1 or m[2]>75]
     if b:print(n,b)
 json.dump(dict(k=KS,f=O),open(OUTJ,'w'));print(len(O))
