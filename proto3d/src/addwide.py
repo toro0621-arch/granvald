@@ -260,6 +260,21 @@ r("if(m.ally=='bru'&&c=='cross'&&!IM.cut_bru)","if(m.ally=='otto'&&c=='cross'&&!
 r("m.ally!='bru'&&!IM.cut_cal)","m.ally!='bru'&&m.ally!='otto'&&m.ally!='cla'&&!IM.cut_cal)")
 r("'q_b','q_c'];","'q_b','q_c','q_o','k_stern'];")
 r("&&!(AL==U.bru&&q.w=='cross')","&&!((AL==U.bru||AL==U.otto)&&q.w=='cross')")
+# ---- 第3話・第5話のボス：アイゼンヴァハト（ディートリヒ）は src/eisencut.js（絵は i_。newbattle/iposes.py） ----
+r("const dustOnce=",open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'eisencut.js')).read()+"const dustOnce=")
+r("a.k=='ehre'?(q.w=='melee'?knightslash","a.k=='eisen'?(q.w=='melee'?halberd:q.w=='cross'?ironguard:musket):a.k=='ehre'?(q.w=='melee'?knightslash")
+r("u.k=='acker'||u.k=='lance'){u.Q=u.P","u.k=='acker'||u.k=='lance'||u.k=='eisen'){u.Q=u.P")
+r("U.acker={k:'acker'","U.eisen={k:'eisen',P:'i_',D:1,cx:24,who:'ディートリヒ',f:'dietrich',idle:'i_idle',ln:{melee:'参る！',cross:'私の後ろには、守るべき者がいる。',shot:'足を止めてもらおう。'},dn:'ぐっ……ここまでか。',g:'o'};U.acker={k:'acker'")
+r("CL=a==U.cla,im=IM[C?'cut_cal':","CL=a==U.cla,EN=a.k=='eisen',im=IM[C?'cut_cal':EN?'cut_dietrich':")
+r("EH?['#2a0610','#8c1f34','#f0c869']:","EN?['#14100c','#6a2a22','#e0a860']:EH?['#2a0610','#8c1f34','#f0c869']:")
+r("lance:'#66788f',","lance:'#66788f',eisen:'#6d6a62',")
+r("FO==U.ehre||FO==U.acker?'gm'","FO==U.ehre||FO==U.eisen||FO==U.acker?'gm'")
+r("glow(X_,Y_,190*f,'r',f);}}else if(k=='gw'&&AL.k=='lance')","glow(X_,Y_,190*f,u.k=='eisen'?'o':'r',f);}}else if(k=='gw'&&AL.k=='lance')")
+r("EK=a.k=='ehre',AC_=","EK=a.k=='ehre'||a.k=='eisen',AC_=")
+r("if(D>0)glow(hx,hy,90*f,'r',f);","if(D>0)glow(hx,hy,90*f,a.k=='eisen'?'o':'r',f);")
+r("K_.add(k);}for(const k of m.foe?.m=='ehre'?","K_.add(k);}for(const k of m.foe?.m=='eisen'?['i_base',...({melee:['i_run','i_cleave'],cross:['i_guard','i_rise','i_smash']}[e]||['i_gun'])]:m.foe?.m=='ehre'?") if "K_.add(k);}for(const k of m.foe?.m=='ehre'?" in s else r("for(const k of m.foe?.m=='ehre'?","for(const k of m.foe?.m=='eisen'?['i_base',...({melee:['i_run','i_cleave'],cross:['i_guard','i_rise','i_smash']}[e]||['i_gun'])]:m.foe?.m=='ehre'?")
+r("if(m.foe?.m=='ehre'&&e=='cross'&&!IM.cut_johann)","if(m.foe?.m=='eisen'&&e=='cross'&&!IM.cut_dietrich)IM.cut_dietrich=await raw('cut_dietrich');if(m.foe?.m=='ehre'&&e=='cross'&&!IM.cut_johann)")
+r("'q_o','k_stern'];","'q_o','k_stern','i_base','i_run','i_cleave','i_gun','i_guard','i_rise','i_smash'];")
 # ---- 次の戦闘の絵を読みこんでいる間に前の画面を描いても止まらないように、絵がなければ飛ばす（戦闘中なら記録に残す） ----
 r("function fig(n,dx=0,dy=0,s=1,a=1){const q=M.at[n],z=s/.8;","function fig(n,dx=0,dy=0,s=1,a=1){const q=M.at[n],z=s/.8;if(!q||!IM[q[0]]){if(live)console.error('絵がない',n);return;}")
 s=s.replace('../battle/','')   # 前の戦闘画面（battle/）はなくした。front.json と plate.jpg は battle2/ にある

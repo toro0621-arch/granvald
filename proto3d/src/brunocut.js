@@ -8,7 +8,7 @@ const BCOL=[[.55,'255,190,120',.34],[.80,'255,248,232',.85]];
 async function skullsplit(a,d,B){const hf=!!B.hit,h0=d.hp,cy=d.cy||0;let spent=0;const drain=p=>{const v=Math.min(h0-1,Math.round(B.dmg*p));if(v>spent){d.hp=h0-v;spent=v;hp();}};
  const HC_=pt(d.idle,'head',0,.94),CC_=pt(d.idle,'chest',0,.94),yn=i=>d.Q+'y'+String(i).padStart(2,0);
  // 敵を傾けて描く（t＝角度、胸のあたりを中心に回す）
- const foe=(n,ex,ey,t=0,al=1)=>{if(!t)return fig(n,ex,ey,.94,al);g.save();g.translate(CC_[0]+ex,CC_[1]+ey);g.rotate(t);g.translate(-CC_[0]-ex,-CC_[1]-ey);fig(n,ex,ey,.94,al);g.restore();};
+ const foe=(n,ex,ey,t=0,al=1)=>{if(ey<-40)n=nosh(n);if(!t)return fig(n,ex,ey,.94,al);g.save();g.translate(CC_[0]+ex,CC_[1]+ey);g.rotate(t);g.translate(-CC_[0]-ex,-CC_[1]-ey);fig(n,ex,ey,.94,al);g.restore();};
  const spray=(x,y,n,dir,sp=.5,pw=1)=>{for(let j=0;j<n;j++){const t=dir+gs()*sp,v=rnd(400,2300)*pw;P('spark',x+rnd(-14,14),y+rnd(-14,14),rnd(.18,.6),Math.cos(t)*v,Math.sin(t)*v,{g:1000,dr:1.3,w:pick([2,3,4,6]),c:pick(['#ffebbe','#ffc86e','#ffffff'])});}};
  const bits=(x,y,n)=>{for(let j=0;j<n;j++)P('deb',x+rnd(-40,40),y+rnd(-40,40),rnd(.8,1.3),rnd(-640,420),-rnd(200,900),{g:1700,r:rnd(7,18),a0:rnd(0,6),w0:rnd(-15,15),fl:rnd(915,960)});};
  await cutin(a,'ドライシュラーク');talk(a,a.ln.cross);S.boost();

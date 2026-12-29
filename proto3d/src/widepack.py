@@ -27,6 +27,9 @@ def rd(p,t=0):
     if a.shape[0]!=800:
         k=800/a.shape[0];f=a[...,3:].astype(np.float32)/255;b=np.dstack([a[...,:3]*f,a[...,3:]]).astype(np.float32);b=cv2.resize(b,(round(a.shape[1]*k),800),interpolation=cv2.INTER_AREA);f=np.maximum(b[...,3:]/255,1/255);b[...,:3]/=f;a=np.clip(b,0,255).astype(np.uint8)
     return feather(a)
+def lit(a):
+    """鉄の機体（アイゼンヴァハト）：暗い所を少し持ち上げる"""
+    c=a[...,:3].astype(np.float32)/255;a[...,:3]=(np.clip(c**.86*1.08,0,1)*255).astype(np.uint8);return a
 Y=[f'{i:02d}' for i in range(12)]
 if 'cal' in sys.argv:
     S=os.environ.get('CAL','/home/claude/cal3d/btf');B=json.load(open(os.environ.get('BT','/home/claude/cal3d/bt.json')))
@@ -55,11 +58,11 @@ if 'zekt' in sys.argv:       # 新しいゼクト（zekt3/map/zbattle.py → zbs
         for i in range(5):M['pt'][f'F_{k}{i}']=B['f'][f'{k}{i}']['pt']
 if 'ub' in sys.argv:       # 新しいハウンド・ゴルム改・ゼクト・キャノン（newbattle/ub.py → ubshot.py）
     U_='/home/claude/z/ub/';N_=lambda B,p:[n for n in B if n.rstrip('0123456789')==p]
-    for w,p,gs in(('hound','h',dict(base=['idle','ev','y'],gun=['talkg','aim','rec'],wide=['front','w'],drill=['dash','f','gr'])),('golm','g',dict(base=['idle','ev','win','y'],cannon=['talkg','k','aim','rec'],wide=['front'],walk=['s'],hammer=['w','f'])),('cannon','k',dict(base=['idle','ev','y'],gun=['talkg','k','aim','rec','front'],basem=['mtalk','mev','my'],mg=['maim','mrec','mfront'],stern=['s'])),('wolf','w',dict(base=['idle','ev','win','y'],wide=['front'],gun=['talkg','aim','rec'],run=['s','w'],cleave=['f'],fang=['low','d'],fangb=['u','j','v','q'])),('ehre','e',dict(base=['idle','ev','win','y'],cleave=['k','s','f'],gun=['p','talkg','aim','rec','front'],fang=['h','d','b'],fangb=['n','z'])),('acker','a',dict(base=['idle','ev','win','y'],gun=['talkg','aim','rec'],wide=['front','cp'])),('lance','l',dict(base=['idle','ev','win','y'],run=['k','s'],stab=['f'],chg=['h','g','front','p'],cut6=['z'],throw=['u','w','v'],spear=['j'],pull=['x']))):
+    for w,p,gs in(('hound','h',dict(base=['idle','ev','y'],gun=['talkg','aim','rec'],wide=['front','w'],drill=['dash','f','gr'])),('golm','g',dict(base=['idle','ev','win','y'],cannon=['talkg','k','aim','rec'],wide=['front'],walk=['s'],hammer=['w','f'])),('cannon','k',dict(base=['idle','ev','y'],gun=['talkg','k','aim','rec','front'],basem=['mtalk','mev','my'],mg=['maim','mrec','mfront'],stern=['s'])),('wolf','w',dict(base=['idle','ev','win','y'],wide=['front'],gun=['talkg','aim','rec'],run=['s','w'],cleave=['f'],fang=['low','d'],fangb=['u','j','v','q'])),('eisen','i',dict(base=['idle','ev','win','y'],run=['k','s'],cleave=['f'],gun=['p','talkg','aim','rec','front'],guard=['h','m','b'],rise=['u','w'],smash=['j'])),('ehre','e',dict(base=['idle','ev','win','y'],cleave=['k','s','f'],gun=['p','talkg','aim','rec','front'],fang=['h','d','b'],fangb=['n','z'])),('acker','a',dict(base=['idle','ev','win','y'],gun=['talkg','aim','rec'],wide=['front','cp'])),('lance','l',dict(base=['idle','ev','win','y'],run=['k','s'],stab=['f'],chg=['h','g','front','p'],cut6=['z'],throw=['u','w','v'],spear=['j'],pull=['x']))):
         if os.environ.get('U1') and w not in os.environ['U1'].split(','):continue
         B=json.load(open(U_+w+'.json'))['f'];used=set()
         for k in[k for k in M['at'] if k[:2]==p+'_']:del M['at'][k];M['pt'].pop(k,None)
-        for g,ps in gs.items():L=[n for q in ps for n in N_(B,q)];used|=set(L);atlas(f'{p}_{g}',[(f'{p}_{n}',(air if w=='wolf' and n in('j1','j2','v00','v01','v02','v03','v04') else lambda q:q)(rd(f'{U_}o_{w}/{p}_{n}.png')),PADW) for n in L],WW=2800)
+        for g,ps in gs.items():L=[n for q in ps for n in N_(B,q)];used|=set(L);atlas(f'{p}_{g}',[(f'{p}_{n}',(air if w=='wolf' and n in('j1','j2','v00','v01','v02','v03','v04') else lambda q:q)(lit(rd(f'{U_}o_{w}/{p}_{n}.png')) if w=='eisen' else rd(f'{U_}o_{w}/{p}_{n}.png')),PADW) for n in L],WW=2800)
         M['pt'].update({f'{p}_'+n:f['pt'] for n,f in B.items() if n[:2] not in('ha','hr')})
         for k in('ha','hr') if w=='hound' else():
             atlas('f_'+k,[(f'F_{k}{i}',rd(f'{U_}o_{w}/h_{k}{i}.png'),PADW) for i in range(5)],WW=2700)

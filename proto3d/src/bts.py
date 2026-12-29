@@ -4,7 +4,7 @@ from PIL import Image,ImageDraw
 from playwright.sync_api import sync_playwright
 P=os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../pages/e1map'))
 out,vp,gap,sc=sys.argv[1],sys.argv[2],int(sys.argv[3]),sys.argv[4].split(',');W,H=map(int,vp.split('x'));CW=int(sys.argv[5]) if len(sys.argv)>5 else 430;C=int(sys.argv[6]) if len(sys.argv)>6 else 5
-HP=dict(cal=4000,bru=2200,otto=2200,mat=3000,cla=2400,leo=3000,lan=2600,zekt=2200,hound=1500,golm=5000,graywolf=5500,ehre=4500,acker=1400)
+HP=dict(cal=4000,bru=2200,otto=2200,mat=3000,cla=2400,leo=3000,lan=2600,zekt=2200,hound=1500,golm=5000,graywolf=5500,ehre=4500,eisen=7000,acker=1400)
 class Q(http.server.SimpleHTTPRequestHandler):
     def log_message(s,*a):pass
 sv=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Q,directory=P));threading.Thread(target=sv.serve_forever,daemon=True).start()

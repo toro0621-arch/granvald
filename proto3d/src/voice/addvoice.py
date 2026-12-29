@@ -66,4 +66,6 @@ r("on('ck',.44,()=>{S.cock();S.load();});","on('ck',.44,()=>{S.cock();S.load();s
 k=s.index('// CUT6 重い3発'); q=s.index('\n',k); s=s[:q+1]+" shout(a,2);\n"+s[q+1:]                 # オットー：重い3発
 k=s.index('// CUT3 空へ向けて、立てつづけに撃ち上げる'); q=s.index('\n',k); s=s[:q+1]+" shout(a,1);\n"+s[q+1:]  # クラーラ：撃ち上げ
 r("talk(a,'これで、終わりです！');S.servo();const HD=","shout(a,2);S.servo();const HD=")
+r("S.fly();S.boost();\n await cut((BX.length+SB","shout(a,1);S.fly();S.boost();\n await cut((BX.length+SB")      # ディートリヒ：盾ごと突っこむ
+r("talk(a,'一歩も、通さん！');S.servo();","shout(a,2,.75);S.servo();")                      # ディートリヒ：振りかぶり
 open(p,'w').write(s); print('ok',len(s))

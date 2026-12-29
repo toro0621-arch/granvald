@@ -363,7 +363,17 @@
 - 腰の布は、上のはしをベルト（帯）の内がわにはさんでから垂らす（浮かせない。ユーザーの指摘）。グラウヴォルフの布も同じ直し（`grauwolf3/body.py` の `tuck`）
 - 8面図との見くらべ：`src/sheet8`。`dump.py <作業場所> 出力.npz [cloth]` → `run.py ln|ew|sz|szb`（設定画・モデル・重ねた絵。青＝設定画だけ、赤＝モデルだけ）、`zm.py` は目盛りつきの拡大。`ras.c` は `gcc -O3 -march=native -shared -fPIC -o ras.so ras.c -lm`
 - マップ：`src/eisen3/map`（作業場所 `/home/claude/z/xm`）・`src/schutze3/map`（`/home/claude/z/ym`）。`rigv.py`→`vrun.py run|walk`→`vshot.py`→`src/map_eisen_schutze/packunit.py e1map src 作業場所 eisen|schutze` → `addes.py e1map`（アイゼンは第3話・第5話の敵、ニーナのシュッツェは第4〜8話の味方。マップのページを作り直したら `addlance.py` のあとにかけ直す）
-- 戦闘アニメはまだない。シュッツェの銃を構える姿勢もまだ
+- 戦闘アニメ：アイゼンは下の節。シュッツェはまだ（銃を構える姿勢もまだ）
+
+## アイゼンヴァハト（ディートリヒ）の戦闘アニメ（2026-12-29）
+- 武器は本編と同じ3つ：斧槍（2000・射程1）、マスケット砲（1400・射程1〜3）、鉄壁の構え（2800・射程1。必殺技）。セリフは本編と `docs/voice/battle` の台本のもの
+- 鉄壁の構えの流れ：盾を立てて踏んばる → 顔のアップ → 盾ごとぶつかる → 下から斬り上げて敵を浮かせる → 振りかぶりのアップ「一歩も、通さん！」→ 落ちてくる敵を地面までたたき割る
+- 絵：`src/newbattle/iposes.py`（ポーズ）・`ei_solve.py`（骨の解き方）・`eisen.html`（撮影ページ。作業場所 `/home/claude/z/ub/sp/eisen/index.html`）。手順は `eisen_po.py`（公開ページから「構える」の姿勢を取り出す）→ 初回だけ `RUNJ=1 ub.py eisen eisen.json` → `ubshot.py`（`GD=eisen`）→ `U1=eisen widepack.py ub`（鉄が暗く沈むので `lit` で少し明るくする）
+- 両手持ちは、左手が刃の側・右手が石突きの側（逆だと手首が90度折れる）。`ifix.py` が、手首の折れ・柄や盾のめりこみ・カメラから見て顔が隠れないか、を点数にして持ち方を探し `ifix.json` に書く（`NOFIX=1 TT=秒 ifix.py 名前`）。ポーズを変えたらかけ直す
+- 斬撃の光は、コマの間も計算した点（`i_tF`・`i_tU`・`i_tJ`。絵はない）で描く。コマの点だけだと角ばる
+- 演出は `src/eisencut.js`。宙に浮いた敵は、絵に入っている地面の影を `nosh` で消す（ブルーノの必殺技にも使う）
+- 声：盾ごと突っこむ所で x1「鉄壁の構えぇっ！」、振りかぶりのアップで x2「一歩も、通さん！」（`src/voice/addvoice.py`）
+- マップは `src/addeisenbt.py`（`addes.py`・`addlight.py` のあと）。第3話と第5話で戦える
 
 ## ゼクト・ランス（レオ）の戦闘アニメ（2026-12-27）
 - 武器は突撃槍とランスチャージの2つ（新しいモデルに銃がないので、射撃のアニメは作っていない）。絵は `src/newbattle/lposes.py`（`ub.py lance lance.json` → `ubshot.py` → `U1=lance widepack.py ub`）、走りは `lrun.py`、撮影ページは `lance.html`。味方なので、はじめから左向きに撮ってある（反転しない。槍は右手のまま）。
