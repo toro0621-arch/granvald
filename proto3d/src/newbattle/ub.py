@@ -1,7 +1,7 @@
 """戦闘アニメのハウンド・ゴルム改・ゼクト・キャノン。前のモデルのポーズ指定（src/bfig.py）を、新しいモデル（pages/*.glb）の骨組みで解き直す。 python3 ub.py hound|golm|cannon 出力.json"""
 import sys,json,math,struct,os,pickle
 who,OUTJ=sys.argv[1],sys.argv[2];R_='/home/claude/granvald/proto3d/'
-GLB=dict(hound='pages/hound/hound.glb',golm='pages/golm/golm.glb',cannon='pages/zektc/zektc.glb',wolf='pages/grauwolf/grauwolf.glb',ehre='pages/zektehre/zektehre.glb',acker='pages/acker/acker.glb',lance='pages/zektlance/zektlance.glb',eisen='pages/eisenwacht/eisenwacht.glb')[who];MAPD=dict(hound=('hm','hound3/map/hrun.py','righ'),golm=('gm','golm3/map/grun.py','rigg'),cannon=('km','zektc3/map/krun.py','rigk'),wolf=('vm','grauwolf3/map/vrun.py','rigv'),ehre=('','newbattle/erun.py','rige'),acker=('','newbattle/arun.py','riga'),lance=('','newbattle/lrun.py','rigl'),eisen=('','eisen3/map/vrun.py','rigv'))[who]
+GLB=dict(hound='pages/hound/hound.glb',golm='pages/golm/golm.glb',cannon='pages/zektc/zektc.glb',wolf='pages/grauwolf/grauwolf.glb',ehre='pages/zektehre/zektehre.glb',acker='pages/acker/acker.glb',lance='pages/zektlance/zektlance.glb',eisen='pages/eisenwacht/eisenwacht.glb',schutze='pages/zektschutze/zektschutze.glb')[who];MAPD=dict(hound=('hm','hound3/map/hrun.py','righ'),golm=('gm','golm3/map/grun.py','rigg'),cannon=('km','zektc3/map/krun.py','rigk'),wolf=('vm','grauwolf3/map/vrun.py','rigv'),ehre=('','newbattle/erun.py','rige'),acker=('','newbattle/arun.py','riga'),lance=('','newbattle/lrun.py','rigl'),eisen=('','eisen3/map/vrun.py','rigv'),schutze=('','schutze3/map/vrun.py','rigv'))[who]
 import numpy as np,bpy
 from mathutils import Vector as V,Matrix as M
 # ---- モデルから関節と形を取り出す ----
@@ -24,8 +24,8 @@ for i in G['scenes'][0]['nodes']:walk(i,np.zeros(3),None)
 GEO={k:np.concatenate(v) for k,v in GEO.items()}
 class _R:pass
 rig=type(sys)(MAPD[2]);rig.PIV={k:v for k,v in PIV.items() if who!='eisen' or k not in('gun','hand_R2','hand_L2','shgrip')};rig.GEO={k:[v[::7].tolist() if 'foot' in k else [],[]] for k,v in GEO.items()};rig.V=V;rig.M=M;rig.BVHTree=None;rig.math=math;sys.modules[MAPD[2]]=rig
-av=sys.argv;sys.argv=['x','run' if who in('wolf','ehre','lance','eisen') else 'walk'];src_=open('/home/claude/z/ub/'+MAPD[1][10:] if MAPD[1][:3]=='new' else R_+'src/'+MAPD[1]).read();GE_=GEO;exec(src_[:src_.index("if __name__=='__main__'")]);MAIN_=src_[src_.index("if __name__=='__main__'"):];sys.argv=['x',MODE,f'/home/claude/z/ub/sp/{who}/run.json'];(exec(MAIN_) if os.environ.get('RUNJ') else 0);sys.argv=av;GEO=GE_
-KS=dict(hound=1.56,golm=1.90,cannon=1.70,wolf=1.58,ehre=1.70,acker=1.50,lance=1.70,eisen=1.62)[who];U_=1/KS;LEG=L1+L2;BY=V((0,1,0));SHO=V((2.72,.30,2.75)) if who=='wolf' else V((1.72,0,2.0));I3=M.Identity(3)
+av=sys.argv;sys.argv=['x','run' if who in('wolf','ehre','lance','eisen','schutze') else 'walk'];src_=open('/home/claude/z/ub/'+MAPD[1][10:] if MAPD[1][:3]=='new' else R_+'src/'+MAPD[1]).read();GE_=GEO;exec(src_[:src_.index("if __name__=='__main__'")]);MAIN_=src_[src_.index("if __name__=='__main__'"):];sys.argv=['x',MODE,f'/home/claude/z/ub/sp/{who}/run.json'];(exec(MAIN_) if os.environ.get('RUNJ') else 0);sys.argv=av;GEO=GE_
+KS=dict(hound=1.56,golm=1.90,cannon=1.70,wolf=1.58,ehre=1.70,acker=1.50,lance=1.70,eisen=1.62,schutze=1.70)[who];U_=1/KS;LEG=L1+L2;BY=V((0,1,0));SHO=V((2.72,.30,2.75)) if who=='wolf' else V((1.72,0,2.0));I3=M.Identity(3)
 Pv=lambda v,sg=1:V((-v[0]*sg,-v[1],v[2]))
 def fr3(a,b,c):return M((a,b,c)).transposed()
 def fr(a,b,back):zz=(a-b).normalized();y=back-zz*back.dot(zz);y=y.normalized() if y.length>1e-4 else zz.orthogonal().normalized();return M((y.cross(zz),y,zz)).transposed()
@@ -35,7 +35,7 @@ def fu(f,u):f=V(f).normalized();u=V(u);u=(u-f*u.dot(f)).normalized();return fr3(
 MISS=[]
 RP=dict(R=V((0,.70,-.72)).normalized(),L=BY) if who=='eisen' else dict(R=BY,L=BY);END={'R':'drill' if who=='hound' else 'gat' if who=='wolf' else 'hand_R','L':'hand_L'};PALM={}
 for q in ('L' if who=='wolf' else 'RL'):
-    if who not in('hound','ehre','acker','lance','eisen'):PALM[q]=V(GEO['hand_'+q].mean(0))*.95
+    if who not in('hound','ehre','acker','lance','eisen','schutze'):PALM[q]=V(GEO['hand_'+q].mean(0))*.95
 def arm(W,bd,BP,q,G_,pole,Hf=None,grip=None):
     """手首（ハウンドの右はドリルの付け根）を G_ へ。Hf＝手の向き、grip＝手首から見た、にぎる点"""
     A=BP+bd@(J['arm_'+q]-J['body']);e_=END[q];l1=(J['arm_'+q]-J['fore_'+q]).length;l2=(J['fore_'+q]-J[e_]).length;h=V(G_)-(Hf@grip if grip else V())
@@ -58,7 +58,7 @@ if who=='cannon':
 if who=='wolf':
     g=GEO['gat'];GAX=V(np.linalg.svd((g-g.mean(0))[::7],full_matrices=False)[2][0]);GAX=GAX if GAX.z<0 else -GAX;GTIP=ends('gat',GAX,.06);GC0=V(g.mean(0));GSP=GC0-GAX*(GC0.dot(GAX))       # 砲身の軸（回転の中心を通る線）
     g=GEO['sword'];gm=g.mean(0);_,_,vt=np.linalg.svd((g-gm)[::3],full_matrices=False);SAX=V(vt[0]);SAX=SAX if SAX.z>0 else -SAX;SED=V(vt[1]);SED=SED if SED.x>0 else -SED;STIP=ends('sword',SAX,.10);GRL=J['sword']-J['hand_L'];s_=g@np.array(SAX);w_=g@np.array(SED);print('大鉈の軸',[round(v,2) for v in SAX],'刃の側',[round(v,2) for v in SED],'長さ',round(s_.min(),2),round(s_.max(),2),'幅',round(w_.min(),2),round(w_.max(),2),'砲身の軸',[round(v,2) for v in GAX],'砲口',[round(v,2) for v in GTIP])
-if who in('ehre','acker','lance','eisen'):exec(open('/home/claude/z/ub/'+('ei_solve.py' if who=='eisen' else 'kn_solve.py')).read())
+if who in('ehre','acker','lance','eisen','schutze'):exec(open('/home/claude/z/ub/'+('ei_solve.py' if who=='eisen' else 's_solve.py' if who=='schutze' else 'kn_solve.py')).read())
 AK={q:((J['arm_'+q]-J['fore_'+q]).length+(J['fore_'+q]-J[END[q]]).length)/(3.3 if who=='wolf' else 2.88) for q in 'RL'}
 def solve(p):
     W={};hip=R3(p['hr']);HP=V((-p['hip'][0]*U_,-p['hip'][1]*U_,J['foot_R'].z+(p['hip'][2]-.78)/HZ*LEG-(J['thigh_R'].z-J['hip'].z)));bd=hip@R3(p['tr']);W.update(hip=hip,body=bd,pack=bd,head=bd@R3(p['hd'] if who!='hound' else tuple(v*.6 for v in p['hd'])));F={}
@@ -109,13 +109,13 @@ def solve(p):
         if p.get('lv') is not None:
             f=V((bd@V((0,-1,0))));f.z=0;now=math.degrees(math.asin(max(-1,min(1,cw.z))));el=p['lv']-now;el=max(-24,min(p.get('emax',16),el))
         W['cannon']=bd@Rx(-el);X['el']=el
-    if who in('ehre','acker','lance','eisen'):solve_kn(p,W,bd,BP,at,w,PR,PL,X,HP,hip)
+    if who in('ehre','acker','lance','eisen','schutze'):solve_kn(p,W,bd,BP,at,w,PR,PL,X,HP,hip)
     for q in 'RL':     # ひじの曲がり（0＝まっすぐ）
         if 'hand_'+q in J and 'fore_'+q in W:X['eb'+q]=round(math.degrees((W['arm_'+q]@(J['fore_'+q]-J['arm_'+q])).angle(W['fore_'+q]@(J[END[q]]-J['fore_'+q]))))
     for k in PIV:
         if k not in W:W[k]=W[PIV[k][1]]
     return W,{'hip':HP},X
-WD=dict(hound=.62,golm=.78,cannon=.50,wolf=.90,ehre=.48,acker=.62,lance=.50,eisen=.66)[who];HZ=dict(hound=5.02,golm=4.98,cannon=5.04,wolf=4.35,ehre=5.04,acker=5.04,lance=5.04,eisen=5.04)[who];YS=1.
+WD=dict(hound=.62,golm=.78,cannon=.50,wolf=.90,ehre=.48,acker=.62,lance=.50,eisen=.66,schutze=.60)[who];HZ=dict(hound=5.02,golm=4.98,cannon=5.04,wolf=4.35,ehre=5.04,acker=5.04,lance=5.04,eisen=5.04,schutze=5.04)[who];YS=1.
 # ---- ポーズ（前のモデルの指定を読む） ----
 b_=open('/home/claude/proto/bfig.py').read();m_=open('/home/claude/proto/mech.py').read();a_=open('/home/claude/proto/anim.py').read()
 def mix(a,b,t):
@@ -126,7 +126,7 @@ def mix(a,b,t):
 NS=dict(math=math,json=json,os=os,V=V,mix=mix,MG=None,who=who,out='/nonexist');exec(m_[m_.index('IDLE_C=dict('):m_.index('\n',m_.index('IDLE_Z=dict('))],NS)
 i=m_.index('IDLE_H=dict(');exec(m_[i:m_.index('\n',m_.index('IDLE_G=dict('))],NS);exec('STAND_C=dict(IDLE_C);STAND_Z=dict(IDLE_Z);ONLY=None',NS);sys.path.insert(0,'/home/claude/proto')
 i=b_.index('SIDE=dict(');exec(b_[i:b_.index("if who=='cal':")],NS);T=lambda *a:tuple(a)
-if who in('wolf','ehre','acker','lance','eisen'):exec(open('/home/claude/z/ub/'+dict(eisen='iposes.py',wolf='wposes.py',ehre='eposes.py',acker='aposes.py',lance='lposes.py')[who]).read(),NS)
+if who in('wolf','ehre','acker','lance','eisen','schutze'):exec(open('/home/claude/z/ub/'+dict(schutze='sposes.py',eisen='iposes.py',wolf='wposes.py',ehre='eposes.py',acker='aposes.py',lance='lposes.py')[who]).read(),NS)
 elif who!='cannon':
     h_=type(sys)('hound_anim');h_.IDLE_H=NS['IDLE_H'];sys.modules['hound_anim']=h_;q=type(sys)('mech');q.__dict__.update({k:v for k,v in NS.items() if k[:2]!='__'});q.__dict__.update(K=lambda a,**k:dict(a,**k),r=r);sys.modules['mech']=q
     k="elif who=='%s':"%who;i=b_.index(k)+len(k);j=b_.index('\nelif who==',i);s=b_[i:j];import textwrap;exec(textwrap.dedent(s),NS)
@@ -151,7 +151,7 @@ def camera(f,O,pos,X):
         pts.update(eye=w('head',V((0,-1.27,5.95))-J['head']),head=w('head',V((0,-1.33,5.62))-J['head']),chest=w('body',V((0,-1.15,.95))))
         if n[:3] in('aim','rec','fro'):pts['tip']=w('gat',GTIP);pts['base']=w('gat',GTIP-GAX*1.2)
         else:pts['tip']=w('sword',STIP);pts['base']=w('sword',STIP-SAX*(STIP.dot(SAX))*.72)
-    if who in('ehre','acker','lance','eisen'):points_kn(pts,w,O,f,X)
+    if who in('ehre','acker','lance','eisen','schutze'):points_kn(pts,w,O,f,X)
     if 'muz' in c:
         a,b=pts['tip'],pts['base'];d=(a-b).normalized();r_=d.cross(V((0,0,1))).normalized();u=r_.cross(d);q=c['muz'];lo=a+d*q[0]+r_*q[1]+u*q[2];tg=a.lerp(pts['head'],c['look'][1])+r_*c['look'][0]+u*c['look'][2];vh=36/c['lens'];sh=roll=0
     else:x=c.get('x',0);lo=V((x,-c['d'],c['z']));tg=V((x,0,c.get('t',c['z'])));vh=c['h']/c['d'];sh=c.get('shift',0)/c['h'];roll=c.get('roll',0)
@@ -165,6 +165,6 @@ def camera(f,O,pos,X):
 O_={};h3=lambda h:[round(h.x,4),round(h.z,4),round(-h.y,4)]
 for n,f in FIG.items():
     MISS.clear();W,pos,X=solve(f['p']);cam,pr=camera(f,world(W,pos),pos,X);O_[n]=dict(hip=h3(pos['hip']),q=LOC(W),yaw=f['yaw'],cam=cam,pt=pr,**X)
-    (fixq(f['p'],O_[n]) if who=='eisen' else 0);m=[v for v in MISS if v[1]>.25]
+    (fixq(f['p'],O_[n]) if who=='eisen' else [O_[n].pop(k,0) for k in('gw','pp')] if who=='schutze' else 0);m=[v for v in MISS if v[1]>.25]
     if m:print(n,'届かない',m)
 json.dump(dict(k=KS,w=who,f=O_),open(OUTJ,'w'));print(who,len(O_),'足',round(max(GAP),2))

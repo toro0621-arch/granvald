@@ -43,6 +43,9 @@ async function honor(a,d,B){const hf=!!B.hit,cy=d.cy||0,h0=d.hp;let spent=0;cons
   if(f>8&&f<20){const u=cl((f-8)/9),b=pt(n,'base',dx),t=pt(n,'tip',dx);star(b[0]+(t[0]-b[0])*u,b[1]+(t[1]-b[1])*u,60+100*Math.sin(u*3.14),.95,20);}on('sh',9/24,S.shing);if(e>.62)redeye(n,.8*(1-Math.abs(e-.78)/.18),dx,1,0,90);on('b',.72,S.boost);if(e>.70)jetfl(n,dx,1,cl((e-.70)/.2)*(.9+.3*Math.random()));
   if(e>.72&&(cur.a=(cur.a||0)+cur.dt)>.03){cur.a=0;P('smoke',240,900,.7,-rnd(200,700),-rnd(10,120),{r:rnd(50,100),sq:.6,c:1,a:.6});}fxdraw();g.restore();},{cine:1,v:e=>[1.03+.09*slow(cl(e/1.0)),430,430,(cur.h!=null?12*Math.exp(-(e-cur.h)*10):0)+(e>.72?4:0),e>.95?.5:0]});
  talk();
+ // CUT1b 正面：盾を構え、剣を水平にして、こっちへ突進してくる
+ S.fly();await frush(a,{N:[...Array(8)].map((_,i)=>'e_c0'+i),T:.74,fps:16.7,st:.24,s0:.3,H:hor(11,2,13.2,5.7)-HY,bx:a.cx-17,z0:.85,z1:2.1,tilt:-4,mul:'#d6b6a6',pre:(e,n)=>{const[x,y]=pt(n,'chest');glow(x,y-20,330,'o',.7);},post:(e,n)=>{redeye(n,.6,0,1,0,70);if(e>.12&&e<.45){const u=(e-.12)/.33,[x,y]=pt(n,'sh');star(x-50+100*u,y-120+230*u,110*Math.sin(u*3.14),.9,20);}}});
+ S.boost();
  // CUT2 突進。盾の前で空気が割れる
  const SD=.24,TD=.30,DN=3.9,HD_=hor(14,2.4,16.4,5.7)-HY;await cut(SD*DN,e=>{const t=TD+e/SD,k=(t%2)*8|0,z=(wide?.92:.98)+.10*e,w=WWG(t),n='e_d'+String(k).padStart(2,0);cur.sx=cur.w!=null&&cur.dt?-(w-cur.w)*216/(cur.dt*30):0;cur.w=w;const dx=-40-(wide?0:50)+70*slow(cl(e/.9))+pushin(e);wr(()=>bg(-6+(WWG(t)-WWG(TD))*2.51*z,1.6),['big',1.5,HD_]);mul('#d8bcae');speed(.8,e*30|0);
   for(let j=1;j<=4;j++)on('s'+j,(j+.05-TD)*SD,()=>{S.step();cur.h=cur.e;dust(430+dx+(j&1?70:0),10);});on('f',0,S.fly);on('f2',.45,S.boost);

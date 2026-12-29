@@ -1,0 +1,7 @@
+// ---- 防御（味方）：技の前に構えを見せ、受けるあいだは「受ける絵」（gd1）・当たった瞬間は「押される絵」（gd2）に差しかえる。turns に guard:true を付けると流れる。絵は x_guard（ニーナは n_base）。2026-12-30 ----
+let GDU=null;const GDX=u=>u&&u.k!='truck';
+const gdm=(n,dx=0,dy=0,s=1)=>{const u=GDU;if(!GDX(u))return n;const y=n.startsWith(u.Q+'y')?+n.slice(-2):-1;if(n!=u.idle&&y<0)return n;const h=y>0&&y<4;if(h)gdspark(u,400+dx+(u.D<0?-86:86)*s,926+dy-(421-(u.cy||0)*.6)*s);return u.P+(h?'gd2':'gd1');};
+// 盾・腕ではじく火花（1カットに1回）
+function gdspark(u,x,y){if(!cur||cur.gds)return;cur.gds=1;S.ping();S.slam();S.tat();P('ring',x,y,.32,0,0,{r:250,c:'w'});for(let j=0;j<44;j++){const w=(u.D<0?Math.PI:0)+(Math.random()-.5)*2.5,v=rnd(400,1900);P('spark',x+rnd(-10,10),y+rnd(-90,90),rnd(.16,.46),Math.cos(w)*v,Math.sin(w)*v-160,{g:1100,w:pick([2,3,5]),c:pick(['#ffebbe','#ffc86e','#ffffff'])});}}
+async function guardup(u){GDU=null;const tk=u.k=='truck';S.servo();await cut(.74,e=>{const n=tk?(e<.16?'t_talkg':'t_ev2'):e<.13?u.idle:e<.24?u.P+'gd0':u.P+'gd1',dx=30-(e>.24?6*Math.exp(-(e-.24)*12):0);bg(u.cx,0,3);shade([[400+dx,925,200,30]],.5);fig(n,dx);
+  on('g',.24,()=>{tk?skid(.2,.2):S.stomp();S.cock();cur.h=cur.e;dust(360+dx,8);dust(470+dx,8);P('ring',410+dx,928,.35,0,0,{r:330,sq:.2,c:'w'});});if(e>.26&&e<.52&&!tk){const u_=(e-.26)/.26,x=330+dx+120*u_,y=430+150*u_;star(x,y,40+80*Math.sin(u_*3.14),.8,20);}fxdraw();big('防御',e-.26,wide?240:230);},{v:e=>[1.04+.05*slow(cl(e/.6)),400,510,cur.h!=null?12*Math.exp(-(e-cur.h)*10):0,e<.05?.4:0]});GDU=u;}

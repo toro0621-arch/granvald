@@ -1,0 +1,33 @@
+// ---- 正面のカット（必殺技全般）：画面に向かって走ってくる・撃ってくる・弾が飛んでくる。2026-12-30 ----
+// 中心から外へのびる線（スピード感）
+const radial=(k,i,cx=400,cy=470,r0=330)=>{const r=sr(i*7+3);g.save();g.translate(cx,cy);g.fillStyle='#fff';for(let j=0;j<44+(WX>200?26:0);j++){const w=r()*6.2832,a=r0*(1+.9*r())+Math.abs(Math.cos(w))*WX*.55,l=1500,b=.004+.013*r()**2;g.globalAlpha=k*(.12+.42*r());g.beginPath();g.moveTo(Math.cos(w)*a,Math.sin(w)*a);g.lineTo(Math.cos(w-b)*l,Math.sin(w-b)*l);g.lineTo(Math.cos(w+b)*l,Math.sin(w+b)*l);g.fill();}g.restore();g.globalAlpha=1;};
+// 正面から突っこんでくる：地平線の一点を中心に、近づくほど大きくする
+async function frush(a,o){const{N,H,bx}=o,T=o.T||.7,fps=o.fps||14,z0=o.z0||.85,z1=o.z1||2.5,Hs=H+HY,ox=o.ox||0;await cut(T,e=>{const q=Math.min(1,e/T),z=z0/(1-(1-z0/z1)*q**1.15),n=N[(e*fps|0)%N.length],i=e*30|0,st=o.st,ph=st?((e/st+(o.s0||0))%1):0,by0=st?-7*Math.sin(ph*3.14)*z:0,[hx,hy]=pt(n,'head'),[chx]=pt(n,'chest'),ax=(400-chx)*z*(o.ax??1),sh=Math.max(0,(o.hy||300)-(Hs+(hy-Hs)*z)),by=by0+sh;
+  wr(()=>bg(bx,0,0),['tilt',o.tilt??-3,1.14],['big',1.4+.45*q,H+sh*.45]);if(o.mul)mul(o.mul);radial(.45+.5*q,i,400+ox*.5,430);
+  g.save();g.translate(400+ox+ax,Hs+by);g.scale(z,z);g.translate(-400,-Hs);o.pre?.(e,n,q);if(!o.fly)shade([[400,935,230,30]],.6);fig(n,rnd(-1.5,1.5),rnd(-1.5,1.5));o.post?.(e,n,q);g.restore();
+  if(st)for(let j=1;j<=T/st+1;j++)on('s'+j,(j-(o.s0||0))*st,()=>{(o.heavy?S.stomp:S.step)();cur.h=cur.e;for(const s of[-1,1])for(let m=0;m<5;m++)P('smoke',400+ox+s*rnd(10,120)*z,Hs+sh+(930-Hs)*z,rnd(.4,.8),s*rnd(200,900)*z,-rnd(20,260)*z,{r:rnd(40,80)*z,dr:2,sq:.7,c:1,a:.7});});
+  if((cur.z=(cur.z||0)+cur.dt)>.03){cur.z=0;const s=pick([-1,1]);P('smoke',400+ox+s*rnd(60,150)*z,Math.min(1000,Hs+sh+(930-Hs)*z),rnd(.4,.7),s*rnd(400,1300),-rnd(60,360),{r:rnd(36,80)*z,dr:1.6,c:1,a:.55});P('spark',400+ox+s*rnd(40,160)*z,Math.min(980,Hs+sh+(920-Hs)*z),.3,s*rnd(500,1500),-rnd(100,700),{g:900,w:3});}fxdraw();o.top?.(e,n,q,(x,y)=>[400+ox+ax+(x-400)*z,Hs+by+(y-Hs)*z]);},
+  {cine:1,v:e=>{const q=e/T;return[1.01+.03*q,400,500,3+9*q*q+(cur.h!=null?(o.heavy?18:9)*Math.exp(-(e-cur.h)*11):0),e<.03?.35:q>.90?(q-.90)/.10:0];}});}
+// 正面へ撃つ：n0＝構え、n1＝反動。F＝撃つ時刻
+async function ffire(a,o){const{n0,n1,F,H,bx}=o,T=o.T,pw=o.pw||1,z=o.z||1.12,ox=o.ox||0,oy=o.oy||0;await cut(T,e=>{const i=D2.at(F,e),t=i<0?9:e-F[i],k=t<.3?Math.exp(-t*(o.k||26)):0,n=t<(o.r||.045)?n1:n0,z_=z*(1+.10*slow(cl(e/T)))+.05*k*pw;wr(()=>bg(bx+(o.pan||0)*e,0,0),['tilt',o.tilt??4,1.16],['big',1.6,H]);if(o.mul)mul(t<.05?'#ece0cc':o.mul);if(o.sp)radial(o.sp,e*30|0,400,430);
+  g.save();g.translate(400+ox,520+oy);g.scale(z_,z_);g.translate(-400,-520);const dx=rnd(-1,1)*(1+5*k),dy=(o.sp?Math.sin(e*42)*3:0)+4*k;fig(n,dx,dy);o.post?.(e,n,dx,dy);const[x,y]=pt(n0,'tip',dx);
+  if(k>.06){const R=sr(i+4)()*80;glow(x,y,(170+90*pw)*k+30,'y',.9*k);star(x,y,(170+150*pw)*k+20,k,R);star(x,y,(90+90*pw)*k+10,k,R+40);}g.restore();const X=400+ox+(x-400)*z_,Y=520+oy+(y+dy-520)*z_;
+  for(let j=(cur.sh??-1)+1;j<=i;j++){(o.snd||S.mg)();cur.h=cur.e;for(let m=0;m<8*pw;m++){const w=rnd(0,6.28),v=rnd(500,2000);P('spark',X,Y,rnd(.12,.34),Math.cos(w)*v,Math.sin(w)*v,{w:pick([2,3,5]),c:pick(['#ffe27a','#ffc24a','#fff6cf'])});}for(let m=0;m<2*pw;m++)P('smoke',X+rnd(-20,20),Y,rnd(.4,.7),rnd(-160,160),-rnd(60,260),{r:rnd(40,80)*pw,dr:2,a:.4});if(pw<2)P('deb',X+60,Y+90,1,rnd(200,620),-rnd(300,640),{g:1900,r:13,a0:rnd(0,6),w0:rnd(14,26),c:'#e1aa3c'});}cur.sh=i;
+  // 曳光弾：銃口から、画面の外へ大きくなりながら抜ける
+  for(let j=Math.max(0,i-3);j<=i;j++){const u=(e-F[j])/.13,r=sr(j*9+5);if(u>0&&u<1){const w=(o.aim??1.1)+(r()-.5)*(o.spr??1.3),q=u*u*(1100+WX),x2=X+Math.cos(w)*q,y2=Y+Math.sin(w)*q;spin(x2,y2,(60+300*u)*pw,(7+26*u)*pw,.95,w);glow(x2,y2,(30+90*u)*pw,'w',.9);}}
+  fxdraw();o.top?.(e,X,Y);},{cine:1,v:e=>[1.01,400,500,(cur.h!=null?(o.sk||9)*Math.exp(-(e-cur.h)*12):0)+1,e<.03?.3:o.end&&e>T-.05?o.end:0]});}
+// 正面から見た弾（c_nose.webp。上の段＝砲弾、下の段＝狙撃銃の弾）。th＝見る角度（0＝真正面）、an＝先端が向く画面上の向き、R＝太さの半分
+const NA=[0,10,22,36,52,70],noseon=(row,x,y,R,th,an)=>{let i=0;while(i<5&&th>(NA[i]+NA[i+1])/2)i++;const k=R/60,w=360*k,h=300*k;g.save();g.translate(x,y);g.rotate(an+Math.PI);if(Math.cos(an)>0)g.scale(1,-1);g.drawImage(IM.c_nose,i*360,row*300,360,300,-w/2,-h/2,w,h);g.restore();};
+// 砲弾の群れが、空の向こうから手前へ飛んでくる。最後の1発が画面をおおう
+const SHF=[[.00,-4.6,2.0],[.07,3.2,2.6],[.13,-1.6,3.6],[.19,5.6,.6],[.25,-3.4,-.6],[.31,1.7,1.9],[.37,-6.4,1.6],[.43,3.9,-.9],[.49,-1.5,-1.2],[.54,2.4,3.0],[.66,.02,.05]];
+async function shellfront(bx){const K=820,CX=400,CY=wide?600:640,TF=.66,Z0=44,T=SHF.at(-1)[0]+TF-.005;
+ const at=(s,u)=>{const z=Z0*(1-u)**(s[0]>.6?2.3:1.12)+(s[0]>.6?.36:.42),w=u*u;return[s[1]*w+(s[1]>0?1:-1)*(1-u)*(s[0]>.6?2:9)*(.35+(s[0]*7.3)%1),s[2]*w+z*(.46+.10*((s[0]*31)%1))*(1-u**2.2),z];};
+ S.fly();await cut(T,e=>{const q=e/T,L=[];wr(()=>{const k=1.75+.12*q;g.save();g.translate(400,CY+190);g.scale(k,k);g.translate(-400,-HY);bg(bx,0);g.restore();},['tilt',-4+3*q,1.10,400,CY]);radial(.2+.5*q,e*30|0,CX,CY-80,400);
+  SHF.forEach((s,j)=>{const u=(e-s[0])/TF;if(u<=0||u>=1)return;const[x,y,z]=at(s,u);L.push([z,j,s,u,x,y]);on('w'+j,s[0]+TF-.16,()=>{noise(.30,900+j*60,160,.5,'bandpass');if(j==SHF.length-1)S.zipp();});});
+  // けむりの尾（遠いものから）
+  L.sort((a,b)=>b[0]-a[0]);for(const[z,j,s,u,x,y]of L){for(let m=22;m>=1;m--){const v=u-m*.021*(1-.35*u);if(v<=0)continue;const[a,b,c]=at(s,v),R=.62*(1+m*.10)*K/c;g.globalAlpha=.62*(1-m/23)**1.1*(j==SHF.length-1&&c<4?.25:1);g.drawImage(IM.fx,((j*5+m)%3)*160,640,160,160,CX+a*K/c-R,CY-b*K/c-R,R*2,R*2);}g.globalAlpha=1;
+   const[x2,y2,z2]=at(s,u+.004),X=CX+x*K/z,Y=CY-y*K/z,vx=x2-x,vy=y2-y,vz=z2-z,vl=Math.hypot(vx,vy,vz),rl=Math.hypot(x,y,z),d=(x*vx+y*vy+z*vz)/vl/rl,th=Math.acos(Math.max(-1,Math.min(1,-d)))*57.3,an=Math.atan2(-(vy/vl-d*y/rl),vx/vl-d*x/rl),R=.60*K/z;
+   if(z>14)star(X,Y,16+z*1.2,.9*cl(u*6),j*20);glow(X,Y,R*2.2+16,'o',.55);noseon(0,X,Y,R,th,an);}
+  if(e>.02&&e<.3)for(let j=0;j<3;j++)glow(CX+[-40,30,-90][j],CY+175,46,'o',.5*(1-e/.3));fxdraw();},{cine:1,v:e=>[1.01,400,500,3+7*(e/T)**2,e<.034?.5:e>T-.034?1:0]});}
+// 狙撃銃の弾が、まっすぐ画面へ
+async function slugfront(bx,H){S.zipp();await cut(.42,e=>{const u=cl(e/.40),z=30*(1-u)**2+.40,K=300,X=400+8*Math.sin(e*30),Y=470+26*(1-u),R=K/z;wr(()=>bg(bx,0,2),['tilt',3,1.16],['big',1.7+.5*u,H]);mul('#8391b6');radial(1,e*36|0,400,470,200);for(let j=0;j<6;j++){const v=u-j*.05-.02;if(v<=0)continue;const r=K/(30*(1-v)**2+.40)*(1.5+j*.5);add(()=>{g.strokeStyle=`rgba(205,232,255,${.5*(1-j/6)})`;g.lineWidth=2+r*.03;g.beginPath();g.arc(X,Y,r,0,6.3);g.stroke();});}glow(X,Y,R*3+40,'c',.7);noseon(1,X,Y,R,0,e*46);star(X,Y-R*.2,40+R*.5,.5*(1-u),e*200);fxdraw();},{cine:1,v:e=>[1,400,500,4+8*e/.4,e<.03?.4:e>.37?1:0]});}

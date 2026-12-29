@@ -295,7 +295,37 @@ r("b.k=='lance'||b.k=='cannon'&&m.turns[0].w=='mg'?b.idle","b.k=='lance'||b.k=='
 # ---- エーレとアイゼンは、銃を取って構えるまでを1カットで動かす（knightgun・musket）ので、gun() の最初の2カットは飛ばす ----
 r("await cut(EK?.55:AC_?.9:1.45,e=>{bg(","if(!EK)await cut(AC_?.9:1.45,e=>{bg(")
 r("talk();S.cock();\n await cut(.55,e=>{wr(()=>bg(a.cx+D*1.4)","talk();S.cock();\n if(!EK)await cut(.55,e=>{wr(()=>bg(a.cx+D*1.4)")
+# ---- 第4〜8話の味方：ゼクト・シュッツェ（ニーナ）は src/ninacut.js（絵は n_。newbattle/sposes.py） ----
+r("const dustOnce=",open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'ninacut.js')).read()+"const dustOnce=")
+r("a.k=='lance'?(q.w=='cross'?lancecharge","a.k=='schutze'?(q.w=='cross'?onepoint:q.w=='mg'?ninapistol:ninasnipe):a.k=='lance'?(q.w=='cross'?lancecharge")
+r("u.k=='lance'||u.k=='eisen'){u.Q=u.P","u.k=='lance'||u.k=='eisen'||u.k=='schutze'){u.Q=u.P")
+r("U.lan={k:'lance'","U.nin={k:'schutze',ally:1,f:'nina',P:'n_',D:-1,cx:1,who:'ニーナ',idle:'n_idle',ln:{mg:'近い。……でも、外しません。',shot:'距離よし。撃ちます。',cross:'風、なし。……息を、止めて。'},dn:'……数え、まちがえました……。',g:'c'};U.lan={k:'lance'")
+r("lan:'ゼクト・ランス'};","lan:'ゼクト・ランス',nin:'ゼクト・シュッツェ'};")
+r("LA=a.k=='lance',BR=","LA=a.k=='lance',NI=a.k=='schutze',BR=");r("LA?'cut_leo':","NI?'cut_nina':LA?'cut_leo':");r("LA?['#0c1626','#3a5a86','#f0c84a']:","NI?['#0c1410','#3d5340','#d8e2b0']:LA?['#0c1626','#3a5a86','#f0c84a']:")
+r("lance:'#66788f',","lance:'#66788f',schutze:'#5c6675',")
+r("else if(k=='gw'&&AL.k=='lance'){","else if(k=='gw'&&AL.k=='schutze'){const z=(wide?1.20:1.05)+.07*q;g.save();g.translate(400-400*z,(wide?330:370)-330*z);g.scale(z,z);fig('n_win');g.restore();}else if(k=='gw'&&AL.k=='lance'){")
+r("al=='lan'?['l_base'","al=='nin'?['n_base',...(w('cal')?(c=='cross'?['n_gun','n_draw','n_sp']:c=='mg'?['n_pist']:['n_gun','n_draw']):[])]:al=='lan'?['l_base'")
+r("if(m.ally=='lan'&&c=='cross'&&!IM.cut_leo)","if(m.ally=='nin'&&c=='cross'&&!IM.cut_nina)IM.cut_nina=await raw('cut_nina');if(m.ally=='lan'&&c=='cross'&&!IM.cut_leo)")
+r("if(c=='cross'&&m.ally!='lan'&&","if(c=='cross'&&m.ally!='nin'&&m.ally!='lan'&&")
+r("'l_carry','e_draw'];","'l_carry','e_draw','n_base','n_gun','n_draw','n_sp','n_pist'];")
+r("a.k=='ehre'||a.k=='eisen',AC_=","a.k=='ehre'||a.k=='eisen'||a.k=='schutze',AC_=")
+r("b.k=='ehre'||b.k=='eisen'||b.k=='cannon'","b.k=='ehre'||b.k=='eisen'||b.k=='schutze'||b.k=='cannon'")
+r("K_.add(k);}for(const k of m.foe?.m=='eisen'","K_.add(k);}if(al=='nin'&&c=='cross')K_.add('c_ammo');for(const k of m.foe?.m=='eisen'")
+# ---- 防御（味方全員）は src/guardcut.js（絵は x_guard） ----
+r("const dustOnce=",open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'guardcut.js')).read()+"const dustOnce=")
+r("DBK=d.k=='zekt'&&d==AL?'cannon':d.k;await(","DBK=d.k=='zekt'&&d==AL?'cannon':d.k;GDU=null;if(q.guard&&d==AL)await guardup(d);await(")
+r("(a,d,q);if(d.hp<=0)await down(d);","(a,d,q);GDU=null;if(d.hp<=0)await down(d);")
+r("if(al=='nin'&&c=='cross')K_.add('c_ammo');","if(al=='nin'&&c=='cross')K_.add('c_ammo');if(!/^(nin|mat)$/.test(al)&&m.turns.some(q=>q.guard))K_.add('x_guard');")
+r("if(live)console.error('絵がない',n)","if(live)console.error('絵がない',n)") if 0 else None
+r("'n_sp','n_pist'];","'n_sp','n_pist','x_guard'];")
+r("function explode(x,y,R=1){","function explode(x,y,R=1){if(GDU){R*=.62;x+=GDU.D<0?-50:50;y+=50;}")
+# ---- 正面のカット（必殺技全般）は src/frontcut.js（絵は c_fr・w_fangc・e_fangc・i_bash・q_b・q_o の v/w・c_nose） ----
+r("const dustOnce=",open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'frontcut.js')).read()+"const dustOnce=")
+r("'n_pist','x_guard'];","'n_pist','x_guard','c_fr','w_fangc','e_fangc','i_bash','c_nose'];")
+r("cross:['c_n','c_as1','c_as2',","cross:['c_n','c_fr','c_as1','c_as2',");r("cross:['e_fang','e_fangb']","cross:['e_fang','e_fangc','e_fangb']");r("cross:['w_fang','w_fangb']","cross:['w_fang','w_fangc','w_fangb']");r("cross:['i_guard','i_march','i_spin']","cross:['i_guard','i_march','i_bash','i_spin']")
+r("if(al=='nin'&&c=='cross')K_.add('c_ammo');","if(al=='nin'&&c=='cross')K_.add('c_ammo');if((al=='nin'||al=='cla')&&c=='cross')K_.add('c_nose');")
 # ---- 次の戦闘の絵を読みこんでいる間に前の画面を描いても止まらないように、絵がなければ飛ばす（戦闘中なら記録に残す） ----
 r("function fig(n,dx=0,dy=0,s=1,a=1){const q=M.at[n],z=s/.8;","function fig(n,dx=0,dy=0,s=1,a=1){const q=M.at[n],z=s/.8;if(!q||!IM[q[0]]){if(live)console.error('絵がない',n);return;}")
+r("function fig(n,dx=0,dy=0,s=1,a=1){const q=","function fig(n,dx=0,dy=0,s=1,a=1){if(GDU)n=gdm(n,dx,dy,s);const q=")
 s=s.replace('../battle/','')   # 前の戦闘画面（battle/）はなくした。front.json と plate.jpg は battle2/ にある
 open(sys.argv[2],'w').write(s)

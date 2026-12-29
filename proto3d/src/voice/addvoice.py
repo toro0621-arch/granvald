@@ -68,4 +68,6 @@ k=s.index('// CUT3 空へ向けて、立てつづけに撃ち上げる'); q=s.in
 r("talk(a,'これで、終わりです！');S.servo();const HD=","shout(a,2);S.servo();const HD=")
 r("S.servo();\n await cut((BX.length+SB","shout(a,1);S.servo();\n await cut((BX.length+SB")      # ディートリヒ：盾ごと突っこむ
 r("talk(a,'一歩も、通さん！');S.servo();","shout(a,2,.75);S.servo();")                      # ディートリヒ：盾を立て直す
+r("/*x1*/","shout(a,1);")                      # ニーナ：ただ一発
+r("u.k=='cannon'?'a':'s'","u.k=='cannon'||u.k=='schutze'?'a':'s'")      # 拳銃は近いときのセリフ
 open(p,'w').write(s); print('ok',len(s))

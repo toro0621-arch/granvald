@@ -16,6 +16,8 @@ async function assault(a,d,B){const hf=!!B.hit,H7=hor(17,2.8,15.4,6.33)-HY,h0=d.
    const[jx,jy]=[470+dx,430];if(ig>0){const w=ig*(1-cl((t-.12)/.22)),L=(240+760*cl(t/.1))*(1+.1*Math.random());add(()=>{spr(GL.w,jx+L*.5,jy+20,L*.9+90,(110+170*ig)*w+4,w);spr(GL.o,jx+L*.6,jy+30,L*1.2,(170+200*ig)*w+4,w*.7);});if(t>0)for(let j=0;j<7;j++){const r=sr(j+3),y=jy-90+r()*320,ln=(500+900*r())*q;spin(jx+80+ln*.5,y,ln,7+9*r(),(1-cl((t-.14)/.24))*.8,0,'w');}}
    if(q>0&&q<1)for(const k of[3,2,1])fig(n,dx+80*k*q,dy,z,.16);if(q<1)fig(n,dx,dy,z);fxdraw();},
   {yw:120,v:e=>{const F=e*24;return[1.02+.07*slow(cl((F-3)/12))-.06*cl((F-T1)/3),420,520,cur.h!=null?24*Math.exp(-(e-cur.h)*7):cl((F-9)/8)*2.5,F>=T1&&F<T1+1?.55:F>25?.4:0];}});
+ // CUT 1b 正面：盾を前に、噴射の光を背負ってこっちへ突っこんでくる
+ S.fly();await frush(a,{N:['c_zf0','c_zf1','c_zf2','c_zf3'],T:.62,fps:18,H:hor(10,2.2,13.8,5.9)-HY,bx:a.cx+4,z0:.72,z1:2.3,fly:1,tilt:4,mul:'#c9d2e6',pre:(e,n,q)=>{const[x,y]=pt(n,'chest');for(const s of[-1,1]){const f=.85+.3*Math.random();glow(x+s*95,y-10,250*f,'c',.8);glow(x+s*95,y-10,130*f,'w',1);}shade([[400,950,200,24]],.45);},post:(e,n)=>{const[x,y]=pt(n,'head');glow(x,y,70,'y',.55);}});
  // CUT 2 敵側：静けさ → 盾ごとぶつかって弾き飛ばす → そのまま滑りながら、盾の裏から剣を抜いて後ろに構える
  const bh=11,xE=-70;S.fly();
  if(!hf){await cut(8/24,e=>{bg(d.cx,0,3);shade([[400+xE,925,180,28]],.5);fig(d.idle,xE,0,.94);const x=1500+WX-e*3*(1100+WX);fig('c_z01',x-400,-10);flame('c_z01',x-400,-10,1,2,-.1,40,0);},{yw:120,v:e=>[1,400,500,3]});talk();return evade(d,0);}

@@ -12,6 +12,8 @@ async function skullsplit(a,d,B){const hf=!!B.hit,h0=d.hp,cy=d.cy||0;let spent=0
  const spray=(x,y,n,dir,sp=.5,pw=1)=>{for(let j=0;j<n;j++){const t=dir+gs()*sp,v=rnd(400,2300)*pw;P('spark',x+rnd(-14,14),y+rnd(-14,14),rnd(.18,.6),Math.cos(t)*v,Math.sin(t)*v,{g:1000,dr:1.3,w:pick([2,3,4,6]),c:pick(['#ffebbe','#ffc86e','#ffffff'])});}};
  const bits=(x,y,n)=>{for(let j=0;j<n;j++)P('deb',x+rnd(-40,40),y+rnd(-40,40),rnd(.8,1.3),rnd(-640,420),-rnd(200,900),{g:1700,r:rnd(7,18),a0:rnd(0,6),w0:rnd(-15,15),fl:rnd(915,960)});};
  await cutin(a,'ドライシュラーク');talk(a,a.ln.cross);S.boost();
+ // CUT0 正面：撃ちながらこっちへ飛んでくる
+ S.boost();await ffire(a,{n0:'q_v1',n1:'q_v0',F:[.10,.17,.24,.31,.38,.45,.52],T:.60,pw:1.2,z:1.08,ox:wide?0:20,H:hor(11,4,13,6)-HY,bx:a.cx+6,sp:.8,mul:'#d8c4b2',aim:2.7,spr:2.2,post:(e,n,dx)=>redeye(n,.45,dx,1,0,70)});
  // CUT1 銃を撃ちまくりながら突っこむ
  const HR=hor(14,2,15.8,5.6)-HY,RT=[...Array(12)].map((_,j)=>.12+j*.07);
  await cut(1.05,e=>{let i=-1;while(i<11&&RT[i+1]<=e)i++;const ph=i<0?9:(e-RT[i])/.07,k=ph<1.4?Math.exp(-ph*2.2):0,n='q_r'+(i<0?3:(i*2+(ph>.5?1:0))%4),z=(wide?1.0:.86)+.06*e,dx=(wide?110:140)-70*slow(cl(e/.9))+pushR(e,.14)+7*k,dy=Math.sin(e*44)*3;

@@ -11,11 +11,19 @@ UP_=('body','head','pack','pad_R','arm_R','fore_R','hand_R','pad_L','arm_L','for
 def twist(W,q,H,k,ax):
     fo=W['fore_'+q];dq=(fo.inverted()@H).to_quaternion();tw=2*math.atan2(V((dq.x,dq.y,dq.z)).dot(ax),dq.w);tw=(tw+math.pi)%(2*math.pi)-math.pi;W['fore_'+q]=fo@M.Rotation(tw*k,3,ax)
 def m3(q):x,y,z,w_=q;from mathutils import Quaternion as Qt;return Qt((w_,x,-z,y)).to_matrix()      # three.js（上がy） → blender（上がz）
+EP_=(json.load(open('/home/claude/z/ub/epath.json')) if os.path.exists('/home/claude/z/ub/epath.json') else None)
+def gpath(g,p0,p1,q0,q1):
+    """銃の道すじ：背中 → 上へ抜く → 右肩の外を回る → 構え。体や腕を通らない途中の点は epath.py で探した"""
+    from mathutils import Quaternion as Qt
+    E=EP_ or [[-.55,.75,1.5,0,0,0],[-1.75,.35,1.5,0,0,0],[-1.7,-.9,.9,0,0,0]];K=[(p0,q0)]
+    for i,e in enumerate(E):t=(i+1)/(len(E)+1);K.append((V(e[:3]),q0.slerp(q1,t)@M.Rotation(1,3,V((1,0,0))).to_quaternion().__class__(V(e[3:]).normalized() if V(e[3:]).length>1e-6 else V((1,0,0)),V(e[3:]).length)))
+    K.append((p1,q1));n=len(K)-1;x=max(0,min(n-1e-6,g*n));i=int(x);t=x-i;a,b,c,d=(K[max(0,min(n,j))][0] for j in(i-1,i,i+1,i+2));P=(b*2+(c-a)*t+(a*2-b*5+c*4-d)*t*t+(b*3-a-c*3+d)*t**3)*.5
+    qa,qb=K[i][1],K[i+1][1].copy();qb.negate() if qa.dot(qb)<0 else 0;return P,qa.slerp(qb,t).to_matrix()
 v3=lambda p:V((p[0],-p[2],p[1]));b3=lambda l:[round(l.x,4),round(l.z,4),round(-l.y,4)]
 def solve_kn(p,W,bd,BP,at,w,PR,PL,X,HP,hip):
     ai=p.get('sw')=='aim';X['pos']={};X['vis']=dict(hand_R2=ai,hand_L2=ai,m_hand_R=not ai,m_hand_L=not ai,m_shgrip=0 if ai or 'two' in p else 1);X['ai']=ai
     if ai and 'ak' in p:       # 背中の銃を取って、構えるまでの途中（ak＝体の向き・gk＝銃の動き 0背中→1構え・rk/lk＝右手/左手が銃をつかんだ度合い）
-        A=PO_['aim'];R_=PO_['rest'];sl=lambda a,b,t:a.to_quaternion().slerp(b.to_quaternion(),t).to_matrix();ak,gk,rk,lk=(max(0,min(1,p[k])) for k in('ak','gk','rk','lk'))
+        A=PO_['aim'];R_=PO_['rest'];sl=lambda a,b,t:a.to_quaternion().slerp(b.to_quaternion(),t).to_matrix();ak,gk,rk,lk=(max(0,min(1,p[k])) for k in('ak','gk','rk','lk'));sm_=lambda a,b,x:(lambda q:q*q*(3-2*q))(max(0,min(1,(x-a)/(b-a))));ak,lk=max(ak,sm_(.30,.97,gk)),(sm_(.80,.995,gk) if 0<gk<1 else lk)
         W['body']=W['hip']@sl(R3(p['tr']),Rx(p.get('bp',0))@m3(A['body'][3:])@R3(p.get('bt',(0,0,0))),ak);W['head']=W['body']@sl(R3(p['hd']),m3(A['head'][3:])@R3(p.get('ht',(0,0,0))),ak);b_=W['body'];BP=HP+W['hip']@(J['body']-J['hip'])
         at=lambda v,q='R':BP+b_@(J['arm_'+q]-J['body'])+b_@Pv(V(v)-SHO,1 if q=='R' else -1)*AK[q]
         # 今の体のまま、すっかり構えた形（腕と銃）
@@ -23,7 +31,7 @@ def solve_kn(p,W,bd,BP,at,w,PR,PL,X,HP,hip):
         for k in UP_[2:]:pk=PP.get(k) or PIV[k][1];Wa[k]=Wa[pk]@m3(A[k][3:]);Pa[k]=Pa[pk]+Wa[pk]@v3(A[k][:3])
         for k in('pack','pad_R','pad_L','lam_R','lam_L','shield','shgrip'):
             if k in Wa:W[k]=Wa[k]
-        W['pack']=b_;g0,g1=v3(R_['gun'][:3]),v3(A['gun'][:3]);gm=V(p.get('gc',(-1.9,.7,1.3)));gp=g0*(1-gk)**2+gm*2*gk*(1-gk)+g1*gk*gk;gr=sl(m3(R_['gun'][3:]),m3(A['gun'][3:]),gk*gk*(3-2*gk));PG=Pa['pack']+b_@gp;WG=b_@gr;W['gun']=WG
+        W['pack']=b_;g0,g1=v3(R_['gun'][:3]),v3(A['gun'][:3]);gm=V(p.get('gc',(-1.9,.7,1.3)));gp,gr=gpath(gk,g0,g1,m3(R_['gun'][3:]).to_quaternion(),m3(A['gun'][3:]).to_quaternion());PG=Pa['pack']+b_@gp;WG=b_@gr;W['gun']=WG
         qt=gr.to_quaternion();X['qq']=dict(gun=[round(qt.x,5),round(qt.z,5),round(-qt.y,5),round(qt.w,5)]);X['gunw']=(PG,WG)
         for q,k,hv,ev_ in(('R',rk,'hR','eR'),('L',lk,'hL','eL')):
             tg=PG+WG@(Wa['gun'].inverted()@(Pa['hand_'+q]-Pa['gun']));fr_=at(p[hv],q);c=k*k*(3-2*k);t=fr_.lerp(tg,c);pa=(Pa['fore_'+q]-(Pa['arm_'+q]+Pa['hand_'+q])/2).normalized();pole=((w(p[ev_],1 if q=='R' else -1))*(1-c)+pa*c)

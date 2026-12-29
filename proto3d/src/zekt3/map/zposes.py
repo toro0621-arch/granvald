@@ -101,6 +101,9 @@ gn=dict(GR_,**WL);gn.update(hip=T(0,-.1,4.25),hr=T(10,0,0),tr=T(10,0,18),hd=T(-1
 gh=dict(gn,hip=T(0,.1,4.72),hr=T(5,0,0),tr=T(6,0,20),hd=T(-9,0,-8),hR=T(1.35,2.45,1.85),wR=T(-.10,1,.10))
 add('Bn0',gn,62,HB_,1.);add('Bn1',mix2(gn,gh,.6),62,HB_,1.);add('Bh0',gh,62,HB_,1.)
 add('Bh1',dict(gh,hip=T(0,-.42,4.55),hr=T(-3,0,0),tr=T(-5,0,14),hd=T(3,0,-6),hR=T(1.40,1.95,2.0),wR=T(-.08,1,.34)),62,HB_,1.);add('Bh2',dict(gh,hip=T(0,-.22,4.62),hr=T(1,0,0),tr=T(0,0,17),hd=T(-3,0,-7),hR=T(1.38,2.2,1.92),wR=T(-.09,1,.20)),62,HB_,1.)
+# 正面：画面に向かって撃つ（v＝ブルーノ・突っこみながら／w＝オットー・踏んばって）
+for i in range(2):
+    add(f'Bv{i}',dict(FIG[f'Br{i}']['p'],hr=T(12,0,0),tr=T(9-2*(1-i),0,14),hd=T(-20,0,-10)),10,dict(muz=(1.9,-.5,-.9),lens=20,look=(.05,.40,-.05)),1.);add(f'Bw{i}',dict(gh if i else FIG['Bh2']['p']),12,dict(muz=(1.8,-.5,-.6),lens=20,look=(.05,.42,-.05)),1.)
 add('Bc0',dict(gh,tr=T(8,0,24),hd=T(-10,0,-14)),66,dict(d=9.4,z=7.4,h=8.2,t=8.0,x=1.2),1.)
 import json as _js,os as _os
 # ライフルの両手の構え（左手は開いて、弾倉の前を下から支える）は zsup.py で探した値（zsup.json）で上書きする
@@ -116,7 +119,12 @@ if _o.path.exists('/home/claude/z/zm/bfix.json') and not _o.environ.get('NOFIX')
 for n in[n for n in FIG if n[0]=='B']:
     f=FIG[n];c=dict(f['cam']);[c.__setitem__(k,-c[k]) for k in('x','roll') if k in c];FIG[n]=dict(f,yaw=-f['yaw'],cam=c)
 # 味方の斧も右手のまま左向きに撮る
-for n in ['idle','ev','talkg','aim','rec']+[f'y{i:02d}' for i in range(12)]+['dash','aidle','aev']+[f'ay{i:02d}' for i in range(12)]+[f'x{i}' for i in range(4)]+[f'w{i}' for i in range(5)]+[f'f{i}' for i in range(8)]:
+# ---- 防御：左腕を顔と胸の前に立て、腰を落として踏んばる ----
+_g1=dict(FIG['idle']['p'],hip=T(0,.05,4.72),hr=T(6,0,4),tr=T(12,0,-10),hd=T(-14,0,6),fR=T(1.6,1.4,0,4,0),fL=T(-1.55,-1.7,0,34,18),hL=T(.55,2.45,2.35),eL=T(1,-.15,-.8),hR=T(2.05,1.15,.35),eR=T(.9,-1,-.2),wR=T(-.35,1,.35),uR=T(0,-.3,1))
+_g2=dict(_g1,hip=T(0,-.50,4.55),hr=T(-1,0,4),tr=T(3,0,-12),hd=T(-6,0,6),hL=T(.65,2.05,2.45))
+add('gd0',mix2(dict(FIG['idle']['p']),_g1,.55),FIG['idle']['yaw']);add('gd1',_g1,FIG['idle']['yaw']);add('gd2',_g2,FIG['idle']['yaw'])
+
+for n in ['idle','ev','talkg','aim','rec','gd0','gd1','gd2']+[f'y{i:02d}' for i in range(12)]+['dash','aidle','aev']+[f'ay{i:02d}' for i in range(12)]+[f'x{i}' for i in range(4)]+[f'w{i}' for i in range(5)]+[f'f{i}' for i in range(8)]:
     f=FIG[n];c=dict(f['cam'])
     for k in('x','roll'):
         if k in c:c[k]=-c[k]

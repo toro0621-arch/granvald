@@ -8,14 +8,16 @@ g6=lambda o,k,q=None:GEO[k][::17]@np.array(o[k][0]).T+np.array(o[k][1])
 def held(o,X,k,par):q=X['pos'][k];l=V((q[0],-q[2],q[1]));b=o[par][1]+o[par][0]@l;return GEO[k][::17]@np.array(o[k][0]).T+np.array(b)
 def ev(p,ref,full=0):
     MISS.clear();W,pos,X=solve(p);o=world(W,pos);C={};gun=p.get('sw')=='plant' and p.get('rb',0)<.5
-    C['wr']=max(0,X['wr']-(20 if not gun else 30))**2*.02;C['tw']=max(0,abs(X['tw'])-50)**2*.004;C['re']=(max([v[1] for v in MISS if v[0]=='R'] or [0])*30)**2
+    C['wr']=(max(0,X['wr']-20)**2 if not gun else max(0,abs(X['wr']-55)-20)**2)*.02;C['tw']=max(0,abs(X['tw'])-(80 if gun else 50))**2*.004;C['re']=(max([v[1] for v in MISS if v[0]=='R'] or [0])*30)**2
+    if gun:   # 銃の上を向く側は、上（構え）か敵のいない後ろ側（立てたとき）。さかさまにしない
+        d=V(p['wR']).normalized();u=V(p['uR']);u=(u-d*u.dot(d)).normalized();w=V(ref['uR']);w=(w-d*w.dot(d)).normalized();C['up']=(max(0,math.degrees(u.angle(w))-12)*.3)**2
     S=held(o,X,'rifle','pack') if gun else held(o,X,'sword','hand_R');pn=0
     for k in HU:
         if p.get('rb',0)<.5:pn+=dep(k,o,S)*(.4 if gun and k=='pack' else 1)
         pn+=max(0,dep(k,o,g6(o,'fore_R'))-.08)+max(0,dep(k,o,g6(o,'hand_R'))-.05)
     C['pn']=(pn*14)**2;C['mv']=sum((a-b)**2 for a,b in zip(p['hR'],ref['hR']))*3.
     a,b=V(p['wR']).normalized(),V(ref['wR']).normalized();C['dir']=(max(0,math.degrees(a.angle(b))-(0 if gun else 8))*.35)**2
-    C['eb']=(max(0,X.get('ebR',40)-105)*.15)**2+(max(0,12-X.get('ebR',40))*.15)**2;up=(o['fore_R'][1].z-o['arm_R'][1].z);C['el']=(max(0,up+.25)*7)**2
+    C['ext']=((max(0,X.get('ebR',40)-46)*.35)**2 if gun and p.get('_aim') else 0);C['eb']=(max(0,X.get('ebR',40)-105)*.15)**2+(max(0,12-X.get('ebR',40))*.15)**2;up=(o['fore_R'][1].z-o['arm_R'][1].z);C['el']=(max(0,up+.25)*7)**2
     return (sum(C.values()),C,X) if full else sum(C.values())
 SG=dict(hR=.3,eR=.4,wR=.08,uR=.5);random.seed(3);F_='/home/claude/z/ub/efix.json';out=json.load(open(F_)) if os.path.exists(F_) else {}
 for n,p0 in NS['KY'].items():

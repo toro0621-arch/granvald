@@ -45,6 +45,9 @@ async function fangcut(a,d,B){const hf=!!B.hit,cy=d.cy||0,h0=d.hp;let spent=0;co
    if((cur.a=(cur.a||0)+cur.dt)>.07){cur.a=0;P('smoke',rnd(100,700),930,.9,rnd(-60,60),-rnd(60,200),{r:rnd(50,90),sq:.6,c:1,a:.5});}fxdraw();for(let j=0;j<10;j++){const w=r()*6.28,l=(1-(e*2+r())%1)*260+20;glow(hx+Math.cos(w)*l,hy+Math.sin(w)*l,9,'r',q);}
    on('ey',.36,()=>{S.eye();S.shing();});if(e>.34&&e<.80)redeye(n,1-Math.abs(e-.57)/.23,ox,1,6*q,190);},{cine:1,v:e=>[1.04+.20*slow(cl(e/1.0)),500,340,1+4*cl(e/.9),e>.95?.5:0]});
  talk();S.stomp();S.boost();
+ // CUT1b 正面：大鉈で地面を削りながら、のしかかるように走ってくる
+ await frush(a,{N:[...Array(8)].map((_,i)=>'w_c0'+i),T:.86,fps:14,st:.285,s0:.3,heavy:1,H:hor(9.5,1.7,15.6,6.3)-HY,bx:a.cx-16,z0:.80,z1:1.95,tilt:-4,mul:'#a87c76',post:(e,n)=>{redeye(n,.75+.15*Math.sin(e*40),0,1,0,80);const[x,y]=pt(n,'tip');glow(x,y,120*(1+.2*Math.random()),'o',.9);glow(x,y,50,'w',.8);if((cur.q=(cur.q||0)+cur.dt)>.03){cur.q=0;S.grind();}},top:(e,n,q,W_)=>{const[X,Y]=W_(...pt(n,'tip'));for(let m=0;m<4;m++)P('spark',X,Y,rnd(.15,.4),rnd(100,1100),-rnd(100,900),{g:900,w:pick([2,3,5]),c:pick(['#ffcd78','#fff2cf','#ff7a4a'])});}});
+ S.boost();
  // CUT2 大鉈を地面に引きずって突進
  const HD_=hor(15,2.5,18,6.55)-HY,SD=.285,TD=.30,DN=3.75;
  await cut(SD*DN,e=>{const t=TD+e/SD,k=(t%2)*8|0,z=(wide?.84:.90)+.06*e,w=WWG(t),n='w_d'+String(k).padStart(2,0);cur.sx=cur.w!=null&&cur.dt?-(w-cur.w)*245/(cur.dt*30):0;cur.w=w;const dx=-60+95*slow(cl(e/.9))-(300+WX)*(1-slow(cl(e/.16)));wr(()=>bg(-6+(WWG(t)-WWG(TD))*3.19*z,1.4),['big',1.5,HD_]);mul('#c49a92');speed(.6,e*30|0);
