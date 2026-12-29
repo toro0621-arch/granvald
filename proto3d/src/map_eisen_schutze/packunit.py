@@ -5,13 +5,13 @@ import numpy as np
 from PIL import Image
 s=open('gpack.py').read();exec(open('wpack.py').read().split("meta={}")[0]);exec(s[s.index('def cutp'):s.index("for n in('cal'")])
 m=open('mini.py').read();exec(m[m.index('import json'):m.index("M=json")])
-S_=640/23;U=json.load(open(P+'/units.json'));K=sys.argv[4]
+S_=640/23;U=json.load(open(P+'/units.json'));K=sys.argv[4];IR={"esta_cap":1.12}.get(K,.86)
 C=U[K]={'org':U['ehre']['org'],'s':S_};nm=lambda p:os.path.basename(p)[len(K)+1:-4]
 def grade(im):
     """小さく出したとき灰色に見えないように、鉄（色みの少ない所）だけ少し暗く冷たい色へ。迷彩や布の色はそのまま"""
     a=np.asarray(im.convert('RGBA')).astype(np.float32)/255;c=a[...,:3];l=c@np.array([.30,.59,.11],np.float32);b=c[...,2]-c[...,0];w=lambda x,p,q:np.clip((x-p)/(q-p),0,1)
     sat=c.max(-1)-c.min(-1);blue=np.float32(0);gold=np.float32(0);iron=(1-w(sat,.05,.12))[...,None]*(1-w(l,.70,.90))[...,None]
-    L=l[...,None];n=L+(c-L)*(1+.42*blue);n=n*(1-.05*blue);cool=L*np.array([.95,.98,1.05],np.float32)*.86;n=n*(1-iron)+cool*iron
+    L=l[...,None];n=L+(c-L)*(1+.42*blue);n=n*(1-.05*blue);cool=L*np.array([.95,.98,1.05],np.float32)*IR;n=n*(1-iron)+cool*iron
     a=np.concatenate([np.clip(n,0,1),a[...,3:]],2);return Image.fromarray((a*255+.5).astype(np.uint8),'RGBA')
 _cp=cutp
 def cutp(p):r=list(_cp(p));i=[k for k,v in enumerate(r) if hasattr(v,'convert')][0];r[i]=grade(r[i]);return tuple(r)

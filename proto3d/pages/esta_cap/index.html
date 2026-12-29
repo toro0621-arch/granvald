@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>エスタ隊長機 立体モデル</title>
+<meta name="claude:search" content="機甲戦線グランヴァルドのロボット「エスタ（暁の同盟仕様・隊長機）」の3Dモデルを、指やマウスで回して見るページ。濃い灰色の装甲に昇る太陽の紋、緑の3つ目、背中のアンテナ2本とだいだい色の布が目印。銃を構える姿勢と刀を抜く姿勢への切りかえ、武器を外すボタン、目の光、元の設定画との見くらべができる。">
+<style>
+:root{color-scheme:light;--ink:#1d2433;--navy:#34475a;--gold:#c98a1e;--bg:#c9d0d6}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",sans-serif;overflow:hidden}
+#v{position:fixed;inset:0;touch-action:none}canvas{display:block;outline:none}
+h1{position:fixed;left:16px;top:12px;margin:0;font-size:22px;line-height:1.15;font-weight:700;pointer-events:none}
+h1 small{display:block;font-size:13px;font-weight:500;opacity:.75;margin-top:3px}
+#ui{position:fixed;left:0;right:0;bottom:0;padding:8px 12px 14px;display:grid;gap:8px;justify-items:center}
+.row{display:flex;gap:6px;max-width:100%;scroll-snap-type:x proximity;overflow-x:auto;scrollbar-width:none}
+button{flex:none;min-height:44px;padding:0 14px;border:0;border-radius:6px;background:#f4f6f7e6;color:var(--ink);font:500 15px/1 inherit;font-family:inherit;cursor:pointer}
+button[aria-pressed=true]{background:var(--navy);color:#fff}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
+#load{position:fixed;inset:0;display:grid;place-content:center;text-align:center;gap:10px;background:var(--bg)}
+#bar{width:220px;height:6px;background:#0002;border-radius:3px;overflow:hidden}#bar i{display:block;height:100%;width:0;background:var(--gold)}
+#ref{position:fixed;right:12px;top:12px;width:min(46vw,560px);border-radius:6px;overflow:hidden;box-shadow:0 4px 18px #0003;background:#e6eaee}#ref img{display:block;width:100%;height:auto}
+#ref[hidden],#load[hidden]{display:none}
+@media(max-width:700px){#ref{left:12px;width:auto;top:64px}}
+@media(max-width:1000px){.row{flex-wrap:wrap;justify-content:center;align-content:end}}
+@media(max-width:440px){#ui{padding-left:6px;padding-right:6px}button{padding:0 6px;font-size:13px}.row{gap:4px}}
+@media(max-height:480px){#ui{grid-auto-flow:column;justify-content:center;padding-bottom:8px}button{min-height:40px;padding:0 11px;font-size:14px}}
+body.dk h1{color:#eef1f4}
+</style></head><body>
+<div id="v"></div>
+<h1>エスタ 隊長機<small>1本指で回す・2本指で拡大</small></h1>
+<div id="ref" hidden><img src="ref.jpg" alt="元の設定画"></div>
+<div id="ui">
+ <div class="row" id="views"></div>
+ <div class="row"><button id="spin" aria-pressed="true">回す</button><button id="aim" aria-pressed="false">構える</button><button id="draw" aria-pressed="false">抜刀</button><button data-part="gun" aria-pressed="true">銃</button><button data-part="sword" aria-pressed="true">刀</button><button data-part="shield" aria-pressed="true">盾</button><button id="eye" aria-pressed="true" aria-label="目の光">目</button><button id="dark" aria-pressed="false">暗く</button><button id="cmp" aria-pressed="false">設定画</button></div>
+</div>
+<div id="load"><div id="msg">読み込み中</div><div id="bar"><i></i></div></div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module">
+import * as T from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+const $=s=>document.querySelector(s),box=$('#v');
+const R=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+R.setPixelRatio(Math.min(devicePixelRatio,2));R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.18;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;box.append(R.domElement);
+const S=new T.Scene(),BG=new T.Color('#c9d0d6');S.background=BG;S.fog=new T.Fog(BG,30,64);
+const cam=new T.PerspectiveCamera(24,1,.1,80),oc=new OrbitControls(cam,R.domElement);
+oc.enableDamping=true;oc.dampingFactor=.08;oc.enablePan=true;oc.minDistance=2;oc.maxDistance=60;oc.maxPolarAngle=Math.PI*.60;oc.autoRotateSpeed=1.4;
+// 金属に映りこむスタジオの明かり
+function env(){const s=new T.Scene();s.background=new T.Color(.33,.34,.36);const p=(c,i,w,h,x,y,z)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({color:new T.Color(c).multiplyScalar(i),side:T.DoubleSide}));m.position.set(x,y,z);m.lookAt(0,0,0);s.add(m)};
+ p('#ffffff',3,9,5,-3,9,3);p('#f7f6f4',5,3,8,-9,3,5);p('#f2f5fa',4,2.4,9,9,3,3);p('#eef2f8',4.4,6,3,2,5,-9);p('#ffffff',2,7,2,0,1.5,10);p('#83888c',.7,24,24,0,-7,0);
+ const g=new T.PMREMGenerator(R),t=g.fromScene(s,.03).texture;g.dispose();return t}
+S.environment=env();S.environmentIntensity=.95;
+const key=new T.DirectionalLight('#fffaf3',2.6);key.position.set(-7,14,9);key.castShadow=true;key.shadow.mapSize.set(2048,2048);Object.assign(key.shadow.camera,{left:-6,right:6,top:7.5,bottom:-6,near:1,far:26});key.shadow.bias=-.0004;key.shadow.normalBias=.012;key.shadow.radius=4;key.target.position.set(0,2.6,0);S.add(key,key.target);
+const rim=new T.DirectionalLight('#eef3ff',1.4);rim.position.set(6,6,-8);rim.castShadow=true;rim.shadow.mapSize.set(1024,1024);Object.assign(rim.shadow.camera,{left:-5,right:5,top:6,bottom:-6,near:1,far:26});rim.shadow.bias=-.0006;rim.shadow.normalBias=.02;S.add(rim);
+const fl=new T.Mesh(new T.CircleGeometry(40,64),new T.MeshStandardMaterial({color:'#c3cad0',roughness:.95,metalness:0,envMapIntensity:.8}));fl.rotation.x=-Math.PI/2;fl.receiveShadow=true;S.add(fl);
+const VIEWS={'斜め':[[0.62, 0.1, 1],[0.05, 3.85, 0],20.8,'ref'],'正面':[[0, 0.02, 1],[0, 3.85, 0],20.8,'ref'],'横':[[-1, 0.02, 0],[0, 3.85, 0],20.8,'ref'],'背面':[[0, 0.02, -1],[0, 3.85, 0],20.8,'ref'],'左の横':[[1, 0.02, 0],[0, 3.85, 0],20.8,'ref'],'顔':[[0.42, 0.03, 1],[0, 6.42, 0.1],3.1,'ref_head'],'上半身':[[-0.42, 0.12, 1],[0, 5.55, 0.1],7.6,'ref_body'],'背中':[[-0.4, 0.18, -1],[0, 5.65, -0.4],7.4,'ref_body'],'ひじ':[[-0.7, 0.08, 0.8],[-1.08, 4.78, 0.05],3.4,'ref_arm'],'肩':[[-1, 0.12, 0.45],[-0.95, 5.6, 0],3.9,'ref_arm'],'銃':[[-1, 0.08, 0.35],[-1.2, 3.35, 0.45],8.6,'ref_weapon'],'腰と刀':[[0.62, 0.15, 1],[0.55, 4.25, 0],6.0,'ref_weapon'],'鞘':[[1, 0.12, 0.55],[0.95, 3.75, 0],3.2,'ref_weapon',2],'盾':[[1, 0.05, 0.35],[1.3, 4.5, 0.1],5.2,'ref_hand'],'盾の裏':[[-0.15, 0.1, -1],[1.2, 4.45, 0],5.0,'ref_hand'],'足':[[-0.6, 0.1, 1],[0, 1.85, 0],11.5,'ref_leg'],'足の後ろ':[[0.5, 0.1, -1],[0, 1.85, 0],11.5,'ref_leg']};
+const AIM={'斜め':[[-0.72, 0.12, 1],[0.05, 3.85, 0.5],21.5,'ref'],'正面':[[0, 0.02, 1],[0, 3.85, 0.5],21.5,'ref'],'横':[[-1, 0.02, 0],[0, 3.85, 0.5],21.5,'ref'],'背面':[[0, 0.02, -1],[0, 3.85, 0.5],21.5,'ref'],'左の横':[[1, 0.02, 0],[0, 3.85, 0.5],21.5,'ref'],'右手':[[-1, 0.05, 0.3],[-0.88, 5.02, 0.95],4.0,'ref_weapon'],'左手':[[-0.75, -0.15, 1],[-0.68, 5.25, 1.85],3.8,'ref_weapon'],'握り・左':[[1, 0.06, 0.1],[-0.83, 5.08, 0.95],2.5,'ref_weapon',1],'握り・右':[[-1, 0.06, 0.1],[-0.83, 5.08, 0.95],2.5,'ref_weapon',1],'銃の右':[[-1, 0.05, 0.18],[-0.68, 5.3, 1.35],7.6,'ref_weapon',1],'銃の左':[[1, 0.05, 0.18],[-0.68, 5.3, 1.35],7.6,'ref_weapon',1],'上から':[[-0.25, 1, 0.45],[-0.45, 5.2, 0.9],8.4,'ref_weapon']};
+const DRAW={'斜め':[[0.62, 0.1, 1],[0.05, 4.15, 0.6],22.5,'ref'],'正面':[[0, 0.02, 1],[0, 4.15, 0.6],22.5,'ref'],'横':[[-1, 0.02, 0],[0, 4.15, 0.6],22.5,'ref'],'背面':[[0, 0.02, -1],[0, 4.15, 0.6],22.5,'ref'],'左の横':[[1, 0.02, 0],[0, 4.15, 0.6],22.5,'ref'],'刀':[[-1, 0.05, 0.45],[-0.9, 6.3, 2.4],7.2,'ref_weapon'],'右手':[[-0.7, 0.0, 1],[-1.25, 5.6, 1.8],3.6,'ref_weapon'],'盾':[[0.75, 0.05, 1],[0.65, 5.0, 1.1],6.4,'ref_hand'],'空のさや':[[1, 0.1, 0.45],[1.1, 3.3, -0.45],6.2,'ref_weapon']};let CUR=VIEWS;
+let go=null,named='斜め';
+const TOP=()=>{const r=$('#ref');return !r.hidden&&innerWidth<=700?r.offsetTop+r.offsetHeight+6:innerHeight<480?8:62},UIH=()=>$('#ui').offsetHeight,fit=k=>k*Math.max(innerHeight/(innerHeight-UIH()-TOP()),(k>20?.84:.60)/cam.aspect);
+function view(n,now){window.__solo&&__solo(CUR[n][4]||0);const[d,t,k]=CUR[n],T1=new T.Vector3(...t),P=new T.Vector3(...d).normalize().multiplyScalar(fit(k)).add(T1);named=n;{const i=$('#ref img'),q=CUR[n][3]+'.jpg';if(i.getAttribute('src')!==q)i.src=q}for(const b of $('#views').children)b.setAttribute('aria-pressed',b.textContent===n);
+ if(now||matchMedia('(prefers-reduced-motion:reduce)').matches){go=null;cam.position.copy(P);oc.target.copy(T1);oc.update();return}
+ go={t:0,a:new T.Spherical().setFromVector3(cam.position.clone().sub(oc.target)),b:new T.Spherical().setFromVector3(P.clone().sub(T1)),c:oc.target.clone(),d:T1};let e=go.b.theta-go.a.theta;e=((e+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;go.b.theta=go.a.theta+e}
+function tabs(){$('#views').innerHTML=Object.keys(CUR).map(n=>`<button aria-pressed="false">${n}</button>`).join('')}tabs();
+$('#views').onclick=e=>{if(e.target.tagName==='BUTTON'){spin(false);view(e.target.textContent)}};
+function spin(v){oc.autoRotate=v;$('#spin').setAttribute('aria-pressed',v)}
+$('#spin').onclick=()=>spin(!oc.autoRotate);$('#cmp').onclick=e=>{const r=$('#ref');r.hidden=!r.hidden;e.currentTarget.setAttribute('aria-pressed',!r.hidden);size();view(named||'斜め')};
+oc.addEventListener('start',()=>{go=null;named=null;for(const b of $('#views').children)b.setAttribute('aria-pressed',false)});
+function size(){const w=innerWidth,h=innerHeight;R.setSize(w,h);cam.aspect=w/h;cam.setViewOffset(w,h,0,(UIH()-TOP())/2,w,h);cam.updateProjectionMatrix()}
+addEventListener('resize',()=>{size();if(named&&!go)view(named,1)});size();view('斜め',1);
+const spinOK=!matchMedia('(prefers-reduced-motion:reduce)').matches;spin(spinOK);
+let RD=null;
+let got=0;const TOTAL=16151604;
+async function get(u){const r=await fetch(u);if(!r.ok)throw Error(u+' '+r.status);const rd=r.body.getReader(),a=[];for(;;){const{done,value}=await rd.read();if(done)break;a.push(value);got+=value.length;$('#bar i').style.width=Math.min(100,got/TOTAL*100)+'%'}return new Blob(a)}
+async function tex(u,c){const b=await get(u),i=await createImageBitmap(b,{colorSpaceConversion:'none',imageOrientation:'none'}),t=new T.Texture(i);t.flipY=false;t.colorSpace=c?T.SRGBColorSpace:T.NoColorSpace;t.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy());t.wrapS=t.wrapT=T.RepeatWrapping;t.needsUpdate=true;return t}
+try{
+ const[g,col,orm]=await Promise.all([get('esta.glb').then(b=>b.arrayBuffer()).then(b=>new GLTFLoader().parseAsync(b,'')),tex('color.jpg',1),tex('orm.jpg',0)]);
+ const armor=new T.MeshStandardMaterial({map:col,aoMap:orm,roughnessMap:orm,metalnessMap:orm,roughness:1,metalness:1,aoMapIntensity:1,fog:false}),glass=new T.MeshStandardMaterial({color:'#06200c',emissive:'#1fae3a',emissiveIntensity:.10,roughness:.62,metalness:0,fog:false,side:T.DoubleSide}),glow=new T.MeshBasicMaterial({color:'#8dffa0',toneMapped:false,fog:false});
+ const m=g.scene;m.traverse(o=>{if(!o.isMesh)return;const n=o.material.name;o.material=n==='glass_mat'?glass:n==='glow_mat'?glow:armor;o.castShadow=n!=='glow_mat';o.receiveShadow=true});S.add(m);
+ // 目の光：緑の3つのレンズ
+ {const head=m.getObjectByName('head'),hp=new T.Vector3(0,6.0463,.0525),Ls=[];
+  let gi;
+  m.traverse(o=>{if(o.material!==glow)return;const p=o.geometry.attributes.position,n=p.count,v=new Float32Array(n*2),B=[0,1,2].map(()=>[1e9,-1e9,1e9,-1e9]);let mx=0;for(let i=0;i<n;i++)mx=Math.max(mx,Math.abs(p.getX(i)));gi=x=>x<-.42*mx?0:x>.42*mx?2:1;
+   for(let i=0;i<n;i++){const b=B[gi(p.getX(i))],x=p.getX(i),y=p.getY(i);b[0]=Math.min(b[0],x);b[1]=Math.max(b[1],x);b[2]=Math.min(b[2],y);b[3]=Math.max(b[3],y)}
+   for(let i=0;i<n;i++){const b=B[gi(p.getX(i))];v[i*2]=.5+((p.getX(i)-(b[0]+b[1])/2)/(b[1]-b[0]))*.96;v[i*2+1]=.5+((p.getY(i)-(b[2]+b[3])/2)/(b[3]-b[2]))*.96}o.geometry.setAttribute('uv',new T.BufferAttribute(v,2))});
+  {const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),q=g.createRadialGradient(64,64,0,64,64,64);q.addColorStop(0,'#f2ffe9');q.addColorStop(.30,'#d6ffc8');q.addColorStop(.52,'#6cf074');q.addColorStop(.72,'#23a83c');q.addColorStop(.90,'#0d5a22');q.addColorStop(1,'#062c12');g.fillStyle=q;g.fillRect(0,0,128,128);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;glow.map=t}glow.needsUpdate=true;
+  // 目の光が、まわりの部品を照らす
+  for(const[x,y,z]of[[0,6.40,.70],[-.21,6.42,.62],[.21,6.42,.62]]){const l=new T.PointLight('#4dff66',0,.42,1.5);l.position.set(x,y,z).sub(hp);head.add(l);Ls.push(l)}
+  const C0=new T.Color('#12301a'),C1=new T.Color('#ffffff');
+  let onE=true,k=1;window.__eye=(dt,t)=>{k+=((onE?1:0)-k)*Math.min(1,dt*7);const p=spinOK?.94+.06*Math.sin(t*2.3):1;glow.color.lerpColors(C0,C1,k);glass.emissiveIntensity=.30*k;for(const l of Ls)l.intensity=.12*k*p;};__eye(1,0);
+  $('#eye').onclick=e=>{onE=!onE;e.currentTarget.setAttribute('aria-pressed',onE)};
+  // 部屋を暗くする
+  let dk=false,dv=0;const B0=BG.clone(),B1=new T.Color('#15181d'),F0=fl.material.color.clone(),F1=new T.Color('#23272d'),q0=[key.intensity,rim.intensity,S.environmentIntensity];
+  window.__dark=dt=>{const n=dv+((dk?1:0)-dv)*Math.min(1,dt*5);if(Math.abs(n-dv)<1e-4)return;dv=n;BG.lerpColors(B0,B1,dv);S.fog.color.copy(BG);fl.material.color.lerpColors(F0,F1,dv);key.intensity=q0[0]*(1-.80*dv);rim.intensity=q0[1]*(1-.35*dv);S.environmentIntensity=q0[2]*(1-.72*dv);document.body.classList.toggle('dk',dv>.5)};
+  $('#dark').onclick=e=>{dk=!dk;e.currentTarget.setAttribute('aria-pressed',dk)}}
+ // 姿勢の切りかえ：立つ・銃を構える・刀を抜く
+ const PO={"rest":{"hip":[0.0,3.98125,-0.0,0.0,0.0,-0.0,1.0],"body":[0.0,0.6825,-0.0,0.0,0.0,-0.0,1.0],"head":[0.0,1.3825,0.0525,0.0,0.0,-0.0,1.0],"pack":[0.0,0.91,-0.35,0.0,0.0,-0.0,1.0],"sk_F":[0.0,0.4725,0.63,0.0,0.0,-0.0,1.0],"sk_B":[0.0,0.4725,-0.595,0.0,0.0,-0.0,1.0],"sf_R":[-0.35,0.4725,0.525,0.0,0.0,-0.0,1.0],"sb_R":[-0.35,0.4725,-0.455,0.0,0.0,-0.0,1.0],"ss_R":[-0.5425,0.4725,-0.0,0.0,0.0,-0.0,1.0],"pad_R":[-0.875,1.0675,-0.0,0.0,0.0,-0.0,1.0],"arm_R":[-0.93625,1.0675,-0.0,0.0,0.0,-0.0,1.0],"fore_R":[-0.1158,-0.96501,-0.12545,0.0,0.0,-0.0,1.0],"hand_R":[-0.14668,-0.98025,0.40814,0.0,0.0,-0.0,1.0],"thigh_R":[-0.455,-0.0898,-0.0,0.0,0.0,-0.0,1.0],"shin_R":[-0.25268,-1.45232,-0.05004,0.0,0.0,-0.0,1.0],"foot_R":[-0.11384,-1.79452,-0.15415,0.0,0.0,-0.0,1.0],"sf_L":[0.35,0.4725,0.525,0.0,0.0,-0.0,1.0],"sb_L":[0.35,0.4725,-0.455,0.0,0.0,-0.0,1.0],"ss_L":[0.5425,0.4725,-0.0,0.0,0.0,-0.0,1.0],"pad_L":[0.875,1.0675,-0.0,0.0,0.0,-0.0,1.0],"arm_L":[0.93625,1.0675,-0.0,0.0,0.0,-0.0,1.0],"fore_L":[0.22844,-0.95182,-0.04759,0.0,0.0,-0.0,1.0],"hand_L":[0.26668,-1.02568,0.16078,0.0,0.0,-0.0,1.0],"thigh_L":[0.455,-0.0898,-0.0,0.0,0.0,-0.0,1.0],"shin_L":[0.25268,-1.45232,-0.05004,0.0,0.0,-0.0,1.0],"foot_L":[0.11384,-1.79452,-0.15415,0.0,0.0,-0.0,1.0],"gun":[0.13954,-0.25073,-0.09929,0.0,0.0,-0.0,1.0],"shield":[0.11497,-0.44218,0.06931,0.0,0.0,-0.0,1.0],"saya":[0.46423,-0.65377,-0.03436,0.0,0.0,-0.0,1.0],"sword":[-0.07165,0.40501,0.18032,0.0,0.0,-0.0,1.0],"hand_R2":[-0.09138,0.09445,-0.27373,0.0,0.0,-0.0,1.0],"hand_L2":[0.04752,-0.95759,0.16332,0.0,0.0,-0.0,1.0]},"aim":{"hip":[0.0,3.98125,-0.0,0.0,0.0,-0.0,1.0],"body":[0.0,0.6825,-0.0,0.0,-0.34202,-0.0,0.93969],"head":[-0.0,1.3825,0.0525,0.0,0.3173,-0.0,0.94832],"pack":[0.0,0.91,-0.35,0.0,0.0,-0.0,1.0],"sk_F":[0.0,0.4725,0.63,0.0,0.0,-0.0,1.0],"sk_B":[0.0,0.4725,-0.595,0.0,0.0,-0.0,1.0],"sf_R":[-0.35,0.4725,0.525,0.0,0.0,-0.0,1.0],"sb_R":[-0.35,0.4725,-0.455,0.0,0.0,-0.0,1.0],"ss_R":[-0.5425,0.4725,-0.0,0.0,0.0,-0.0,1.0],"pad_R":[-0.88026,1.05146,-0.01896,-0.09111,0.16997,-0.11851,0.97404],"arm_R":[-0.93625,1.0675,-0.0,-0.27762,0.51792,-0.36113,0.72407],"fore_R":[-0.1158,-0.96501,-0.12545,-0.46908,0.09727,-0.02885,0.87731],"hand_R":[-0.13694,-0.98391,0.3929,-0.22469,-0.53417,0.00631,0.81494],"thigh_R":[-0.455,-0.0898,-0.0,0.0,0.0,-0.0,1.0],"shin_R":[-0.25268,-1.45232,-0.05004,0.0,0.0,-0.0,1.0],"foot_R":[-0.11384,-1.79452,-0.15415,0.0,0.0,-0.0,1.0],"sf_L":[0.35,0.4725,0.525,0.0,0.0,-0.0,1.0],"sb_L":[0.35,0.4725,-0.455,0.0,0.0,-0.0,1.0],"ss_L":[0.5425,0.4725,-0.0,0.0,0.0,-0.0,1.0],"pad_L":[0.87644,1.0599,-0.01079,-0.10696,-0.09482,0.0525,0.98834],"arm_L":[0.93625,1.0675,-0.0,-0.34262,-0.30375,0.16819,0.87296],"fore_L":[0.22844,-0.95182,-0.04759,-0.40588,-0.10146,-0.00855,0.90824],"hand_L":[0.26668,-1.02568,0.16078,0.0,-0.0,0.0,1.0],"thigh_L":[0.455,-0.0898,-0.0,0.0,0.0,-0.0,1.0],"shin_L":[0.25268,-1.45232,-0.05004,0.0,0.0,-0.0,1.0],"foot_L":[0.11384,-1.79452,-0.15415,0.0,0.0,-0.0,1.0],"gun":[0.13954,-0.25073,-0.09929,-0.0,0.0,-0.0,1.0],"shield":[0.11497,-0.44218,0.06931,0.0,-0.0,0.0,1.0],"saya":[0.46423,-0.65377,-0.03436,0.0,0.0,-0.0,1.0],"sword":[-0.07165,0.40501,0.18032,0.0,0.0,-0.0,1.0],"hand_R2":[-0.09138,0.09445,-0.27373,0.0,0.0,-0.0,1.0],"hand_L2":[0.04752,-0.95759,0.16332,-0.0,0.0,-0.0,1.0]},"draw":{"hip":[0.0,3.98125,-0.0,0.0,0.0,-0.0,1.0],"body":[0.0,0.6825,-0.0,0.0,0.19081,-0.0,0.98163],"head":[0.0,1.3825,0.0525,0.0,-0.16505,-0.0,0.98629],"pack":[0.0,0.91,-0.35,0.0,0.0,-0.0,1.0],"sk_F":[0.0,0.4725,0.63,0.0,0.0,-0.0,1.0],"sk_B":[0.0,0.4725,-0.595,0.0,0.0,-0.0,1.0],"sf_R":[-0.35,0.4725,0.525,0.0,0.0,-0.0,1.0],"sb_R":[-0.35,0.4725,-0.455,0.0,0.0,-0.0,1.0],"ss_R":[-0.5425,0.4725,-0.0,0.0,0.0,-0.0,1.0],"pad_R":[-0.87824,1.04823,0.00389,-0.06868,-0.02102,-0.16129,0.98429],"arm_R":[-0.93625,1.0675,0.0,-0.21694,-0.06641,-0.50949,0.83003],"fore_R":[-0.1158,-0.96501,-0.12545,-0.56627,0.10533,-0.03333,0.81679],"hand_R":[-0.14668,-0.98025,0.40814,-0.0,-0.0,0.0,1.0],"thigh_R":[-0.455,-0.0898,-0.0,0.0,0.0,-0.0,1.0],"shin_R":[-0.25268,-1.45232,-0.05004,0.0,0.0,-0.0,1.0],"foot_R":[-0.11384,-1.79452,-0.15415,0.0,0.0,-0.0,1.0],"sf_L":[0.35,0.4725,0.525,0.0,0.0,-0.0,1.0],"sb_L":[0.35,0.4725,-0.455,0.0,0.0,-0.0,1.0],"ss_L":[0.5425,0.4725,-0.0,0.0,0.0,-0.0,1.0],"pad_L":[0.87924,1.05888,-0.02066,-0.11028,-0.17859,0.05189,0.97635],"arm_L":[0.93625,1.0675,-0.0,-0.33879,-0.54863,0.15942,0.74753],"fore_L":[0.22844,-0.95182,-0.04759,-0.30835,-0.07708,-0.00892,0.9481],"hand_L":[0.26668,-1.02568,0.16078,-0.0,0.0,0.0,1.0],"thigh_L":[0.455,-0.0898,-0.0,0.0,0.0,-0.0,1.0],"shin_L":[0.25268,-1.45232,-0.05004,0.0,0.0,-0.0,1.0],"foot_L":[0.11384,-1.79452,-0.15415,0.0,0.0,-0.0,1.0],"gun":[0.13954,-0.25073,-0.09929,-0.0,-0.0,0.0,1.0],"shield":[0.11497,-0.44218,0.06931,-0.0,0.0,0.0,1.0],"saya":[0.46423,-0.65377,-0.03436,0.0,0.0,-0.0,1.0],"sword":[-2.26673,1.80877,1.85436,0.04663,-0.58357,0.77784,0.22856],"hand_R2":[-0.09138,0.09445,-0.27373,-0.0,-0.0,-0.0,1.0],"hand_L2":[0.04752,-0.95759,0.16332,-0.0,-0.0,0.0,1.0]}},HD={rest:['hand_R2','hand_L2'],aim:['hand_R2','hand_L'],draw:['hand_R','hand_L2','gun']},N={},has={gun:1,sword:1,shield:1};let st='rest';for(const n in PO.rest)N[n]=m.getObjectByName(n);
+ const own=(n,v)=>N[n].children.forEach(c=>{if(!(c.name in N)&&!c.isLight)c.traverse(q=>{if(q.isMesh)q.visible=v})});
+ function vis(){for(const n of['hand_R','hand_L','hand_R2','hand_L2'])own(n,!HD[st].includes(n));own('gun',!!has.gun&&st!=='draw');own('sword',!!has.sword);own('saya',!!has.sword);own('shield',!!has.shield)}
+ window.__solo=s=>{const k=new Set(['gun','hand_R','hand_L2']);for(const n in N)N[n].children.forEach(c=>{if(!(c.name in N)&&!c.isLight)c.traverse(q=>q.layers.set((s===2?['fore_L','hand_L','shield'].includes(n):s&&!k.has(n))?5:0))})};
+ const pb=n=>document.querySelector('[data-part='+n+']');
+ function put(n){st=n;const q=PO[st];for(const n in q){const a=q[n];N[n].position.set(a[0],a[1],a[2]);N[n].quaternion.set(a[3],a[4],a[5],a[6])}$('#aim').setAttribute('aria-pressed',st==='aim');$('#draw').setAttribute('aria-pressed',st==='draw');vis()}put('rest');
+ function go2(n){n=st===n?'rest':n;const w=n==='aim'?'gun':n==='draw'?'sword':0;if(w){has[w]=1;pb(w).setAttribute('aria-pressed',true)}put(n);__solo(false);CUR={rest:VIEWS,aim:AIM,draw:DRAW}[n];tabs();size();view('斜め')}
+ $('#aim').onclick=()=>go2('aim');$('#draw').onclick=()=>go2('draw');
+ for(const b of document.querySelectorAll('[data-part]'))b.onclick=()=>{const n=b.dataset.part;has[n]=has[n]?0:1;b.setAttribute('aria-pressed',!!has[n]);if(!has[n]&&(st==='aim'&&n==='gun'||st==='draw'&&n==='sword'))return go2(st);if(st==='draw'&&n==='gun'&&has.gun)return go2('draw');vis()};
+ RD=m;
+ $('#load').hidden=true;window.__ok=1;
+}catch(e){console.error(e);$('#msg').textContent='読み込めなかったよ。ページを開き直してみてね。'}
+const ck=new T.Clock();
+function frame(){const dt=Math.min(.05,ck.getDelta());if(go){go.t=Math.min(1,go.t+dt/.8);const e=1-(1-go.t)**3,a=go.a,b=go.b,s=new T.Spherical(a.radius+(b.radius-a.radius)*e,a.phi+(b.phi-a.phi)*e,a.theta+(b.theta-a.theta)*e);oc.target.lerpVectors(go.c,go.d,e);cam.position.setFromSpherical(s).add(oc.target);if(go.t>=1)go=null}if(RD){__eye(dt,ck.elapsedTime);__dark(dt)}oc.update(dt);R.render(S,cam)}
+window.__pose=()=>{};window.__v={V:VIEWS,view,spin,frame,R};
+if(!location.hash.includes('still'))R.setAnimationLoop(frame);
+</script></body></html>

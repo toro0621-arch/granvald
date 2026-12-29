@@ -2,7 +2,7 @@
 素材のフォルダは <機体>/{m.glb,color.webp,color_s.webp,orm.webp,orm_s.webp,ref*.webp}（pack.mjs と README の手順で作る）"""
 import sys,re,os,shutil,json
 P,A,O=sys.argv[1:4]
-M=[('caladrius','カラドリウス','エルンスト機','cal'),('zekt','ゼクト','量産機',''),('zektc','ゼクト・キャノン','クラーラ機',''),('zektlance','ゼクト・ランス','レオ機・第3話から',''),('zektschutze','ゼクト・シュッツェ','ニーナ機・第4話から',''),('zektehre','ゼクト・エーレ','第4話のボス・ヨハン機',''),('truck','整備車両','支援',''),('hound','ハウンド','盗賊の機体',''),('golm','ゴルム改','第1話のボス',''),('grauwolf','グラウヴォルフ','第2話のボス',''),('eisenwacht','アイゼンヴァハト','第3話・第5話のボス',''),('acker','アッカー','農民兵の機体','')]
+M=[('caladrius','カラドリウス','エルンスト機','cal'),('zekt','ゼクト','量産機',''),('zektc','ゼクト・キャノン','クラーラ機',''),('zektlance','ゼクト・ランス','レオ機・第3話から',''),('zektschutze','ゼクト・シュッツェ','ニーナ機・第4話から',''),('zektehre','ゼクト・エーレ','第4話のボス・ヨハン機',''),('truck','整備車両','支援',''),('hound','ハウンド','盗賊の機体',''),('golm','ゴルム改','第1話のボス',''),('grauwolf','グラウヴォルフ','第2話のボス',''),('eisenwacht','アイゼンヴァハト','第3話・第5話のボス',''),('esta_cap','エスタ 隊長機','第8話のボス',''),('acker','アッカー','農民兵の機体','')]
 CSS='''
 #hb{position:fixed;right:10px;top:10px;display:flex;gap:6px;z-index:5}#load{z-index:4}
 #ref{top:64px;width:min(46vw,560px,calc((100vh - 134px)*1.7))}
