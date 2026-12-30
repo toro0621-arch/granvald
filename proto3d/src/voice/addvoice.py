@@ -55,7 +55,7 @@ r("if(live){rate=rate==base?3:base;","if(live){rate=rate==base?3:base;if(rate>ba
 r("function step(dt){tick(dt);","function step(dt){tick(dt);vtick();")
 r("e.data?.t=='want')want(e.data.L);","e.data?.t=='want'){want(e.data.L);for(const m of e.data.L.slice(0,1)){vload(vcode(U[m.foe?.m]));vload(vcode(U[m.ally]));}}")
 # 叫びの場所
-r("on('w',(LD+SW+6)/30,()=>{","on('w',(LD+SW+6)/30,()=>{shout(a,1);")                       # エルンスト：剣を引いて、突き刺すところ
+r("/*xc*/","shout(a,1);")                       # エルンスト：両手で構えて、バーニアをふかすところ
 r(" S.boost();await cut(13/24,"," shout(a,1);S.boost();await cut(13/24,")                         # ゲルト：跳び上がって、叩きつけるところ
 r("on('f',0,S.fly);on('f2',.45,S.boost);","on('f',0,()=>{S.fly();shout(a,1);});on('f2',.45,S.boost);")  # ヨハン：突進
 r("on('b',.52,()=>{S.boost();S.boom(.6);","on('b',.52,()=>{shout(a,1);S.boost();S.boom(.6);")     # レオ：加速から激突

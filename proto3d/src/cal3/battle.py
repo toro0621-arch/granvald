@@ -30,6 +30,22 @@ def two(p,W,pos,bd,BP):
     W['hand_L']=H;W['arm_L']=fr(A,e,pole)@fr(J['arm_L'],J['fore_L'],BY).inverted();W['fore_L']=fr(e,h2,pole)@fr(J['fore_L'],J['hand_L'],BY).inverted()@M.Rotation(math.radians(tw*.6*t),3,AXL);W['smount']=W['fore_L'];W['shield']=H
     W['shoulder_L']=bd@M.Identity(3).to_quaternion().slerp((bd.inverted()@W['arm_L']).to_quaternion(),p.get('sl2',.24)).to_matrix()@R3((float(os.environ.get('SA',p.get('sa',0))),float(os.environ.get('SB',p.get('sb',0))),float(os.environ.get('SC_',p.get('sc',0)))))
     ua=(e-A).normalized();print('　左手首',round(sw),round(tw),'届かない' if miss>.03 else '',round(miss,2),'ひじ',round(180-math.degrees((A-e).angle(h2-e)) if 0 else math.degrees((A-e).angle(h2-e))),end='')
+AXS=(-_dn+_f*.25).normalized();AXM=mir(AXS);FM=FR(AXM,V((0,0,1)));SSL=.05;SPC=.37;INF={}
+def two_s(p,W,pos,bd,BP):
+    """剣の両手持ち（盾を手放したあと）。右手はつばのすぐ下、左手は柄の後ろのほう。柄は丸いので、手首がいちばん楽な回し方を選ぶ"""
+    X=world(W,pos);Hr=W['hand_R'];d=(Hr@AXS).normalized();G=X['hand_R'][1]+Hr@(_g-J['hand_R'])-d*SPC
+    A=BP+bd@(J['arm_L']-J['body']);l1=(J['arm_L']-J['fore_L']).length;l2=(J['fore_L']-J['hand_L']).length;pole=(bd@Pv(p.get('eL2',(1,-.2,-.9)),-1)).normalized();best=None
+    s=V((0,0,1)) if abs(d.z)<.9 else V((0,1,0));u0=(s-d*s.dot(d)).normalized()
+    for a in range(0,360,10):
+        H=FR(d,M.Rotation(math.radians(a),3,d)@u0)@FM.inverted();h=G-H@(GL-J['hand_L']);e,h2=ik(A,h,l1,l2,pole);fo=fr(e,h2,pole)@fr(J['fore_L'],J['hand_L'],BY).inverted()
+        q=(fo.inverted()@H).to_quaternion();sw=math.degrees(AXL.angle(q.to_matrix()@AXL));v=V((q.x,q.y,q.z)).dot(AXL);tw=(math.degrees(2*math.atan2(v,q.w))+180)%360-180;c=sw+.35*abs(tw)+300*(h-h2).length
+        if best is None or c<best[0]:best=(c,H,e,h2,(h-h2).length,sw,tw)
+    _,H,e,h2,miss,sw,tw=best;t=p['two']
+    if t<1:
+        g0=A+bd@Pv(V(p['hL'])-SHO,-1)*U_*1.1;pl0=(bd@Pv(p['eL'],-1)).normalized();e0,q0=ik(A,g0,l1,l2,pl0);H0=fr(e0,q0,pl0)@fr(J['fore_L'],J['hand_L'],BY).inverted();h=q0.lerp(h2,t);H=H0.to_quaternion().slerp(H.to_quaternion(),t).to_matrix();pole=pl0.lerp(pole,t).normalized();e,h2=ik(A,h,l1,l2,pole)
+    W['hand_L']=H;W['arm_L']=fr(A,e,pole)@fr(J['arm_L'],J['fore_L'],BY).inverted();W['fore_L']=fr(e,h2,pole)@fr(J['fore_L'],J['hand_L'],BY).inverted()@M.Rotation(math.radians(tw*.6*t),3,AXL);W['smount']=W['fore_L'];W['shield']=H
+    W['shoulder_L']=bd@M.Identity(3).to_quaternion().slerp((bd.inverted()@W['arm_L']).to_quaternion(),p.get('sl2',.24)).to_matrix()@R3((float(os.environ.get('SA',p.get('sa',0)))*t,float(os.environ.get('SB',p.get('sb',0)))*t+(1-t)*-23,0))
+    INF.update(mL=miss,sL=sw,tL=tw,eL=math.degrees((e-A).angle(h2-e)));print('　左手首',round(sw),round(tw),'届かない' if miss>.03 else '',round(miss,2),'ひじ',round(INF['eL']),end='')
 def solve(p):
     W={};pos={};wp=p['wp'];hx,hy,hz=p['hip'];hr=p['hr'];hip=R3(hr);W['hip']=hip
     zj=J['foot_R'].z+(hz-.1-.68)/5.04*LEG                      # 股関節の高さ
@@ -76,7 +92,9 @@ def solve(p):
     W['shoulder_R']=bd@M.Identity(3).to_quaternion().slerp((bd.inverted()@W['arm_R']).to_quaternion(),p.get('sr',.24)).to_matrix()
     if pull is None:hold(W,pos,wp if wp in('rifle','mg','sword') else None)
     else:hold(W,pos,'sword' if p.get('grab',1) else None)
-    if p.get('two') and wp=='mg':two(p,W,pos,bd,BP)
+    if p.get('two') is not None and wp=='mg' and p['two']:two(p,W,pos,bd,BP)
+    if wp=='sword' and p.get('two') is not None:
+        pos['sword']=pos['sword']-AXS*SSL*p.get('ss',1.);INF.update(mR=miss,sR=sw_,tR=tw_,eR=math.degrees((e-A).angle(h2-e)));two_s(p,W,pos,bd,BP)
     X=world(W,pos)
     return W,pos,X
 Q4=lambda m:(lambda q:[round(q.x,4),round(q.z,4),round(-q.y,4),round(q.w,4)])(m.to_quaternion())
@@ -88,6 +106,7 @@ def camera(f,X):
     wp=f['p']['wp'];wp=wp if wp in CA['ext'] else 'sword';t=CA['ext'][wp];ax=V(t['f']);pts['tip']=w(wp,t['tip']);pts['base']=w(wp,ax*(t['len']*(.30 if wp=='sword' else .45)) if wp=='sword' else V(t['tip'])-ax*(t['len']*.45))
     if 'muz' in c:
         a,b=pts['tip'],pts['base'];d=(a-b).normalized();r_=d.cross(V((0,0,1))).normalized();u=r_.cross(d);q=c['muz'];lo=a+d*q[0]+r_*q[1]+u*q[2];tg=a.lerp(pts['head'],c['look'][1])+r_*c['look'][0]+u*c['look'][2];vh=36/c['lens'];sh=0;roll=0
+    elif 'hd' in c:h_=pts['head'];q=c['hd'];lo=h_+V(q[:3]);tg=h_+V(q[3:6]);vh=q[6];sh=0;roll=c.get('roll',0)
     elif 'eyeto' in c:lo,tg=(V(v) for v in c['eyeto']);vh=c['vh'];sh=roll=0
     else:x=c.get('x',0);lo=V((x,-c['d'],c['z']));tg=V((x,0,c.get('t',c['z'])));vh=c['h']/c['d'];sh=c.get('shift',0)/c['h'];roll=c.get('roll',0)
     R_=(tg-lo).to_track_quat('-Z','Y').to_matrix()
@@ -102,7 +121,7 @@ O={}
 for n,f in FIG.items():
     print(n,end='');W,pos,X=solve(f['p']);cam,pr=camera(f,X);h=pos['hip'];wp=f['p']['wp'];pl=f['p'].get('pull')
     held=None if(pl is not None and not f['p'].get('grab',1))or wp not in('rifle','mg','sword') else wp
-    O[n]=dict(hip=[round(h.x,4),round(h.z,4),round(-h.y,4)],q={k:Q4((W[a].inverted() if a else M.Identity(3))@W[k]) for k,(p,a) in PIV.items() if k not in('rifle','mg','sword')},hold=held,fist=1 if wp in('none','sword') else 0,yaw=f['yaw'],two=1 if f['p'].get('two') is not None else 0,gr=f.get('gr'),cam=cam,pt=pr,wind=f['p'].get('ws',.3),ph=f['p'].get('ph',0));print()
+    O[n]=dict(hip=[round(h.x,4),round(h.z,4),round(-h.y,4)],q={k:Q4((W[a].inverted() if a else M.Identity(3))@W[k]) for k,(p,a) in PIV.items() if k not in('rifle','mg','sword')},hold=held,fist=1 if wp in('none','sword') else 0,yaw=f['yaw'],two=1 if f['p'].get('two') is not None else 0,gr=f.get('gr'),only=f.get('only'),ss=[round(v,4) for v in(lambda q:(q.x,q.z,-q.y))(-AXS*SSL*f['p'].get('ss',1.))] if wp=='sword' and f['p'].get('two') is not None else None,cam=cam,pt=pr,wind=f['p'].get('ws',.3),ph=f['p'].get('ph',0));print()
 o,F=0,0;SL={}
 for k in('rifle','mg','sword'):
     o,F=HANDF(k);p=o-J['hand_R'];SL[k]=[round(p.x,4),round(p.z,4),round(-p.y,4)]+Q4(F@STF(k)[1].inverted())

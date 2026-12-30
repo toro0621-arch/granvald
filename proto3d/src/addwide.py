@@ -321,8 +321,8 @@ r("'n_sp','n_pist'];","'n_sp','n_pist','x_guard'];")
 r("function explode(x,y,R=1){","function explode(x,y,R=1){if(GDU){R*=.62;x+=GDU.D<0?-50:50;y+=50;}")
 # ---- 正面のカット（必殺技全般）は src/frontcut.js（絵は c_fr・w_fangc・e_fangc・i_bash・q_b・q_o の v/w・c_nose） ----
 r("const dustOnce=",open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'frontcut.js')).read()+"const dustOnce=")
-r("'n_pist','x_guard'];","'n_pist','x_guard','c_fr','w_fangc','e_fangc','i_bash','c_nose'];")
-r("cross:['c_n','c_as1','c_as2',","cross:['c_n','c_fr','c_as1','c_as2',");r("cross:['e_fang','e_fangb']","cross:['e_fang','e_fangc','e_fangb']");r("cross:['w_fang','w_fangb']","cross:['w_fang','w_fangc','w_fangb']");r("cross:['i_guard','i_march','i_spin']","cross:['i_guard','i_march','i_bash','i_spin']")
+r("'n_pist','x_guard'];","'n_pist','x_guard','c_fr','c_as3','c_as4','c_as5','w_fangc','e_fangc','i_bash','c_nose'];")
+r("cross:['c_n','c_as1','c_as2',","cross:['c_n','c_fr','c_as1','c_as2','c_as3','c_as4','c_as5',");r("cross:['e_fang','e_fangb']","cross:['e_fang','e_fangc','e_fangb']");r("cross:['w_fang','w_fangb']","cross:['w_fang','w_fangc','w_fangb']");r("cross:['i_guard','i_march','i_spin']","cross:['i_guard','i_march','i_bash','i_spin']")
 r("if(al=='nin'&&c=='cross')K_.add('c_ammo');","if(al=='nin'&&c=='cross')K_.add('c_ammo');if((al=='nin'||al=='cla')&&c=='cross')K_.add('c_nose');")
 # ---- 次の戦闘の絵を読みこんでいる間に前の画面を描いても止まらないように、絵がなければ飛ばす（戦闘中なら記録に残す） ----
 r("function fig(n,dx=0,dy=0,s=1,a=1){const q=M.at[n],z=s/.8;","function fig(n,dx=0,dy=0,s=1,a=1){const q=M.at[n],z=s/.8;if(!q||!IM[q[0]]){if(live)console.error('絵がない',n);return;}")
