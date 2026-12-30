@@ -29,6 +29,10 @@ for f in range(22):add(f'r{f:02d}',an(RK,f),56,GC_)
 # ---- 必殺技のとき：もう一段しぼりこむ寄り。撃ったあと、銃をゆっくり下ろして背を向ける ----
 SC=dict(d=9.5,z=6.0,h=8.6,t=8.1,x=.9,roll=-3)
 add('sa',lv('sa_',A_),40,SC);add('sr',lv('sr_',RE),40,SC)
+# ボルトを引いて、次の弾をこめる（前ななめ上から寄る）
+A_.setdefault('bt',0.);A_.setdefault('bp',0.);B0_=dict(A_,cl=2.,hd=T(A_['hd'][0]+3,A_['hd'][1],A_['hd'][2]-4));B1_=dict(B0_,bt=1.);B2_=dict(B1_,bp=1.,tr=T(A_['tr'][0]-2,A_['tr'][1],A_['tr'][2]-5));BLC=dict(d=8.5,z=9.6,h=5.6,t=7.9,x=-.7,roll=4)
+BLK=[(0,B0_,'s'),(4,B1_,'s'),(5,B1_,'s'),(8,B2_,'o'),(10,B2_,'s'),(13,B1_,'i'),(14,B1_,'s'),(18,B0_,'s')]
+for f in range(18):add(f'l{f:02d}',an(BLK,f),-32,BLC)
 ZC=dict(d=14,z=2.0,h=15.4,t=5.6,x=.4,roll=-2)
 Z1=fx('low',dict(A_,hip=T(0,0,5.25),hr=T(1,0,-10),tr=T(1,0,-8),hd=T(2,0,4),gg=T(1.35,1.05,.35),gd=T(-.30,.80,-.62),eR=T(.8,-1,-.3),eL=T(.8,-.4,-1),ogx=960.))
 for f in range(7):add(f'z{f}',an([(0,A_,'s'),(6,Z1,'s')],f),56,ZC)

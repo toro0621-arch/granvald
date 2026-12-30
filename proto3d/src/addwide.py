@@ -327,5 +327,7 @@ r("if(al=='nin'&&c=='cross')K_.add('c_ammo');","if(al=='nin'&&c=='cross')K_.add(
 # ---- 次の戦闘の絵を読みこんでいる間に前の画面を描いても止まらないように、絵がなければ飛ばす（戦闘中なら記録に残す） ----
 r("function fig(n,dx=0,dy=0,s=1,a=1){const q=M.at[n],z=s/.8;","function fig(n,dx=0,dy=0,s=1,a=1){const q=M.at[n],z=s/.8;if(!q||!IM[q[0]]){if(live)console.error('絵がない',n);return;}")
 r("function fig(n,dx=0,dy=0,s=1,a=1){const q=","function fig(n,dx=0,dy=0,s=1,a=1){if(GDU)n=gdm(n,dx,dy,s);const q=")
+# ---- ニーナの一点狙撃：三連射とリロード（絵は n_load・薬室は c_load） ----
+r("'i_bash','c_nose'];","'i_bash','c_nose','n_load'];");r("if(al=='nin'&&c=='cross')K_.add('c_ammo');","if(al=='nin'&&c=='cross')for(const k of['c_ammo','c_load','n_load'])K_.add(k);")
 s=s.replace('../battle/','')   # 前の戦闘画面（battle/）はなくした。front.json と plate.jpg は battle2/ にある
 open(sys.argv[2],'w').write(s)

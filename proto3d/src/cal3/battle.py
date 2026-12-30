@@ -89,7 +89,7 @@ def solve(p):
             _,H,e,h2,miss=best
     if miss>.12:print('　手',round(miss,2),end='')
     W['hand_R']=H;W['arm_R']=fr(A,e,pole)@fr(J['arm_R'],J['fore_R'],BY).inverted();W['fore_R']=fr(e,h2,pole)@fr(J['fore_R'],J['hand_R'],BY).inverted();sw_,tw_=st(W['fore_R'],H);W['fore_R']=W['fore_R']@M.Rotation(math.radians(tw_*.6),3,AXR);print('　手首',round(sw_),round(tw_),end='')
-    W['shoulder_R']=bd@M.Identity(3).to_quaternion().slerp((bd.inverted()@W['arm_R']).to_quaternion(),p.get('sr',.24)).to_matrix()
+    W['shoulder_R']=bd@M.Identity(3).to_quaternion().slerp((bd.inverted()@W['arm_R']).to_quaternion(),p.get('sr',.24)).to_matrix()@R3((p.get('ra',0.),p.get('rb',0.),0.))
     if pull is None:hold(W,pos,wp if wp in('rifle','mg','sword') else None)
     else:hold(W,pos,'sword' if p.get('grab',1) else None)
     if p.get('two') is not None and wp=='mg' and p['two']:two(p,W,pos,bd,BP)
@@ -118,8 +118,13 @@ def camera(f,X):
     q=lambda v:[round(v.x,4),round(v.z,4),round(-v.y,4)]
     return dict(eye=q(lo),up=q(R_.col[1]),to=q(lo-R_.col[2]*10),vh=round(vh,5),sh=round(sh,5)),pr
 O={}
+SHC=V((.33,-.30,.44))      # 盾のまん中（盾の軸から）
 for n,f in FIG.items():
-    print(n,end='');W,pos,X=solve(f['p']);cam,pr=camera(f,X);h=pos['hip'];wp=f['p']['wp'];pl=f['p'].get('pull')
+    print(n,end='');W,pos,X=solve(f['p'])
+    if n=='t09':TH0=(X['shield'][0].copy(),X['shield'][1].copy())
+    if 'thr' in f:
+        q_=M.Rotation(-math.radians(f['thr']),3,V((.30,-.25,1)).normalized())@TH0[0];c_=TH0[1]+TH0[0]@SHC-q_@SHC;f['gr']=[round(c_.x,4),round(c_.z,4),round(-c_.y,4)]+Q4(q_)
+    cam,pr=camera(f,X);h=pos['hip'];wp=f['p']['wp'];pl=f['p'].get('pull')
     held=None if(pl is not None and not f['p'].get('grab',1))or wp not in('rifle','mg','sword') else wp
     O[n]=dict(hip=[round(h.x,4),round(h.z,4),round(-h.y,4)],q={k:Q4((W[a].inverted() if a else M.Identity(3))@W[k]) for k,(p,a) in PIV.items() if k not in('rifle','mg','sword')},hold=held,fist=1 if wp in('none','sword') else 0,yaw=f['yaw'],two=1 if f['p'].get('two') is not None else 0,gr=f.get('gr'),only=f.get('only'),ss=[round(v,4) for v in(lambda q:(q.x,q.z,-q.y))(-AXS*SSL*f['p'].get('ss',1.))] if wp=='sword' and f['p'].get('two') is not None else None,cam=cam,pt=pr,wind=f['p'].get('ws',.3),ph=f['p'].get('ph',0));print()
 o,F=0,0;SL={}

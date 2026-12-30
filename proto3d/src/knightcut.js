@@ -32,7 +32,7 @@ async function drawgun(a,P_,N,T,px){const HG_=hor(15,a.k=='eisen'?4.6:3.2,a.k=='
 // ライフル：剣を地面に突き立ててから、背中の銃を取る
 async function knightgun(a,d,B){talk(a,a.ln.shot);S.servo();
  // 1カットで：剣を突き立てる → 手をはなして背中へ → 銃をつかんで前へ回す → 肩の高さにかまえる
- await drawgun(a,'e_r',25,[6,14,17,22],235);
+ await drawgun(a,'e_r',28,[6,14,18,24],235);
  await gun(a,d,B);}
 // ---- 名誉の突撃：盾をかまえて突進 → 盾で打ちはらう → 突き → 突き抜けて剣を払う → 後ろで爆発 ----
 async function honor(a,d,B){const hf=!!B.hit,cy=d.cy||0,h0=d.hp;let spent=0;const drain=p=>{const v=Math.min(h0-1,Math.round(B.dmg*p));if(v>spent){d.hp=h0-v;spent=v;hp();}};

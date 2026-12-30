@@ -25,6 +25,10 @@ def solve_kn(p,W,bd,BP,at,w,PR,PL,X,HP,hip):
         H=TP@HRP;arm(W,bd,BP,'R',gp,PR,Hf=H,grip=GC['R']);hp=hj('R');Pp=hp+H@GC['R']-TP@PS['grip'];X['pw']=dict(p=b3(H.inverted()@(Pp-hp)),q=qt3(H.inverted()@TP));X['pp']=(Pp,TP);X['hn']['R']='met'
     else:
         H=WG@HRG;tg=PG+WG@GN['grip'];Ho=None
+        bt=p.get('bt',0.)
+        if p.get('bp',0.)>0:X['bp']=round(p['bp'],3)
+        if bt>0:      # 右手をボルトの取っ手へ（bt＝手が移った度合い、bp＝引いた量）
+            t=bt*bt*(3-2*bt);kn=GN['eject']+GN['W']*(-.33-.40*p.get('bp',0.))+GN['Rt']*.09-GN['Up']*.12;H2=WG@fu(-GN['Rt']*.8+GN['Up']*.6,GN['W']+GN['Up']*.25)@HB_['R'].inverted();H=sl(H,H2,t);tg=tg.lerp(PG+WG@kn,t)+(WG@GN['Rt'])*.30*math.sin(math.pi*t)
         if rk>0:
             arm(W,bd,BP,'R',tg,PR,Hf=H,grip=GC['R'])
             if rk<1:h1=hj('R');arm(W,bd,BP,'R',fr_.lerp(h1,rk*rk*(3-2*rk)),PR);H=sl(W['fore_R'],H,rk);W['hand_R']=H

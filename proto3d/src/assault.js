@@ -5,11 +5,13 @@ const AB=XS(['z03',5],['z04',3],['c00',2],['c02',2],['c04',2],['c06',2],['c08',2
 const XT=N2('c_x',0,33),XL_=XS([0,1],[1,2],[2,2],[3,2],[4,1],[5,1],[6,5],[7,1],[8,1],[9,1],[10,3],[11,2],[12,1],[13,1],[14,1],[15,1],[16,5],[17,1],[18,1],[19,2],[20,2],[21,2],[22,1],[23,1],[24,1],[25,1],[26,1],[27,1],[28,5],[29,1],[30,1],[31,1],[32,2],[33,4]),AH=[6,16,28].map(k=>XL_.indexOf(k));
 const FT=dx=>[[258+dx,922,120,20],[640+dx,940,130,22]];      // 右足・左足の真下の影
 // バーニアをふかす：背中の噴射が地面に当たり、火の色に照らされた土けむりが後ろへふき上がる
-const FLYSH=[];
 function revup(n,dx,s,ig,pw=1){const[jx,jy]=pt(n,'jet',dx,s),k=(.4+1.7*ig)*pw,fl=.85+.3*Math.random(),gx=jx+190*pw*s;for(const[c,r,al]of[['o',430,.75],['y',250,.7],['w',130,.9]])add(()=>spr(GL[c],gx+90*ig,905,r*(.5+.7*ig)*fl*pw,r*.36*(.5+.6*ig)*pw,al*ig));flame(n,dx,0,s,k,.72,0,0);flame(n,dx,0,s,k*.75,.52,14,16);
  if((cur.rv=(cur.rv||0)+cur.dt)>.024){cur.rv=0;for(let m=0;m<1+2*ig;m++){P('smoke',gx+rnd(-90,140),945,rnd(.45,.95),rnd(250,1500)*(.4+ig),-rnd(40,520)*(.3+ig),{r:rnd(36,96)*(.6+.6*ig)*pw,dr:2,sq:.8,c:1,a:.75});}if(Math.random()<.7*ig)P('smoke',gx-rnd(80,300),950,rnd(.4,.8),-rnd(100,600),-rnd(10,120),{r:rnd(30,60)*pw,dr:2.2,sq:.6,c:1,a:.6});for(let m=0;m<3*ig;m++)P('spark',gx+rnd(-60,60),930,rnd(.2,.5),rnd(200,1500),-rnd(60,800),{g:900,w:pick([2,3]),c:pick(['#ffd98a','#fff2cf','#ffb45a'])});}}
-// 回りながら飛ぶ盾（c_o60〜67）
-function shieldfly(x,y,s,turn,u){const n='c_o'+(60+((turn*8|0)%8)),q=M.at[n];if(!q)return;const w=q[3]*s,h=q[4]*s;g.save();if(u<.16){g.globalAlpha=1;}g.drawImage(IM[q[0]],q[1],q[2],q[3],q[4],x-w/2,y-h/2,w,h);g.restore();}
+// 正面から見たバーニア：体の後ろの両わきで噴射が光り、地面に当たった土けむりが左右へふき上がる
+function revfront(n,dx,s,ig){const[jx,jy]=pt(n,'chest',dx,s);for(const q of[-1,1]){const f=.85+.3*Math.random();add(()=>{for(const[c,r,al]of[['o',330,.8],['y',200,.8],['w',110,1]])spr(GL[c],jx+q*150*s,jy+40,r*(.45+.65*ig)*f*s,r*(.45+.65*ig)*f*s,al*ig);spr(GL.o,jx+q*230*s,900,430*s*(.4+.7*ig)*f,140*s*(.5+.6*ig),.75*ig);spr(GL.y,jx+q*190*s,905,240*s*(.4+.7*ig)*f,80*s*(.5+.6*ig),.7*ig);});}
+ if((cur.rv=(cur.rv||0)+cur.dt)>.024){cur.rv=0;for(const q of[-1,1]){for(let m=0;m<1+2*ig;m++)P('smoke',jx+q*rnd(120,300),950,rnd(.5,1),q*rnd(250,1400)*(.4+ig),-rnd(60,620)*(.3+ig),{r:rnd(40,100)*(.6+.6*ig),dr:2,sq:.85,c:1,a:.75});for(let m=0;m<2*ig;m++)P('spark',jx+q*rnd(130,240),920,rnd(.2,.5),q*rnd(200,1300),-rnd(60,800),{g:900,w:pick([2,3]),c:pick(['#ffd98a','#fff2cf','#ffb45a'])});}}}
+// 投げ捨てた盾（c_O00〜21）：手をはなしたコマの場所・向き・大きさからそのまま飛びはじめる（1枚だけに見えるように、跳ばない）
+function shieldfly(dx,mx,my,s,k){const n='c_O'+String(Math.min(21,k|0)).padStart(2,0),q=M.at[n],o=M.at.c_O00,z=1.25;if(!q)return;const cx=400*0+dx+(o[5]+o[3]/2)*z,cy=(o[6]+o[4]/2)*z;g.save();g.translate(cx+mx,cy+my);g.scale(s,s);g.translate(-cx,-cy);fig(n,dx);g.restore();}
 // 爆発を背にした影絵：黒い影に、うしろからの光のふち
 function rim(n,dx,z,hot,dy=0){for(const[c,k]of[['#ffb765','+'],['#0d0a0c','#']]){const m=n+k,q=M.at[n];if(!IM[m]?.width){const v=document.createElement('canvas');v.width=q[3];v.height=q[4];const x=v.getContext('2d');x.drawImage(IM[q[0]],q[1],q[2],q[3],q[4],0,0,q[3],q[4]);x.globalCompositeOperation='source-atop';x.globalAlpha=k=='#'?.86:1;x.fillStyle=c;x.fillRect(0,0,q[3],q[4]);IM[m]=v;M.at[m]=[m,0,0,q[3],q[4],q[5],q[6]];NOSH.push(m);if(NOSH.length>6){const o=NOSH.shift();IM[o].width=0;delete IM[o];}}}fig(n+'+',dx+5,dy-3,z,.9*hot);fig(n+'#',dx,dy,z);}
 async function assault(a,d,B){const hf=!!B.hit,H7=hor(17,2.8,15.4,6.33)-HY,h0=d.hp,cy=d.cy||0;await cutin(a,'ファルケンシュトース');talk(a,a.ln.melee);S.servo();a.Q='c_';a.idle='c_talk';
@@ -48,7 +50,7 @@ async function assault(a,d,B){const hf=!!B.hit,H7=hor(17,2.8,15.4,6.33)-HY,h0=d.
    shade(FT(dx),.6);fxpart(true);const jt=F<LD+3?1.6:stop?.5:W>0?.45*Math.max(0,1-W/7):.45;flame(n,dx,0,1,jt*(.85+.15*Math.sin(e*60)),-.08,30,0);
    // 刃の光は、振っている間だけ刃のすぐ後ろに短くつく
    if(!W){const s_=k<11?[2,8]:k<22?[12,18]:[24,30];if(k>s_[0]&&k<=s_[1]){const fa=stop?Math.max(0,1-so/3):1;g.save();g.translate(dx,0);if(fa>0)trail(XT,k,Math.min(k-s_[0],2),fa,[[.66,'190,215,255',.28],[.86,'255,255,255',.85]]);g.restore();}}
-   fig(n,dx);for(const q of FLYSH.splice(0))shieldfly(...q);
+   fig(n,dx);
    for(let j=0;j<3;j++)on('s'+j,(LD+AH[j]-3)/30,()=>S.swing()),on('h'+j,(LD+AH[j])/30,()=>{const X=cE+HX+[0,-6,0][j],Y=[430,545,505][j]+cy*.7;cur.p=[X,Y];cur.h=cur.e;S.hit();S.ping();if(j==2)S.boom(.6);
      const t0=[-2.17,1.93,Math.PI][j];for(let m=0;m<34+j*8;m++){const t=t0+gs()*.35,v=rnd(400,1900);P('spark',X+rnd(-20,20),Y+rnd(-20,20),rnd(.16,.5),Math.cos(t)*v,Math.sin(t)*v,{g:900,dr:1.4,w:pick([2,3,4]),c:pick(['#ffebbe','#ffc86e','#ffffff'])});}
      P('glow',X,Y,.12,0,0,{r:170,c:'w'});plates(X,Y,5);drain(.18+.12*(j+1));}),on('t'+j,(LD+[0,AH[0]+8,AH[1]+13][j])/30,()=>{S.step();if(j)for(let m=0;m<6;m++)P('smoke',258+dx+rnd(-60,60),940,rnd(.4,.8),rnd(-200,300),-rnd(20,140),{r:rnd(30,60),dr:2.4,sq:.6,c:1,a:.6});});
@@ -56,15 +58,18 @@ async function assault(a,d,B){const hf=!!B.hit,H7=hor(17,2.8,15.4,6.33)-HY,h0=d.
    if(hit>=0&&so<13&&W<1&&cur.p){const qa=1-cl((so-3)/10),L=[230,250,215][hit]*cl((so+1)/2),X=cur.p[0]-(900+WX)*out,Y=cur.p[1]+lift;g.save();g.translate(X,Y);g.rotate(XA[hit]);add(()=>spr(GL.o,0,0,L*1.05,40*qa+4,.8*qa));g.globalAlpha=qa;g.fillStyle='#fff6d8';g.beginPath();g.moveTo(-L,0);g.quadraticCurveTo(0,8*qa+1,L,0);g.quadraticCurveTo(0,-8*qa-1,-L,0);g.fill();g.restore();g.globalAlpha=1;}
    if(W>0){on('w',(LD+SW+2)/30,()=>S.servo());on('th',(LD+SW+9)/30,()=>{S.swing();S.zipp();});on('gp',(LD+SW+17)/30,()=>S.cock());on('dw',(LD+SW+22)/30,()=>S.swing());on('fl',(LD+SW+27)/30,()=>{S.stomp();S.slam();});
      // 投げ捨てた盾が、回りながら手前を横切って画面の外へ
-     const ft=(tu-9)/13;if(ft>=0&&ft<1)FLYSH.push([400+dx-20+(620+WX*1.15)*ft**1.25,470-150*Math.sin(ft*2.6)+260*ft*ft,.60+1.0*ft**1.3,ft*1.45,ft]);const[jx,jy]=pt(n,'jet',dx);const u=1-Math.abs(tu-22.5)/3;if(u>0){const[x,y]=pt(n,'tip',dx);star(x,y,120*u,u,12);}}
+     // 腕を外へ振った勢いのまま、手前へ大きくなりながら画面の右へ飛んでいく
+     const ft=(tu-10)/12;if(ft>=0&&ft<1)shieldfly(...[dx,150*ft+(560+WX*1.25)*ft**1.6,-190*Math.sin(ft*2.4)+330*ft*ft,1+1.5*ft**1.3,1+ft*20]);const[jx,jy]=pt(n,'jet',dx);const u=1-Math.abs(tu-22.5)/3;if(u>0){const[x,y]=pt(n,'tip',dx);star(x,y,120*u,u,12);}}
    fxr=stop?.25:1;fxpart(false);},
   {yw:120,v:e=>{const F=e*30,W=F-LD-SW,h=cur.h!=null?Math.exp(-(e-cur.h)*9):0;return[1.03+.05*h+.07*slow(cl(W/21))+.02*cl(F/50),370,510,14*h+(W>0?2.5*cl(W/15):0),W>WT-1.5?.4:0];}});
- // CUT 4 低いカメラで：両手の脇構えのまま沈みこみ、バーニア全開。土けむりが後ろへふき上がる
- const HB2=hor(11,2,13,5.3)-HY,RT=1.18;/*xc*/S.charge();S.servo();
- await cut(RT,e=>{const F=e*12|0,ig=cl((e-.16)/.75),n='c_b'+(F<4?F:4+F%4),sh=ig*3.2,zz=wide?.86:1.02,dx=(wide?-10:20)+rnd(-sh,sh);wr(()=>bg(a.cx-9,0,0),['tilt',3,1.12],['big',1.42+.06*e,HB2]);mul(`rgb(${225-66*ig|0},${228-64*ig|0},${240-46*ig|0})`);shade([[250+dx,955,150,24],[610+dx,935,130,22]],.6);
-  if(ig>0)revup(n,dx,zz,ig,1.35);fig(n,dx,rnd(-sh,sh)*.6,zz);on('ig',.16,()=>{S.boost();cur.h=cur.e;noise(1.05,100,1300,.7,'lowpass');});on('i2',.62,()=>{S.boost();S.boom(.5);cur.h=cur.e;});if(e>.62&&(cur.rk=(cur.rk||0)+cur.dt)>.12){cur.rk=0;rocks(520+rnd(-80,160),940,3,.6);}
-  const u=1-Math.abs(e-.5)/.16;if(u>0){const[x,y]=pt(n,'tip',dx,zz);star(x,y,150*u,u,20);}fxdraw();},
-  {cine:1,v:e=>[1.02+.09*slow(cl(e/RT)),430,wide?620:560,3+9*cl((e-.16)/.8)+(cur.h!=null?12*Math.exp(-(e-cur.h)*8):0),e<.04?.5:e>RT-.05?.4:0]});
+ // CUT 4 カメラは正面：両手で剣を体の前に立てて腰を落とし、背中のバーニアを全開にする（ユーザーの希望：正面で構えて、カメラも正面へ）
+ const HB2=hor(10.2,1.8,13.4,4.95)-HY,RT=1.25;/*xc*/S.charge();S.servo();
+ await cut(RT,e=>{const F=e*12|0,ig=cl((e-.18)/.75),n='c_b'+(F<4?F:4+F%4),sh=ig*3,zz=wide?.80:.98,dx=(wide?0:-10)+rnd(-sh,sh);wr(()=>bg(a.cx-9,0,0),['big',1.42+.06*e,HB2]);mul(`rgb(${225-70*ig|0},${228-66*ig|0},${240-44*ig|0})`);
+  if(ig>0)revfront(n,dx,zz,ig);shade([[330+dx,968,130,26],[520+dx,930,120,20]],.6);fig(n,dx,rnd(-sh,sh)*.6,zz);on('ig',.18,()=>{S.boost();cur.h=cur.e;noise(1.05,100,1300,.7,'lowpass');});on('i2',.66,()=>{S.boost();S.boom(.5);cur.h=cur.e;});if(e>.66&&(cur.rk=(cur.rk||0)+cur.dt)>.12){cur.rk=0;rocks(400+rnd(-260,260),950,3,.6);}
+  // 刃を下から上へ光が走る
+  const u=(e-.62)/.34;if(u>0&&u<1){const p=pt(n,'base',dx,zz),q=pt(n,'tip',dx,zz),x=p[0]+(q[0]-p[0])*u,y=p[1]+(q[1]-p[1])*u,k=Math.sin(u*3.14);spin(x,y,120*k+20,9*k+2,.9*k,Math.atan2(q[1]-p[1],q[0]-p[0]));star(x,y,130*k,k,20);}
+  const[hx,hy]=pt(n,'head',dx,zz);glow(hx,hy,46+40*ig,'y',.35+.4*ig);fxdraw();},
+  {cine:1,v:e=>[1.0+.10*slow(cl(e/RT)),410,wide?560:520,3+9*cl((e-.18)/.8)+(cur.h!=null?12*Math.exp(-(e-cur.h)*8):0),e<.04?.5:e>RT-.05?.4:0]});
  // CUT 5 目のアップ。光って、飛び出す
  await cut(.46,e=>{const n='c_B'+Math.min(2,e*7|0),q=cl(e/.46),f=Math.sin(cl((e-.08)/.30)*3.14),z=1.25+.12*q;wr(()=>bg(a.cx-12,.5,0),['tilt',5,1.16],['big',2.1,HB2]);mul('#7d87a6');speed(.55,e*30|0);const hot=.75+.25*Math.random();glow(840,560,330*hot,'o',.8);glow(900,560,190*hot,'w',.8);g.save();g.translate(400,480);g.scale(z,z);g.translate(-400,-480);const dx=rnd(-3,3);fig(n,dx,rnd(-3,3));const[x,y]=pt(n,'head',dx);glow(x,y,95*f+24,'y',.85);star(x,y,215*f+6,f*.95,6+20*q);g.restore();on('p',.10,()=>{S.ping();S.charge();});fxdraw();},{cine:1,v:e=>[1.01,400,500,6,e<.034?.5:e>.41?.9:0]});
  // CUT 6 一刀：画面の外から飛びこみ、横一文字に斬って、そのまま駆け抜ける

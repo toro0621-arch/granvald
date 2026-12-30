@@ -165,6 +165,6 @@ def camera(f,O,pos,X):
 O_={};h3=lambda h:[round(h.x,4),round(h.z,4),round(-h.y,4)]
 for n,f in FIG.items():
     MISS.clear();W,pos,X=solve(f['p']);cam,pr=camera(f,world(W,pos),pos,X);O_[n]=dict(hip=h3(pos['hip']),q=LOC(W),yaw=f['yaw'],cam=cam,pt=pr,**X)
-    (fixq(f['p'],O_[n]) if who=='eisen' else [O_[n].pop(k,0) for k in('gw','pp')] if who=='schutze' else 0);m=[v for v in MISS if v[1]>.25]
+    (fixq(f['p'],O_[n]) if who=='eisen' else [O_[n].pop(k,0) for k in('gw','pp','gun')] if who in('schutze','ehre') else 0);m=[v for v in MISS if v[1]>.25]
     if m:print(n,'届かない',m)
 json.dump(dict(k=KS,w=who,f=O_),open(OUTJ,'w'));print(who,len(O_),'足',round(max(GAP),2))

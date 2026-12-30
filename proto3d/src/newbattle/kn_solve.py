@@ -21,6 +21,10 @@ if who in('ehre','lance'):
 if who=='acker':
     GAX=V((-.10,-.20,-.975)).normalized();GN=V((0,-1,0));GN=(GN-GAX*GN.dot(GAX)).normalized();GTIP=ends('gun',GAX,.05);GRG=J['gun']-J['hand_R'];print('銃口',[round(v,2) for v in GTIP])
 PSW=None
+if who=='ehre':      # 銃を持つときの手（ehand.py）：右＝グリップをにぎる、左＝下から支える
+    EH=json.load(open('/home/claude/z/ub/sp/ehre/hands.json'));HS_=.0030;AXL=(J['hand_L']-J['fore_L']).normalized();HA={q:{k:V(EH[q][k]) for k in 'WUBO'} for q in 'RL'};GCH={q:HA[q]['O']+(HA[q]['U']*85-HA[q]['B']*57)*HS_ for q in 'RL'};HBI={q:fu(HA[q]['W'],HA[q]['U']).inverted() for q in 'RL'}
+    SHM=V(((GEO['shield'].max(0)+GEO['shield'].min(0))/2).tolist());RGC=RF*-.645+UPg*-.40;RGA=(RF*.24+UPg).normalized();RFO=RF*.50+UPg*-.20;RBU=RF*-1.56+UPg*-.20;RSI=RF*-.40+UPg*.24
+sl_=lambda a,b,t:a.to_quaternion().slerp(b.to_quaternion(),t).to_matrix()
 def solve_kn(p,W,bd,BP,at,w,PR,PL,X,HP,hip):
     X['vis']={};X['pos']={}
     if who=='acker':
@@ -43,13 +47,12 @@ def solve_kn(p,W,bd,BP,at,w,PR,PL,X,HP,hip):
         A=BP+bd@(J['arm_R']-J['body']);hp=A+W['arm_R']@(J['fore_R']-J['arm_R']);hp=hp+W['fore_R']@(J['hand_R']-J['fore_R']);W['rifle']=bd;X['pos']['rifle']=[round(REST_R.x,4),round(REST_R.z,4),round(-REST_R.y,4)]
         q=p['plant'];S_=fu(V(q[3:6]).normalized(),V(q[6:9]))@fu(SAX,SED).inverted();Sp=V((-q[0]*U_,-q[1]*U_,q[2]*U_))-S_@STIP;W['sword']=S_;l=H.inverted()@(Sp-hp);X['pos']['sword']=[round(l.x,4),round(l.z,4),round(-l.y,4)]
     else:                         # ライフルを右手に。手は、剣の柄をにぎる形のまま銃のにぎりへ
-        d,u=w(p['wR']),w(p['uR']);Hr=fu(d,u)@fu(RF,UPg).inverted();P=at(p['hR']);kn=SED if SED.dot(V((0,-1,0)))>0 else -SED;best=None
-        for sg in(1,-1):
-            H=fu(u,d*sg)@fu(SAX,SED).inverted();arm(W,bd,BP,'R',P,PR,Hf=H,grip=GRS);c=wang(W['fore_R'],H)
-            if best is None or c<best[0]:best=(c,H)
-        H=best[1];arm(W,bd,BP,'R',P,PR,Hf=H,grip=GRS);s_,t_=swtw(W['fore_R'],H,AXR);X['wr']=round(s_);X['tw']=round(t_);twist(W,'R',H,.7)
-        A=BP+bd@(J['arm_R']-J['body']);hp=A+W['arm_R']@(J['fore_R']-J['arm_R']);hp=hp+(W['fore_R'])@(J['hand_R']-J['fore_R']);G_=hp+H@GRS;W['rifle']=Hr;pk=BP+bd@(J['pack']-J['body'])
-        l=bd.inverted()@(G_-Hr@RG-pk);X['pos']['rifle']=[round(l.x,4),round(l.z,4),round(-l.y,4)]
+        lk=max(0,min(1,p.get('lk',0.)));gm=lk*lk*(3-2*lk)
+        d,u=w(p['wR']),w(p['uR']);Hr=fu(d,u)@fu(RF,UPg).inverted()
+        if gm>0:Hr=sl_(Hr,fu(Pv(V(p['gd'])),Pv(V(p.get('gu',(0,0,1)))))@fu(RF,UPg).inverted(),gm)      # 構えたときの銃口は、体のひねりに関係なく前を向く
+        H=Hr@fu(RGA,RF)@HBI['R'];P=at(p['hR']);arm(W,bd,BP,'R',P,PR,Hf=H,grip=GCH['R']);s_,t_=swtw(W['fore_R'],H,AXR);X['wr']=round(s_);X['tw']=round(t_);twist(W,'R',H,.7);X['hn']={'R':'met'}
+        A=BP+bd@(J['arm_R']-J['body']);hp=A+W['arm_R']@(J['fore_R']-J['arm_R']);hp=hp+(W['fore_R'])@(J['hand_R']-J['fore_R']);G_=hp+H@GCH['R'];W['rifle']=Hr;pk=BP+bd@(J['pack']-J['body']);PGn=G_-Hr@RGC;X['gun']=(PGn,Hr)
+        l=bd.inverted()@(PGn-pk);X['pos']['rifle']=[round(l.x,4),round(l.z,4),round(-l.y,4)]
         # 剣は、すぐ横の地面に突き立てておく
         q=p['plant'];S_=fu(V(q[3:6]).normalized(),V(q[6:9]))@fu(SAX,SED).inverted();tip=V((-q[0]*U_,-q[1]*U_,q[2]*U_));Sp=tip-S_@STIP;W['sword']=S_;l=H.inverted()@(Sp-hp);X['pos']['sword']=[round(l.x,4),round(l.z,4),round(-l.y,4)]
     if who=='lance':      # spin＝槍を軸で回す／off＝槍を手放したあと／only＝槍だけ／gz＝地面より下を描かない
@@ -63,6 +66,15 @@ def solve_kn(p,W,bd,BP,at,w,PR,PL,X,HP,hip):
     else:
         arm(W,bd,BP,'L',at(p['hL'],'L'),PL);fo=W['fore_L'];ax=(J['hand_L']-J['fore_L']).normalized();wa=(fo@ax).normalized();n=w(p['sn'],1);n=n-wa*n.dot(wa);sx=fo@SN0;sx=sx-wa*sx.dot(wa)
         if n.length>.05:a=math.atan2(wa.dot(sx.cross(n)),sx.dot(n));H=M.Rotation(a,3,wa)@fo;W['fore_L']=M.Rotation(a*.7,3,wa)@fo;W['hand_L']=W['shield']=H
+    if who=='ehre' and p.get('lk',0)>0 and X.get('gun'):      # 左手で銃の前を下から支える。盾は前腕にとめたまま、少しひじ寄りへずらす
+        lk=min(1,p['lk']);t=lk*lk*(3-2*lk);PG,Hr=X['gun'];jl=lambda:BP+bd@(J['arm_L']-J['body'])+W['arm_L']@(J['fore_L']-J['arm_L'])
+        f0,h0,s0=W['fore_L'].copy(),W['hand_L'].copy(),W['shield'].copy();e0=jl();p0=e0+f0@(J['hand_L']-J['fore_L']);ps=X['pos'].get('shield');o0=V((ps[0],-ps[2],ps[1])) if ps else J['shield']-J['fore_L'];sw0=e0+f0@o0
+        ua,up,rt=Hr@RF,Hr@UPg,(Hr@RF).cross(Hr@UPg);an_=math.radians(p.get('ogt',0));H=fu(ua*math.cos(an_)+rt*math.sin(an_),rt*math.cos(an_)-ua*math.sin(an_))@HBI['L'];tg=PG+Hr@(RFO+RF*p.get('ogx',0.))+up*(33*HS_)
+        pl=w(p.get('eL2',p['eL']),-1);arm(W,bd,BP,'L',tg,pl,Hf=H,grip=GCH['L'])
+        if t<1:h1=jl()+W['fore_L']@(J['hand_L']-J['fore_L']);arm(W,bd,BP,'L',p0.lerp(h1,t),PL.lerp(pl,t).normalized());H=sl_(h0,H,t)
+        sw_l,tw_l=swtw(W['fore_L'],H,AXL);X['wl'],X['tl']=round(sw_l),round(tw_l);twist(W,'L',H,.7);W['hand_L']=H
+        fo=W['fore_L'];n=Pv(V(p.get('sn2',(-1,.3,-.05)))).normalized();vz=Pv(V(p.get('sa2',(0,-.12,1)))).normalized();S1=fu(vz,n)@fu(V((0,0,1)),SN0).inverted();e1=jl();ml=(J['fore_L']-J['hand_L']).length;s1=e1+fo@(AXL*ml*p.get('sb',.5))+n*p.get('so2',.30)-vz*p.get('sd',.35)-S1@SHM
+        W['shield']=sl_(s0,S1,t);o_=fo.inverted()@(sw0.lerp(s1,t)-e1);X['pos']['shield']=[round(o_.x,4),round(o_.z,4),round(-o_.y,4)];X['hn']['L']='sup' if lk>.45 else 'open'
     c=p.get('cl',0)
     for q in 'RL':W['cl_'+q]=W['cl_'+q]@Rx(c)
 def points_kn(pts,w,O,f,X):
