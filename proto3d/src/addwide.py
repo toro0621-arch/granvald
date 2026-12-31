@@ -329,5 +329,11 @@ r("function fig(n,dx=0,dy=0,s=1,a=1){const q=M.at[n],z=s/.8;","function fig(n,dx
 r("function fig(n,dx=0,dy=0,s=1,a=1){const q=","function fig(n,dx=0,dy=0,s=1,a=1){if(GDU)n=gdm(n,dx,dy,s);const q=")
 # ---- ニーナの一点狙撃：三連射とリロード（絵は n_load・薬室は c_load） ----
 r("'i_bash','c_nose'];","'i_bash','c_nose','n_load'];");r("if(al=='nin'&&c=='cross')K_.add('c_ammo');","if(al=='nin'&&c=='cross')for(const k of['c_ammo','c_load','n_load'])K_.add(k);")
+# ---- 背景の磨き直し（bg3_*・sky3。左右がつながる絵なので、反転せずにくり返す） ----
+i=s.index("function tile(im"); s=s[:i]+"function tile(im,y0,y1,off){for(let n=Math.floor((off+XL)/4000);n*4000<off+XR;n++)g.drawImage(im,n*4000-off,y0,4000,y1-y0);}"+s[s.index("\n",i):]
+i=s.index("{const o=-350-cx*.05;"); j=s.index("t('f');",i); s=s[:i]+"{const o=-350-cx*.05;for(let n=Math.floor((XL-o)/3000);o+n*3000<XR;n++)g.drawImage(IM.sky,o+n*3000,-20,3001,820);}"+s[j:]
+i=s.index("for(let n=",s.index(",ys=y<996?")); j=s.index("y+=st;",i); s=s[:i]+"for(let n=Math.floor((off+XL)/4000);n*4000<off+XR;n++){const a=Math.max(0,off+XL-n*4000),b=Math.min(4000,off+XR-n*4000);if(b>a)g.drawImage(im,a*s,(ys-y0)*q,(b-a)*s,h*q,n*4000-off+a,y,b-a,hh);}"+s[j:]
+r("`bg2_${k}.webp`).then(i=>{LV[k]=levels(i);})","`bg3_${k}.webp`).then(i=>{LV[k]=levels(i);delete IM['bg_'+k];})"); r("...['sky','deb'","load('sky','sky3.webp'),...['deb'"); i=s.index("for(let n=Math.floor((XL-x)/pw)"); j=s.index("g.restore();}\n  if(fire)",i); s=s[:i]+"g.drawImage(IM.plate,0,0,3000,1250,x-pw,pt_,pw*3,ph);"+s[j:]
+r("g.fillStyle='#7f9a63'","g.fillStyle='#6f8156'")
 s=s.replace('../battle/','')   # 前の戦闘画面（battle/）はなくした。front.json と plate.jpg は battle2/ にある
 open(sys.argv[2],'w').write(s)
